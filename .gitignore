@@ -1,0 +1,19 @@
+
+target/
+!.mvn/wrapper/maven-wrapper.jar
+### IntelliJ IDEA / Eclipse ###
+.idea/
+.settings/
+*.iws
+*.iml
+*.ipr
+.classpath
+.project
+
+node_modules/
+dist/
+.angular/
+*.log
+
+.DS_Store
+Thumbs.db

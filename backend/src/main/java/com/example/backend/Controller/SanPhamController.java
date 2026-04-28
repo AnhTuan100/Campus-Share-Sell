@@ -10,6 +10,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/san-pham")
+@CrossOrigin(origins = "http://localhost:4200")
 public class SanPhamController {
 
     @Autowired

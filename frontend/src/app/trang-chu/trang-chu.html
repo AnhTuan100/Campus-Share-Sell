@@ -1,0 +1,8 @@
+<div class="product-list">
+    <div class="product-item" *ngFor="let sp of danhSach">
+        <h3>{{ sp.tieuDe }}</h3>
+        <p>Giá: {{ sp.gia | number }}đ</p>
+    </div>
+
+    <p *ngIf="danhSach.length === 0">Đang tải dữ liệu hoặc không có sản phẩm nào...</p>
+</div>

@@ -38,14 +38,14 @@ Lệnh này: ng serve
 
 Truy cập để check tại địa chỉ: http://localhost:4200
 - Quy trình làm việc nhóm bằng Git
-Để dự án không bị xung đột code, mọi thành viên bắt buộc làm theo quy trình sau:
+Để dự án không bị xung đột code, mọi thành viên bắt buộc làm theo quy trình sau (nhập lệnh không có dấu ""):
 + Cập nhật code mới nhất
-git checkout main
-git pull origin main
+"git checkout main"
+"git pull origin main"
 + Tạo nhánh riêng để làm tính năng:
-git checkout -b feature/ten-cua-ban
+"git checkout -b feature/ten-cua-ban"
 + Lưu code sau khi làm xong:
-git add .
-git commit -m "Mô tả tính năng đã hoàn thành"
-git push origin feature/ten-cua-ban
+"git add ."
+"git commit -m "Mô tả tính năng đã hoàn thành""
+"git push origin feature/ten-cua-ban"
 + Gộp code: Lên GitHub tạo Pull Request để Leader kiểm tra và merge vào nhánh main (Bước này sẽ hơi rối nhớ hỏi ông Bụt AI chỉ nha!).

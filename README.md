@@ -37,15 +37,37 @@ Lệnh này: npm install
 Lệnh này: ng serve
 
 Truy cập để check tại địa chỉ: http://localhost:4200
-- Quy trình làm việc nhóm bằng Git
-Để dự án không bị xung đột code, mọi thành viên bắt buộc làm theo quy trình sau (nhập lệnh không có dấu ""):
-+ Cập nhật code mới nhất
-"git checkout main" -
-"git pull origin main" -
-+ Tạo nhánh riêng để làm tính năng:
-"git checkout -b feature/ten-cua-ban" - "git add ." - "git commit -m "ten-cua-ban"" - "git push origin feature/ten-cua-ban"
-+ Lưu code sau khi làm xong:
-"git add ." -
-"git commit -m "Mô tả tính năng đã hoàn thành"" -
-"git push origin feature/ten-cua-ban" -
-+ Gộp code: Lên GitHub tạo Pull Request để Leader kiểm tra và merge vào nhánh main (Bước này sẽ hơi rối nhớ hỏi ông Bụt AI chỉ nha!).
+- Quy trình làm việc nhóm bằng Git (Chuẩn)
++ Để dự án không bị xung đột (Conflict), mọi thành viên hãy tuân thủ 3 giai đoạn sau:
+
++ Giai đoạn 1: Bắt đầu ngày mới (Cập nhật code)
+Trước khi bắt đầu gõ code, hãy đảm bảo máy bạn có bản mới nhất của cả nhóm:
+
+Chuyển về nhánh chính: "git checkout main"
+
+Kéo code mới về: "git pull origin main"
+
++ Giai đoạn 2: Làm tính năng mới (Tạo nhánh riêng)
+Tuyệt đối không code trên nhánh main. Hãy tạo một "Bành trướng lãng địa" cho mình:
+
+Tạo và chuyển sang nhánh mới: git checkout -b feature/ten-cua-ban
+
++ Giai đoạn 3: Lưu và đẩy code lên GitHub
+Sau khi đã code xong và chạy thử trên máy mình thấy ổn:
+
+Đóng gói các file đã sửa: "git add ."
+
+Dán nhãn nội dung đã làm: git commit -m "Mô tả ngắn gọn việc đã làm"
+
+Đẩy nhánh này lên Nhóm kín: "git push origin feature/ten-cua-ban"
+
++ Giai đoạn 4: Gộp code vào bản gốc (Pull Request - PR)
+Đây là bước "ông Bụt AI" nhắc bạn nè. Sau khi push xong, làm như sau:
+
+Lên trang GitHub của dự án, bạn sẽ thấy một dòng thông báo màu vàng hiện lên kèm nút Compare & pull request. Bấm vào đó!
+
+Viết vài dòng nhắn gửi cho Thầy Leader.
+
+Bấm nút Create pull request.
+
+Leader sẽ vào mục "Pull requests" trên GitHub, xem code có ổn không rồi mới bấm Merge để gộp vào main. (Luôn nhớ làm đúng cách, nếu làm sai có thể ảnh hưởng cả nhóm)

@@ -1,8 +1,6 @@
-<div class="product-list">
-    <div class="product-item" *ngFor="let sp of danhSach">
-        <h3>{{ sp.tieuDe }}</h3>
-        <p>Giá: {{ sp.gia | number }}đ</p>
-    </div>
+<div class="container mt-5">
+    <h1 class="text-center mb-5">Chào mừng đến với Campus Share & Sell</h1>
 
-    <p *ngIf="danhSach.length === 0">Đang tải dữ liệu hoặc không có sản phẩm nào...</p>
+    <app-san-pham-list></app-san-pham-list>
+
 </div>

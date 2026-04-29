@@ -11,6 +11,14 @@ export class SanPhamService {
   constructor(private httpService: HttpService) { }
 
   getAllSanPham(): Observable<SanPham[]> {
-    return this.httpService.getAllSanPham('san-pham');
+    return this.httpService.get<SanPham[]>('san-pham');
+  }
+
+  getByDanhMuc(catId: number): Observable<SanPham[]> {
+    return this.httpService.get<SanPham[]>(`san-pham/danh-muc/${catId}`);
+  }
+
+  getById(id: number): Observable<SanPham> {
+    return this.httpService.get<SanPham>(`san-pham/${id}`);
   }
 }

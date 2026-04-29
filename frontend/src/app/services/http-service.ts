@@ -16,8 +16,8 @@ export class HttpService {
 
   constructor(private http: HttpClient) { }
 
-  getAllSanPham(path: string): Observable<SanPham[]> {
-    return this.http.get<SanPham[]>(`${this.baseURL}/${path}`, this.httpOptions).pipe(
+  get<T>(path: string): Observable<T> {
+    return this.http.get<T>(`${this.baseURL}/${path}`, this.httpOptions).pipe(
       catchError(this.handleError)
     );
   }

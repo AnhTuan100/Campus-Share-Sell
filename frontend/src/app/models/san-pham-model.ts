@@ -5,4 +5,9 @@ export interface SanPham {
     gia: number;
     loai: string;
     trangThai: string;
+    nguoiDung: any;
+    danhMuc: any;
+    sdt: number;
+    email: string;
+    hinhAnh: string;
 }

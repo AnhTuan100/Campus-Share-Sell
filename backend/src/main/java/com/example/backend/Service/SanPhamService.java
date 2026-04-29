@@ -3,6 +3,7 @@ package com.example.backend.Service;
 import com.example.backend.Model.SanPham;
 import com.example.backend.Repository.SanPhamRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,5 +20,15 @@ public class SanPhamService {
 
     public SanPham themSanPham(SanPham sanPham) {
         return sanPhamRepository.save(sanPham);
+    }
+
+    public List<SanPham> getByDanhMuc(Long id) {
+        return sanPhamRepository.findByDanhMucId(id);
+    }
+
+    public ResponseEntity<SanPham> getById(Long id) {
+        return sanPhamRepository.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 }

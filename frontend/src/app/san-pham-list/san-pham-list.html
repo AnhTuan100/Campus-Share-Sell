@@ -10,7 +10,15 @@
                     </span>
                 </div>
 
-                <img src="https://placehold.co/600x400/e9ecef/495057?text=Campus+Item" class="card-img" alt="Sản phẩm">
+                <div class="card h-100 product-card border-0 shadow-sm overflow-hidden">
+                    <div class="image-container">
+                        <img [src]="sp.hinhAnh || 'assets/images/default-product.png'" class="card-img-top img-fluid"
+                            alt="{{sp.tieuDe}}">
+                    </div>
+
+                    <div class="card-body">
+                    </div>
+                </div>
 
                 <div class="card-body d-flex flex-column p-3">
                     <h5 class="card-title text-dark fw-bold mb-2 text-truncate-2" title="{{sp.tieuDe}}">

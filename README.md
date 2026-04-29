@@ -50,7 +50,9 @@ Kéo code mới về: "git pull origin main"
 + Giai đoạn 2: Làm tính năng mới (Tạo nhánh riêng)
 Tuyệt đối không code trên nhánh main. Hãy tạo một "Bành trướng lãng địa" cho mình:
 
-Tạo và chuyển sang nhánh mới: git checkout -b feature/ten-cua-ban
+Tạo và chuyển sang nhánh mới: "git checkout -b ten-cua-ban"
+
+Sau khi tạo hãy đẩy nhánh này lên: "git push origin ten-cua-ban"
 
 + Giai đoạn 3: Lưu và đẩy code lên GitHub
 Sau khi đã code xong và chạy thử trên máy mình thấy ổn:
@@ -59,7 +61,7 @@ Sau khi đã code xong và chạy thử trên máy mình thấy ổn:
 
 Dán nhãn nội dung đã làm: git commit -m "Mô tả ngắn gọn việc đã làm"
 
-Đẩy nhánh này lên Nhóm kín: "git push origin feature/ten-cua-ban"
+Đẩy nhánh này lên Nhóm kín: "git push origin ten-cua-ban"
 
 + Giai đoạn 4: Gộp code vào bản gốc (Pull Request - PR)
 Đây là bước "ông Bụt AI" nhắc bạn nè. Sau khi push xong, làm như sau:

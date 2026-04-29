@@ -26,4 +26,14 @@ public class SanPhamController {
         SanPham sanPhamMoi = sanPhamService.themSanPham(sanPham);
         return ResponseEntity.ok(sanPhamMoi);
     }
+
+    @GetMapping("/danh-muc/{id}")
+    public List<SanPham> getByDanhMuc(@PathVariable Long id) {
+        return sanPhamService.getByDanhMuc(id);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<SanPham> getById(@PathVariable Long id) {
+        return sanPhamService.getById(id);
+    }
 }

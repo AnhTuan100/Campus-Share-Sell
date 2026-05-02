@@ -38,4 +38,7 @@ public class SanPham {
     @ManyToOne
     @JoinColumn(name = "danh_muc_id")
     private DanhMuc danhMuc;
+
+    @Column(name = "hinh_anh", nullable = false, unique = true)
+    private String hinhAnh;
 }

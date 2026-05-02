@@ -1,9 +1,9 @@
 import { Component, signal } from '@angular/core';
-import { TrangChu } from "./trang-chu/trang-chu";
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-root',
-  imports: [TrangChu],
+  imports: [RouterModule],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

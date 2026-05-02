@@ -1,1 +1,83 @@
-<p>san-pham-detail works!</p>
+<div class="container py-5" *ngIf="sanPham; else loading">
+    <div class="row g-5">
+        <div class="col-md-6">
+            <div class="col-md-6">
+                <div class="sticky-top" style="top: 20px;">
+                    <img [src]="sanPham?.hinhAnh || 'assets/images/default-product.png'"
+                        class="img-fluid rounded-4 shadow-sm w-100"
+                        style="max-height: 500px; object-fit: contain; background: #fff;">
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="#" class="text-decoration-none">Trang chủ</a></li>
+                    <li class="breadcrumb-item active">{{ sanPham.danhMuc?.tenDanhMuc }}</li>
+                </ol>
+            </nav>
+
+            <h1 class="display-5 fw-bold mb-3">{{ sanPham.tieuDe }}</h1>
+
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <span class="badge rounded-pill px-3 py-2"
+                    [ngClass]="sanPham.loai === 'RENT' ? 'bg-primary' : 'bg-success'">
+                    {{ sanPham.loai === 'RENT' ? '🛒 Cho thuê' : '🏷️ Thanh lý' }}
+                </span>
+                <span class="text-muted">|</span>
+                <span class="text-{{ sanPham.trangThai === 'AVAILABLE' ? 'success' : 'warning' }} fw-semibold">
+                    ● {{ sanPham.trangThai === 'AVAILABLE' ? 'Sẵn sàng' : 'Đang thuê' }}
+                </span>
+            </div>
+
+            <h2 class="text-danger fw-bold mb-4">{{ sanPham.gia | number }} VNĐ</h2>
+
+            <div class="p-4 bg-light rounded-4 mb-4 border border-white shadow-sm">
+                <h5 class="fw-bold mb-3">Thông tin người đăng</h5>
+                <div class="d-flex align-items-center">
+                    <div class="avatar me-3 bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center"
+                        style="width: 50px; height: 50px;">
+                        {{ sanPham.nguoiDung?.tenNguoiDung?.charAt(0) }}
+                    </div>
+                    <div>
+                        <p class="mb-0 fw-bold">{{ sanPham.nguoiDung?.tenNguoiDung || 'Người dùng Campus' }}</p>
+                        <p class="mb-0 text-muted small">Liên hệ: {{ sanPham.nguoiDung?.sdt || 'Chưa cập nhật'
+                            }}</p>
+                        <p class="mb-0 text-muted small">Email: {{ sanPham.nguoiDung?.email || 'Chưa cập nhật' }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-5">
+                <h5 class="fw-bold">Mô tả sản phẩm</h5>
+                <p class="text-secondary lh-lg">{{ sanPham.moTa }}</p>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button class="btn btn-primary btn-lg rounded-pill shadow">
+                    <i class="bi bi-telephone-fill me-2"></i> Liên hệ ngay
+                </button>
+            </div>
+
+            <div class="container py-4">
+                <div class="mb-4">
+                    <button (click)="goBack()"
+                        class="btn btn-outline-secondary rounded-pill px-4 shadow-sm border-0 bg-light text-dark">
+                        <i class="bi bi-arrow-left me-2"></i> Quay lại
+                    </button>
+                </div>
+
+                <div class="row g-5" *ngIf="sanPham">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ng-template #loading>
+    <div class="container py-5 text-center">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="mt-2 text-muted">Đang tải thông tin sản phẩm...</p>
+    </div>
+</ng-template>

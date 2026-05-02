@@ -23,5 +23,12 @@ public class NguoiDung {
     @Column(length = 40, nullable = false)
     private String matKhau;
 
+    @Column(name = "tennguoidung", nullable = false)
+    private String tenNguoiDung;
 
+    @Column(length = 20, nullable = false)
+    private String sdt;
+
+    @Column(length = 30, nullable = false)
+    private String email;
 }

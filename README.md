@@ -52,6 +52,8 @@ Tuyệt đối không code trên nhánh main. Hãy tạo một "Bành trướng 
 
 Tạo và chuyển sang nhánh mới: "git checkout -b ten-cua-ban"
 
+Nếu đã có nhánh thì của bản thân thì: "git checkout nhanh-cua-ban"
+
 Sau khi tạo hãy đẩy nhánh này lên: "git push origin ten-cua-ban"
 
 + Giai đoạn 3: Lưu và đẩy code lên GitHub

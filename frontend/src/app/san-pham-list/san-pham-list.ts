@@ -12,42 +12,35 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 })
 export class SanPhamList implements OnInit {
   danhSach: SanPham[] = [];
+  isLoading = false;
+  isSearched = false;
 
   constructor(private spService: SanPhamService, private route: ActivatedRoute, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
-    // Lấy dữ liệu từ Service khi component được sinh ra
     this.spService.getAllSanPham().subscribe({
       next: (data) => {
         this.danhSach = data;
         this.cdr.detectChanges();
-        console.log('Dữ liệu đã cập nhật tự động:', data);
+        console.log('Dữ liệu đã cập nhật:', data);
       },
       error: (err) => console.error('Lỗi lấy danh sách:', err)
     });
+  }
+  searchSanPham(keyword: string): void {
+    this.isLoading = true;
 
-    this.route.params.subscribe(params => {
-      const catId = params['id'];
-      if (catId) {
-        // Nếu có ID danh mục -> Lọc
-        this.spService.getByDanhMuc(catId).subscribe({
-          next: (data) => {
-            this.danhSach = data;
-            this.cdr.detectChanges();
-            console.log('Dữ liệu đã cập nhật tự động:', data);
-          },
-          error: (err) => console.error('Lỗi lọc danh mục:', err)
-        });
-      } else {
-        // Nếu không có ID -> Lấy tất cả
-        this.spService.getAllSanPham().subscribe({
-          next: (data) => {
-            this.danhSach = data;
-            this.cdr.detectChanges();
-            console.log('Dữ liệu đã cập nhật tự động:', data);
-          },
-          error: (err) => console.error('Lỗi lấy danh sách:', err)
-        });
+    this.spService.search(keyword).subscribe({
+      next: (data) => {
+        this.danhSach = data;
+        this.isLoading = false;
+        this.isSearched = true;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Lỗi tìm kiếm:', err);
+        this.isLoading = false;
+        this.isSearched = true;
       }
     });
   }

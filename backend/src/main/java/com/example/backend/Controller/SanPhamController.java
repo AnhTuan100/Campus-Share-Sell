@@ -36,4 +36,10 @@ public class SanPhamController {
     public ResponseEntity<SanPham> getById(@PathVariable Long id) {
         return sanPhamService.getById(id);
     }
+
+    @GetMapping("/search")
+    public List<SanPham> searchSanPham(@RequestParam String keyword) {
+        return sanPhamService.searchSanPham(keyword);
+    }
+
 }

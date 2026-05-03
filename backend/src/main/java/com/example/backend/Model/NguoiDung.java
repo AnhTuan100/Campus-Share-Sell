@@ -10,25 +10,23 @@ import lombok.Setter;
 @Table(name = "nguoi_dung")
 @AllArgsConstructor
 @NoArgsConstructor
-@Getter @Setter
+@Getter
+@Setter
 public class NguoiDung {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(length = 20, nullable = false, unique = true)
-    private String tenDangNhap;
-
     @Column(length = 40, nullable = false)
     private String matKhau;
 
-    @Column(name = "tennguoidung", nullable = false)
+    @Column(name = "ten_nguoi_dung", nullable = false)
     private String tenNguoiDung;
 
     @Column(length = 20, nullable = false)
     private String sdt;
 
-    @Column(length = 30, nullable = false)
+    @Column(length = 30, nullable = false, unique = true)
     private String email;
 }

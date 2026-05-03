@@ -22,6 +22,12 @@ export class HttpService {
     );
   }
 
+  searchSanPham(keyword: string): Observable<SanPham[]> {
+    return this.http.get<SanPham[]>(`${this.baseURL}/san-pham/search?keyword=${encodeURIComponent(keyword)}`, this.httpOptions).pipe(
+      catchError(this.handleError)
+    );
+  }
+
   private handleError(error: any) {
     console.error('API Error:', error);
 

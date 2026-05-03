@@ -21,4 +21,8 @@ export class SanPhamService {
   getById(id: number): Observable<SanPham> {
     return this.httpService.get<SanPham>(`san-pham/${id}`);
   }
+
+  search(keyword: string): Observable<SanPham[]> {
+    return this.httpService.searchSanPham(keyword);
+  }
 }

@@ -8,5 +8,5 @@ import java.util.Optional;
 
 @Repository
 public interface NguoiDungRepository extends JpaRepository<NguoiDung,Long> {
-    Optional<NguoiDung> findByEmail(String email);
+    Optional<NguoiDung> findByTaiKhoan(String taiKhoan);
 }

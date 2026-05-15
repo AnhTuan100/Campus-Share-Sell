@@ -2,6 +2,7 @@ package com.example.backend.config;
 
 import com.example.backend.repository.NguoiDungRepository;
 import com.example.backend.service.JwtService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -20,15 +21,12 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity
+@RequiredArgsConstructor
 public class SecurityConfig {
 
     private final JwtService jwtService;
     private final NguoiDungRepository nguoiDungRepository;
 
-    public SecurityConfig(JwtService jwtService, NguoiDungRepository nguoiDungRepository) {
-        this.jwtService = jwtService;
-        this.nguoiDungRepository = nguoiDungRepository;
-    }
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {

@@ -21,7 +21,7 @@ public class NguoiDung {
     @Column(name = "tai_khoan", nullable = false, unique = true, length = 40)
     private String taiKhoan;
 
-    @Column(length = 255, nullable = false)
+    @Column(name = "mat_khau", length = 255, nullable = false)
     private String matKhau;
 
     @Column(name = "ten_nguoi_dung", nullable = false)

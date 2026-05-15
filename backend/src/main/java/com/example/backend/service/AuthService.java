@@ -4,33 +4,19 @@ import com.example.backend.entity.NguoiDung;
 import com.example.backend.model.LoginRequest;
 import com.example.backend.model.LoginResponse;
 import com.example.backend.repository.NguoiDungRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
+@RequiredArgsConstructor
 public class AuthService {
-
-    @Autowired
     private final NguoiDungRepository nguoiDungRepository;
-
-    @Autowired
     private final PasswordEncoder passwordEncoder;
-
-    @Autowired
     private final JwtService jwtService;
 
-    public AuthService(
-            NguoiDungRepository nguoiDungRepository,
-            PasswordEncoder passwordEncoder,
-            JwtService jwtService
-    ) {
-        this.nguoiDungRepository = nguoiDungRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.jwtService = jwtService;
-    }
 
     public LoginResponse login(LoginRequest request) {
         NguoiDung nguoiDung = nguoiDungRepository.findByTaiKhoan(request.getTaiKhoan())

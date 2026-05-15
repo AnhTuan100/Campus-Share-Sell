@@ -12,7 +12,7 @@ import java.util.Date;
 @Service
 public class JwtService {
 
-    private static final String SECRET_KEY = "secret-key";
+    private static final String SECRET_KEY = "mySuperSecretKeyForJwtAuthentication2026";
 
     public String generateToken(NguoiDung nguoiDung) {
         return Jwts.builder()

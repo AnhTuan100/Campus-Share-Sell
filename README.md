@@ -3,7 +3,7 @@
 Dự án xây dựng nền tảng kết nối sinh viên trong trường để thuê đồ dùng (máy ảnh, trang phục, lều trại...) hoặc mua bán thanh lý giáo trình, đồ điện tử cũ.
 
 🛠 Công nghệ sử dụng
-Backend: Java Spring Boot 3.x (Maven), Spring Data JPA, Spring Web, Lombok.
+Backend: Java Spring Boot 3.x (Maven), Spring Data JPA, Spring Web, Lombok, Spring Security.
 
 Frontend: Angular 17+.
 
@@ -12,7 +12,7 @@ Database: PostgreSQL (Cloud hosting by Supabase).
 Quản lý mã nguồn: Git & GitHub.
 - Hướng dẫn cài đặt cho thành viên mới
 1. Chuẩn bị môi trường
-Cài đặt JDK 25.
+Cài đặt JDK 21.
 
 Cài đặt Node.js (Bản LTS).
 

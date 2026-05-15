@@ -19,16 +19,18 @@ public class SanPham {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(name = "tieu_de", nullable = false)
     private String tieuDe;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(name = "mo_ta", columnDefinition = "TEXT")
     private String moTa;
 
     @Column(nullable = false)
     private BigDecimal gia;
 
     private String loai;
+
+    @Column(name = "trang_thai")
     private String trangThai;
 
     @ManyToOne

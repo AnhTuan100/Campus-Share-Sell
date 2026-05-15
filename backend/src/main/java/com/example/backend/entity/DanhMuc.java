@@ -5,6 +5,8 @@ import lombok.*;
 
 @Entity
 @Table(name = "danh_muc")
+@AllArgsConstructor
+@NoArgsConstructor
 @Getter
 @Setter
 public class DanhMuc {
@@ -13,7 +15,7 @@ public class DanhMuc {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(length = 100, nullable = false)
+    @Column(name = "ten_danh_muc", length = 100, nullable = false)
     private String tenDanhMuc;
 
 

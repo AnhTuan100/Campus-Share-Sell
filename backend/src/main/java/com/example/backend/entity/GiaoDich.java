@@ -1,7 +1,9 @@
 package com.example.backend.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
@@ -9,6 +11,8 @@ import java.time.LocalDate;
 
 @Entity
 @Table(name = "giao_dich")
+@AllArgsConstructor
+@NoArgsConstructor
 @Getter
 @Setter
 public class GiaoDich {
@@ -25,11 +29,15 @@ public class GiaoDich {
     @JoinColumn(name = "nguoi_mua_id", nullable = false)
     private NguoiDung nguoiMua;
 
+    @Column(name = "ngay_bat_dau")
     private LocalDate ngayBatDau;
+
+    @Column(name = "ngay_ket_thuc")
     private LocalDate ngayKetThuc;
 
-    @Column(nullable = false)
+    @Column(name = "tong_tien", nullable = false)
     private BigDecimal tongTien;
 
+    @Column(name = "trang_thai_thanh_toan")
     private String trangThaiThanhToan;
 }

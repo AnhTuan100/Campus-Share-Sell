@@ -1,6 +1,6 @@
-package com.example.backend.Repository;
+package com.example.backend.repository;
 
-import com.example.backend.Model.SanPham;
+import com.example.backend.entity.SanPham;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

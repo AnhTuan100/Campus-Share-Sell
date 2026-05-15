@@ -1,38 +1,164 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { SanPhamService } from '../services/san-pham-service';
-import { SanPham } from '../models/san-pham-model';
 import { CommonModule, Location } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { SanPham } from '../models/san-pham-model';
+import { AuthService } from '../services/auth-service';
+import { SanPhamPayload, SanPhamService } from '../services/san-pham-service';
 
 @Component({
   selector: 'app-san-pham-detail',
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './san-pham-detail.html',
   styleUrl: './san-pham-detail.css',
 })
 export class SanPhamDetail implements OnInit {
   sanPham?: SanPham;
-  constructor(private route: ActivatedRoute, private spService: SanPhamService, private cdr: ChangeDetectorRef, private location: Location) { }
+  isEditMode = false;
+  isSubmitting = false;
+  actionMessage = '';
+  actionError = '';
+  private autoEdit = false;
+
+  editPayload: SanPhamPayload = {
+    tieuDe: '',
+    moTa: '',
+    gia: 0,
+    loai: 'SALE',
+    trangThai: 'AVAILABLE',
+    hinhAnh: '',
+    danhMuc: null,
+  };
+
+  constructor(
+    private route: ActivatedRoute,
+    private spService: SanPhamService,
+    private authService: AuthService,
+    private router: Router,
+    private cdr: ChangeDetectorRef,
+    private location: Location
+  ) {}
 
   ngOnInit(): void {
-    this.route.params.subscribe(params => {
-      const id = Number(params['id']); // Lấy ID mới nhất từ URL
+    this.route.queryParamMap.subscribe((query) => {
+      this.autoEdit = query.get('edit') === '1';
+      if (this.autoEdit && this.sanPham && this.canManagePost()) {
+        this.batDauChinhSua();
+      }
+    });
 
+    this.route.params.subscribe((params) => {
+      const id = Number(params['id']);
       this.sanPham = undefined;
+      this.isEditMode = false;
+      this.actionError = '';
+      this.actionMessage = '';
 
       if (id) {
-        // Mỗi khi ID thay đổi, hàm này sẽ tự động gọi lại API
-        this.spService.getById(id).subscribe({
-          next: (data) => {
-            this.sanPham = data;
-            this.cdr.detectChanges();
-            console.log('Dữ liệu đã cập nhật tự động:', data);
-          },
-          error: (err) => console.error('Lỗi lấy chi tiết:', err)
-        });
+        this.loadById(id);
       }
     });
   }
+
+  loadById(id: number): void {
+    this.spService.getById(id).subscribe({
+      next: (data) => {
+        this.sanPham = data;
+        if (this.autoEdit && this.canManagePost()) {
+          this.batDauChinhSua();
+        }
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.actionError = err?.message ?? 'Khong tai duoc chi tiet san pham';
+      },
+    });
+  }
+
+  canManagePost(): boolean {
+    if (!this.sanPham || !this.authService.isLoggedIn()) {
+      return false;
+    }
+    if (this.authService.isAdmin()) {
+      return true;
+    }
+    const userId = this.authService.getUserId();
+    return userId !== null && this.sanPham.nguoiDung?.id === userId;
+  }
+
+  batDauChinhSua(): void {
+    if (!this.sanPham || !this.canManagePost()) {
+      return;
+    }
+    this.editPayload = {
+      tieuDe: this.sanPham.tieuDe,
+      moTa: this.sanPham.moTa,
+      gia: this.sanPham.gia,
+      loai: this.sanPham.loai,
+      trangThai: this.sanPham.trangThai,
+      hinhAnh: this.sanPham.hinhAnh,
+      danhMuc: this.sanPham.danhMuc,
+    };
+    this.isEditMode = true;
+    this.actionError = '';
+    this.actionMessage = '';
+  }
+
+  huyChinhSua(): void {
+    this.isEditMode = false;
+  }
+
+  luuChinhSua(): void {
+    if (!this.sanPham || !this.canManagePost() || this.isSubmitting) {
+      return;
+    }
+
+    this.isSubmitting = true;
+    this.actionError = '';
+    this.actionMessage = '';
+
+    this.spService.update(this.sanPham.id, this.editPayload).subscribe({
+      next: (updated) => {
+        this.sanPham = updated;
+        this.isEditMode = false;
+        this.isSubmitting = false;
+        this.actionMessage = 'Da cap nhat bai dang thanh cong';
+      },
+      error: (err) => {
+        this.isSubmitting = false;
+        this.actionError = err?.message ?? 'Cap nhat bai dang that bai';
+      },
+    });
+  }
+
+  xoaSanPham(): void {
+    if (!this.sanPham || !this.canManagePost() || this.isSubmitting) {
+      return;
+    }
+
+    if (typeof window !== 'undefined') {
+      const accepted = window.confirm(`Ban co chac chan muon xoa "${this.sanPham.tieuDe}"?`);
+      if (!accepted) {
+        return;
+      }
+    }
+
+    this.isSubmitting = true;
+    this.actionError = '';
+    this.actionMessage = '';
+
+    this.spService.delete(this.sanPham.id).subscribe({
+      next: () => {
+        this.isSubmitting = false;
+        this.router.navigateByUrl('/');
+      },
+      error: (err) => {
+        this.isSubmitting = false;
+        this.actionError = err?.message ?? 'Xoa bai dang that bai';
+      },
+    });
+  }
+
   goBack(): void {
     this.location.back();
   }

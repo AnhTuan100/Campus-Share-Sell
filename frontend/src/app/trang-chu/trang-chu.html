@@ -1,6 +1,86 @@
 <div class="container mt-5">
-    <h1 class="text-center mb-5">Chào mừng đến với Campus Share & Sell</h1>
+  <h1 class="text-center mb-4 text-primary fw-bold">Hệ Thống Chia Sẻ & Mua Bán Đồ Sinh Viên</h1>
 
-    <app-san-pham-list></app-san-pham-list>
+  <div class="card border-0 shadow-sm mb-5 bg-light" *ngIf="!isLoggedIn(); else loggedInBlock">
+    <div class="card-body p-5 text-center rounded">
+      <h4 class="mb-3 text-secondary">Bạn chưa đăng nhập</h4>
+      <p class="text-muted mb-4">Vui lòng đăng nhập hoặc đăng ký tài khoản để đăng bài và tương tác.</p>
+      <div class="d-flex justify-content-center gap-3">
+        <a routerLink="/login" class="btn btn-primary px-4 shadow-sm">Đăng nhập</a>
+        <a routerLink="/register" class="btn btn-outline-success px-4 shadow-sm">Đăng ký</a>
+      </div>
+    </div>
+  </div>
 
+  <ng-template #loggedInBlock>
+    <div class="card border-0 shadow-sm mb-4 bg-light">
+      <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+          <span class="fs-5">Xin chào, <strong>{{ getTenNguoiDung() || 'Người dùng' }}</strong>!</span>
+          <span class="badge bg-secondary ms-2">Vai trò: {{ getRole() }}</span>
+        </div>
+        <button type="button" class="btn btn-outline-danger" (click)="logout()">
+          Đăng xuất
+        </button>
+      </div>
+    </div>
+  </ng-template>
+
+  <div *ngIf="isLoggedIn()" class="card border-0 shadow-sm mb-5">
+    <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+      <h4 class="card-title mb-0 text-success">Đăng Bài Sản Phẩm Mới</h4>
+    </div>
+    <div class="card-body p-4">
+      <div *ngIf="postMessage" class="alert alert-success">{{ postMessage }}</div>
+      <div *ngIf="postError" class="alert alert-danger">{{ postError }}</div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Tiêu đề bài viết</label>
+          <input class="form-control" placeholder="VD: Bán giáo trình Đại số tuyến tính"
+            [(ngModel)]="createForm.tieuDe" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">Giá (VNĐ)</label>
+          <input type="number" class="form-control" placeholder="VD: 50000" [(ngModel)]="createForm.gia" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">ID Danh mục (Tùy chọn)</label>
+          <input type="number" class="form-control" placeholder="Nhập ID" [(ngModel)]="danhMucId" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Loại hình</label>
+          <select class="form-select" [(ngModel)]="createForm.loai">
+            <option value="SALE">Thanh lý / Bán</option>
+            <option value="RENT">Cho thuê</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Trạng thái hiện tại</label>
+          <select class="form-select" [(ngModel)]="createForm.trangThai">
+            <option value="AVAILABLE">Còn hàng (Available)</option>
+            <option value="RENTED">Đã thuê/Đã bán (Rented)</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">URL Hình ảnh</label>
+          <input class="form-control" placeholder="Link ảnh minh họa" [(ngModel)]="createForm.hinhAnh" />
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Mô tả chi tiết</label>
+          <textarea rows="4" class="form-control" placeholder="Mô tả tình trạng, thông tin liên hệ chi tiết..."
+            [(ngModel)]="createForm.moTa"></textarea>
+        </div>
+        <div class="col-12 d-grid d-md-flex justify-content-md-end mt-4">
+          <button type="button" class="btn btn-success px-5 py-2" [disabled]="isCreating" (click)="taoBaiDang()">
+            <span *ngIf="isCreating" class="spinner-border spinner-border-sm me-2"></span>
+            Đăng bài ngay
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h4 class="mb-3 border-bottom pb-2">Danh Sách Các Bài Đăng</h4>
+  <app-san-pham-list [reloadTrigger]="reloadListKey"></app-san-pham-list>
 </div>

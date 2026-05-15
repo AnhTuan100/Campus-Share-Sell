@@ -1,0 +1,32 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h3 class="card-title mb-4 text-center text-primary fw-bold">Đăng Nhập</h3>
+          
+          <div *ngIf="authMessage" class="alert alert-success shadow-sm">{{ authMessage }}</div>
+          <div *ngIf="authError" class="alert alert-danger shadow-sm">{{ authError }}</div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Tài khoản</label>
+            <input class="form-control" placeholder="Nhập tài khoản của bạn" [(ngModel)]="loginForm.taiKhoan" />
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Mật khẩu</label>
+            <input type="password" class="form-control" placeholder="Nhập mật khẩu" [(ngModel)]="loginForm.matKhau" />
+          </div>
+          <div class="d-grid gap-2">
+            <button type="button" class="btn btn-primary" [disabled]="isLoading" (click)="login()">
+              <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
+              Đăng nhập
+            </button>
+          </div>
+          <div class="text-center mt-3">
+            <a routerLink="/register" class="text-decoration-none">Chưa có tài khoản? Đăng ký ngay</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

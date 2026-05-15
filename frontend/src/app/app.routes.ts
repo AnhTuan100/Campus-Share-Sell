@@ -1,9 +1,12 @@
 import { Routes } from '@angular/router';
 import { TrangChu } from './trang-chu/trang-chu';
-import { SanPhamList } from './san-pham-list/san-pham-list';
 import { SanPhamDetail } from './san-pham-detail/san-pham-detail';
+import { Login } from './login/login';
+import { Register } from './register/register';
 
 export const routes: Routes = [
-    { path: '', component: TrangChu }, // Trang chủ
-    { path: 'san-pham/:id', component: SanPhamDetail } // Trang chi tiết
+    { path: '', component: TrangChu },
+    { path: 'login', component: Login },
+    { path: 'register', component: Register },
+    { path: 'san-pham/:id', component: SanPhamDetail }
 ];

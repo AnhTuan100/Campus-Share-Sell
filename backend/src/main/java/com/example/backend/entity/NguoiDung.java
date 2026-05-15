@@ -1,4 +1,4 @@
-package com.example.backend.Model;
+package com.example.backend.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -18,7 +18,10 @@ public class NguoiDung {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(length = 40, nullable = false)
+    @Column(name = "tai_khoan", nullable = false, unique = true, length = 40)
+    private String taiKhoan;
+
+    @Column(length = 255, nullable = false)
     private String matKhau;
 
     @Column(name = "ten_nguoi_dung", nullable = false)
@@ -29,4 +32,7 @@ public class NguoiDung {
 
     @Column(length = 30, nullable = false, unique = true)
     private String email;
+
+    @Column(nullable = false, length = 20)
+    private String role;
 }

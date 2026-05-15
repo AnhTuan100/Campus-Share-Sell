@@ -1,0 +1,46 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h3 class="card-title mb-4 text-center text-success fw-bold">Đăng Ký Tài Khoản</h3>
+          
+          <div *ngIf="authMessage" class="alert alert-success shadow-sm">{{ authMessage }}</div>
+          <div *ngIf="authError" class="alert alert-danger shadow-sm">{{ authError }}</div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Tài khoản</label>
+              <input class="form-control" placeholder="Tên đăng nhập" [(ngModel)]="registerForm.taiKhoan" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Mật khẩu</label>
+              <input type="password" class="form-control" placeholder="Mật khẩu" [(ngModel)]="registerForm.matKhau" />
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Họ và tên</label>
+              <input class="form-control" placeholder="Ví dụ: Nguyễn Văn A" [(ngModel)]="registerForm.tenNguoiDung" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Số điện thoại</label>
+              <input class="form-control" placeholder="Số điện thoại liên lạc" [(ngModel)]="registerForm.sdt" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Email</label>
+              <input type="email" class="form-control" placeholder="Địa chỉ email" [(ngModel)]="registerForm.email" />
+            </div>
+            <div class="col-12 mt-4 d-grid gap-2">
+              <button type="button" class="btn btn-success" [disabled]="isLoading" (click)="register()">
+                <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
+                Đăng ký ngay
+              </button>
+            </div>
+            <div class="col-12 text-center mt-3">
+              <a routerLink="/login" class="text-decoration-none text-secondary">Đã có tài khoản? Quay lại Đăng nhập</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

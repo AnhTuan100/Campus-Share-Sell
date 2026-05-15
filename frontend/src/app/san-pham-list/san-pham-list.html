@@ -1,77 +1,100 @@
 <div class="container py-4">
-    <div class="row mb-5 justify-content-center">
-        <div class="col-md-6">
-            <div class="input-group shadow-sm rounded-pill overflow-hidden">
-                <input #keywordInput type="text" class="form-control border-0 ps-4"
-                    placeholder="Bạn đang tìm giáo trình, đồ dùng gì?..."
-                    (keyup.enter)="searchSanPham(keywordInput.value)">
-                <button class="btn btn-primary px-4" type="button" (click)="searchSanPham(keywordInput.value)">
-                    <i class="bi bi-search"></i> Tìm kiếm
-                </button>
-            </div>
-        </div>
+  <div class="row mb-5 justify-content-center">
+    <div class="col-md-6">
+      <div class="input-group shadow-sm rounded-pill overflow-hidden">
+        <input
+          #keywordInput
+          type="text"
+          class="form-control border-0 ps-4"
+          placeholder="Tìm giáo trình, đồ dùng..."
+          (keyup.enter)="searchSanPham(keywordInput.value)"
+        />
+        <button class="btn btn-primary px-4" type="button" (click)="searchSanPham(keywordInput.value)">
+          Tìm kiếm
+        </button>
+      </div>
     </div>
+  </div>
 
-    <div *ngIf="!isLoading && isSearched && danhSach.length === 0" class="text-center my-5">
-        <p class="mt-3 text-muted">Rất tiếc, không tìm thấy sản phẩm nào khớp với từ khóa của bạn.</p>
-    </div>
+  <div *ngIf="actionMessage" class="alert alert-success">{{ actionMessage }}</div>
+  <div *ngIf="actionError" class="alert alert-danger">{{ actionError }}</div>
+
+  <div *ngIf="!isLoading && isSearched && danhSach.length === 0" class="text-center my-5">
+    <p class="mt-3 text-muted">Không tìm thấy sản phẩm phù hợp với từ khóa.</p>
+  </div>
 </div>
+
 <div class="container py-4">
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
-        <div class="col" *ngFor="let sp of danhSach">
-            <div class="card h-100 product-card border-0 shadow-sm position-relative transition">
-
-                <div class="position-absolute top-0 start-0 m-2 z-1">
-                    <span class="badge rounded-pill shadow-sm"
-                        [ngClass]="sp.loai === 'RENT' ? 'bg-primary' : 'bg-success'">
-                        {{ sp.loai === 'RENT' ? '🛒 Cho thuê' : '🏷️ Thanh lý' }}
-                    </span>
-                </div>
-
-                <div class="card h-100 product-card border-0 shadow-sm overflow-hidden">
-                    <div class="image-container">
-                        <img [src]="sp.hinhAnh || 'assets/images/default-product.png'" class="card-img-top img-fluid"
-                            alt="{{sp.tieuDe}}">
-                    </div>
-
-                    <div class="card-body">
-                    </div>
-                </div>
-
-                <div class="card-body d-flex flex-column p-3">
-                    <h5 class="card-title text-dark fw-bold mb-2 text-truncate-2" title="{{sp.tieuDe}}">
-                        {{ sp.tieuDe }}
-                    </h5>
-
-                    <p class="card-text text-muted mb-3 small flex-grow-1">
-                        {{ sp.moTa | slice:0:80 }}{{ sp.moTa.length > 80 ? '...' : '' }}
-                    </p>
-
-                    <div class="mt-auto pt-3 border-top">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <span class="fs-5 fw-bold text-danger">
-                                {{ sp.gia | number:'1.0-0' }} <small>VNĐ</small>
-                            </span>
-
-                            <span class="status-indicator d-flex align-items-center"
-                                [title]="sp.trangThai === 'AVAILABLE' ? 'Sẵn sàng' : 'Hết hàng'">
-                                <span class="dot me-1"
-                                    [ngClass]="sp.trangThai === 'AVAILABLE' ? 'bg-success' : 'bg-warning'">
-                                </span>
-                                <small class="text-secondary">{{ sp.trangThai === 'AVAILABLE' ? 'Sẵn có' : 'Đang thuê'
-                                    }}</small>
-                            </span>
-                        </div>
-
-                        <div class="d-grid gap-2">
-                            <a [routerLink]="['/san-pham', sp.id]"
-                                class="btn btn-outline-dark btn-sm rounded-pill py-2 shadow-sm text-decoration-none text-center">
-                                Xem chi tiết
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+    <div class="col" *ngFor="let sp of danhSach">
+      <div class="card h-100 product-card border-0 shadow-sm position-relative transition">
+        <div class="position-absolute top-0 start-0 m-2 z-1">
+          <span class="badge rounded-pill shadow-sm" [ngClass]="sp.loai === 'RENT' ? 'bg-primary' : 'bg-success'">
+            {{ sp.loai === 'RENT' ? 'Cho thuê' : 'Thanh lý' }}
+          </span>
         </div>
+
+        <div class="card h-100 product-card border-0 shadow-sm overflow-hidden">
+          <div class="image-container">
+            <img [src]="sp.hinhAnh || 'assets/images/default-product.png'" class="card-img-top img-fluid" alt="{{ sp.tieuDe }}" />
+          </div>
+
+          <div class="card-body"></div>
+        </div>
+
+        <div class="card-body d-flex flex-column p-3">
+          <h5 class="card-title text-dark fw-bold mb-2 text-truncate-2" title="{{ sp.tieuDe }}">
+            {{ sp.tieuDe }}
+          </h5>
+
+          <p class="card-text text-muted mb-3 small flex-grow-1">
+            {{ sp.moTa | slice : 0 : 80 }}{{ sp.moTa.length > 80 ? '...' : '' }}
+          </p>
+
+          <div class="mt-auto pt-3 border-top">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="fs-5 fw-bold text-danger">
+                {{ sp.gia | number : '1.0-0' }} <small>VND</small>
+              </span>
+
+              <span
+                class="status-indicator d-flex align-items-center"
+                [title]="sp.trangThai === 'AVAILABLE' ? 'Sẵn sàng' : 'Đang cho thuê'"
+              >
+                <span class="dot me-1" [ngClass]="sp.trangThai === 'AVAILABLE' ? 'bg-success' : 'bg-warning'"></span>
+                <small class="text-secondary">{{ sp.trangThai === 'AVAILABLE' ? 'Sẵn có' : 'Đang thuê' }}</small>
+              </span>
+            </div>
+
+            <div class="d-grid gap-2">
+              <a
+                [routerLink]="['/san-pham', sp.id]"
+                class="btn btn-outline-dark btn-sm rounded-pill py-2 shadow-sm text-decoration-none text-center"
+              >
+                Xem chi tiết
+              </a>
+
+              <a
+                *ngIf="canManagePost(sp)"
+                [routerLink]="['/san-pham', sp.id]"
+                [queryParams]="{ edit: 1 }"
+                class="btn btn-outline-primary btn-sm rounded-pill py-2 shadow-sm text-decoration-none text-center"
+              >
+                Sửa bài
+              </a>
+
+              <button
+                *ngIf="canManagePost(sp)"
+                type="button"
+                class="btn btn-outline-danger btn-sm rounded-pill py-2 shadow-sm"
+                (click)="xoaSanPham(sp)"
+              >
+                Xóa bài
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
 </div>

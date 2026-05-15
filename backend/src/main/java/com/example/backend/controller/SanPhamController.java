@@ -1,7 +1,7 @@
-package com.example.backend.Controller;
+package com.example.backend.controller;
 
-import com.example.backend.Model.SanPham;
-import com.example.backend.Service.SanPhamService;
+import com.example.backend.entity.SanPham;
+import com.example.backend.service.SanPhamService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +25,21 @@ public class SanPhamController {
     public ResponseEntity<SanPham> themSanPham(@RequestBody SanPham sanPham) {
         SanPham sanPhamMoi = sanPhamService.themSanPham(sanPham);
         return ResponseEntity.ok(sanPhamMoi);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<SanPham> capNhatSanPham(
+            @PathVariable Long id,
+            @RequestBody SanPham sanPham
+    ) {
+        SanPham sanPhamDaCapNhat = sanPhamService.capNhatSanPham(id, sanPham);
+        return ResponseEntity.ok(sanPhamDaCapNhat);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> xoaSanPham(@PathVariable Long id) {
+        sanPhamService.xoaSanPham(id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/danh-muc/{id}")

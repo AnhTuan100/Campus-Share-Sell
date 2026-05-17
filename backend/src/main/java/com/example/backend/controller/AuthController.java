@@ -15,7 +15,7 @@ import java.util.Collections;
 public class AuthController {
 
     @Autowired
-    private final AuthService authService;
+    private AuthService authService;
 
     public AuthController(AuthService authService) {
         this.authService = authService;

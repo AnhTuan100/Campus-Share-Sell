@@ -62,7 +62,7 @@ public class AuthService {
         newUser.setTenNguoiDung(request.getTenNguoiDung());
         newUser.setSdt(request.getSdt());
         newUser.setEmail(request.getEmail());
-        newUser.setRole("USER"); // Default role
+        newUser.setRole("USER");
 
         nguoiDungRepository.save(newUser);
     }

@@ -3,6 +3,7 @@ package com.example.backend.service;
 import com.example.backend.entity.NguoiDung;
 import com.example.backend.model.LoginRequest;
 import com.example.backend.model.LoginResponse;
+import com.example.backend.model.RegisterRequest;
 import com.example.backend.repository.NguoiDungRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -48,13 +49,20 @@ public class AuthService {
         );
     }
 
-    public void register(com.example.backend.model.RegisterRequest request) {
-        if (nguoiDungRepository.findByTaiKhoan(request.getTaiKhoan()).isPresent()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Tài khoản đã tồn tại"
-            );
-        }
+    public void register(RegisterRequest request) {
+    if (nguoiDungRepository.existsByTaiKhoan(request.getTaiKhoan())) {
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Tài khoản đã tồn tại"
+        );
+    }
+
+    if (nguoiDungRepository.existsByEmail(request.getEmail())) {
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Email đã được sử dụng"
+        );
+    }
 
         NguoiDung newUser = new NguoiDung();
         newUser.setTaiKhoan(request.getTaiKhoan());

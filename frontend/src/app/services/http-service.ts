@@ -69,20 +69,20 @@ export class HttpService {
 
   private getErrorMessage(error: any): string {
     if (error.status === 0) {
-      return 'Khong ket noi duoc server';
+      return 'Không kết nối được server';
     }
     if (error.status === 401) {
-      return 'Ban can dang nhap de thuc hien thao tac nay';
+      return 'Bạn cần đăng nhập để thực hiện thao tác này';
     }
     if (error.status === 403) {
-      return 'Ban khong co quyen thuc hien thao tac nay';
+      return 'Bạn không có quyền thực hiện thao tác này';
     }
     if (error.status === 404) {
-      return 'Khong tim thay du lieu';
+      return 'Không tìm thấy dữ liệu';
     }
     if (error.status === 500) {
-      return 'Loi server';
+      return 'Lỗi server';
     }
-    return 'Loi khong xac dinh';
+    return 'Lỗi không xác định';
   }
 }

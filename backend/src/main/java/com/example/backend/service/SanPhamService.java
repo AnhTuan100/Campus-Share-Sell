@@ -4,7 +4,7 @@ import com.example.backend.entity.NguoiDung;
 import com.example.backend.entity.SanPham;
 import com.example.backend.repository.NguoiDungRepository;
 import com.example.backend.repository.SanPhamRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.security.core.Authentication;
@@ -16,12 +16,11 @@ import org.springframework.http.HttpStatus;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class SanPhamService {
 
-    @Autowired
-    private SanPhamRepository sanPhamRepository;
-    @Autowired
-    private NguoiDungRepository nguoiDungRepository;
+    private final SanPhamRepository sanPhamRepository;
+    private final NguoiDungRepository nguoiDungRepository;
 
     public List<SanPham> getAllSanPham() {
         return sanPhamRepository.findAll();
@@ -86,11 +85,13 @@ public class SanPhamService {
         return sanPhamRepository.findByDanhMucId(id);
     }
 
-    public ResponseEntity<SanPham> getById(Long id) {
-        return sanPhamRepository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
-    }
+    public SanPham getById(Long id) {
+    return sanPhamRepository.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Không tìm thấy sản phẩm"
+            ));
+}
 
     public List<SanPham> searchSanPham(String keyword) {
         return sanPhamRepository.findByTieuDeContainingIgnoreCase(keyword);

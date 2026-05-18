@@ -37,13 +37,15 @@ export class SanPhamDetail implements OnInit {
     private router: Router,
     private cdr: ChangeDetectorRef,
     private location: Location
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((query) => {
       this.autoEdit = query.get('edit') === '1';
       if (this.autoEdit && this.sanPham && this.canManagePost()) {
         this.batDauChinhSua();
+      } else if (!this.autoEdit) {
+        this.isEditMode = false;
       }
     });
 
@@ -53,6 +55,8 @@ export class SanPhamDetail implements OnInit {
       this.isEditMode = false;
       this.actionError = '';
       this.actionMessage = '';
+
+      this.autoEdit = this.route.snapshot.queryParamMap.get('edit') === '1';
 
       if (id) {
         this.loadById(id);
@@ -70,7 +74,7 @@ export class SanPhamDetail implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        this.actionError = err?.message ?? 'Khong tai duoc chi tiet san pham';
+        this.actionError = err?.message ?? 'Không tải được chi tiết sản phẩm';
       },
     });
   }
@@ -106,6 +110,7 @@ export class SanPhamDetail implements OnInit {
 
   huyChinhSua(): void {
     this.isEditMode = false;
+    this.xoaQueryParamEdit();
   }
 
   luuChinhSua(): void {
@@ -122,11 +127,12 @@ export class SanPhamDetail implements OnInit {
         this.sanPham = updated;
         this.isEditMode = false;
         this.isSubmitting = false;
-        this.actionMessage = 'Da cap nhat bai dang thanh cong';
+        this.actionMessage = 'Đã cập nhật bài đăng thành công';
+        this.xoaQueryParamEdit();
       },
       error: (err) => {
         this.isSubmitting = false;
-        this.actionError = err?.message ?? 'Cap nhat bai dang that bai';
+        this.actionError = err?.message ?? 'Cập nhật bài đăng thất bại';
       },
     });
   }
@@ -137,7 +143,7 @@ export class SanPhamDetail implements OnInit {
     }
 
     if (typeof window !== 'undefined') {
-      const accepted = window.confirm(`Ban co chac chan muon xoa "${this.sanPham.tieuDe}"?`);
+      const accepted = window.confirm(`Bạn có chắc chắn muốn xóa "${this.sanPham.tieuDe}"?`);
       if (!accepted) {
         return;
       }
@@ -154,12 +160,20 @@ export class SanPhamDetail implements OnInit {
       },
       error: (err) => {
         this.isSubmitting = false;
-        this.actionError = err?.message ?? 'Xoa bai dang that bai';
+        this.actionError = err?.message ?? 'Xóa bài đăng thất bại';
       },
     });
   }
 
   goBack(): void {
     this.location.back();
+  }
+
+  private xoaQueryParamEdit(): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { edit: null },
+      queryParamsHandling: 'merge'
+    });
   }
 }

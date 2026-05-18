@@ -1,5 +1,6 @@
 package com.example.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -21,6 +22,7 @@ public class NguoiDung {
     @Column(name = "tai_khoan", nullable = false, unique = true, length = 40)
     private String taiKhoan;
 
+    @JsonIgnore
     @Column(name = "mat_khau", length = 255, nullable = false)
     private String matKhau;
 

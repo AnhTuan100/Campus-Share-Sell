@@ -2,7 +2,7 @@ package com.example.backend.controller;
 
 import com.example.backend.entity.SanPham;
 import com.example.backend.service.SanPhamService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -10,11 +10,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/san-pham")
-@CrossOrigin(origins = "http://localhost:4200")
+@RequiredArgsConstructor
 public class SanPhamController {
 
-    @Autowired
-    private SanPhamService sanPhamService;
+    private final SanPhamService sanPhamService;
 
     @GetMapping
     public List<SanPham> getAllSanPham() {
@@ -49,7 +48,8 @@ public class SanPhamController {
 
     @GetMapping("/{id}")
     public ResponseEntity<SanPham> getById(@PathVariable Long id) {
-        return sanPhamService.getById(id);
+        SanPham sanPham = sanPhamService.getById(id);   
+        return ResponseEntity.ok(sanPham);              
     }
 
     @GetMapping("/search")

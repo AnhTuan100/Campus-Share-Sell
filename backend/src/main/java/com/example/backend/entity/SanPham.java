@@ -41,6 +41,6 @@ public class SanPham {
     @JoinColumn(name = "danh_muc_id")
     private DanhMuc danhMuc;
 
-    @Column(name = "hinh_anh", nullable = false, unique = true)
+    @Column(name = "hinh_anh", nullable = false)
     private String hinhAnh;
 }

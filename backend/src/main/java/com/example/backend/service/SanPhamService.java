@@ -5,7 +5,6 @@ import com.example.backend.entity.SanPham;
 import com.example.backend.repository.NguoiDungRepository;
 import com.example.backend.repository.SanPhamRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -95,6 +94,11 @@ public class SanPhamService {
 
     public List<SanPham> searchSanPham(String keyword) {
         return sanPhamRepository.findByTieuDeContainingIgnoreCase(keyword);
+    }
+
+    public List<SanPham> getMyPosts() {
+        NguoiDung nguoiDungHienTai = getNguoiDungHienTai();
+        return sanPhamRepository.findByNguoiDungIdOrderByIdDesc(nguoiDungHienTai.getId());
     }
 
     private NguoiDung getNguoiDungHienTai() {

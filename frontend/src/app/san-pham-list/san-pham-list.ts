@@ -13,6 +13,7 @@ import { SanPhamService } from '../services/san-pham-service';
 })
 export class SanPhamList implements OnInit, OnChanges {
   @Input() reloadTrigger = 0;
+  @Input() mode: 'all' | 'my-posts' = 'all';
 
   danhSach: SanPham[] = [];
   isLoading = false;
@@ -37,7 +38,11 @@ export class SanPhamList implements OnInit, OnChanges {
   }
 
   loadSanPham(): void {
-    this.spService.getAllSanPham().subscribe({
+    const request = this.mode === 'my-posts' 
+      ? this.spService.getMyPosts() 
+      : this.spService.getAllSanPham();
+
+    request.subscribe({
       next: (data) => {
         this.danhSach = data;
         this.cdr.detectChanges();

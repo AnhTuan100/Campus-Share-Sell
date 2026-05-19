@@ -1,0 +1,75 @@
+<div class="container mt-5">
+  <div class="d-flex align-items-center mb-4">
+    <button class="btn btn-outline-secondary me-3 rounded-circle" (click)="goBack()" title="Quay lại">
+      <i class="bi bi-arrow-left"></i> ←
+    </button>
+    <h2 class="mb-0 text-primary fw-bold">Trang Cá Nhân</h2>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+  <div class="card border-0 shadow-sm mb-5 bg-light" *ngIf="user">
+    <div class="card-body p-4">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="card-title text-success mb-0">Thông tin liên hệ</h4>
+        <button *ngIf="!isEditing" class="btn btn-outline-primary btn-sm" (click)="startEdit()">
+          Chỉnh sửa
+        </button>
+      </div>
+
+      <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+
+      <div *ngIf="!isEditing; else editBlock">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <p class="mb-1 text-muted">Họ và tên</p>
+            <p class="fs-5 fw-semibold">{{ user.tenNguoiDung }}</p>
+          </div>
+          <div class="col-md-6 mb-3">
+            <p class="mb-1 text-muted">Vai trò</p>
+            <span class="badge bg-secondary">{{ user.role }}</span>
+          </div>
+          <div class="col-md-6 mb-3">
+            <p class="mb-1 text-muted">Email</p>
+            <p class="fs-5">{{ user.email || 'Chưa cập nhật' }}</p>
+          </div>
+          <div class="col-md-6 mb-3">
+            <p class="mb-1 text-muted">Số điện thoại</p>
+            <p class="fs-5">{{ user.sdt || 'Chưa cập nhật' }}</p>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #editBlock>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label text-muted">Họ và tên</label>
+            <input type="text" class="form-control" [(ngModel)]="editForm.tenNguoiDung" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label text-muted">Vai trò</label>
+            <div><span class="badge bg-secondary">{{ user.role }}</span></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label text-muted">Email</label>
+            <input type="email" class="form-control" [(ngModel)]="editForm.email" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label text-muted">Số điện thoại</label>
+            <input type="text" class="form-control" [(ngModel)]="editForm.sdt" />
+          </div>
+          <div class="col-12 mt-4">
+            <button class="btn btn-success me-2" (click)="saveProfile()" [disabled]="isSubmitting">
+              <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-1"></span>
+              Lưu thay đổi
+            </button>
+            <button class="btn btn-secondary" (click)="cancelEdit()" [disabled]="isSubmitting">Hủy</button>
+          </div>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <h4 class="mb-3 border-bottom pb-2">Lịch Sử Đăng Bài Của Tôi</h4>
+  <app-san-pham-list mode="my-posts"></app-san-pham-list>
+</div>

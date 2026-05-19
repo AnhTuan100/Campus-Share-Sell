@@ -11,4 +11,6 @@ public interface SanPhamRepository extends JpaRepository<SanPham, Long> {
     List<SanPham> findByDanhMucId(Long danh_muc_id);
 
     List<SanPham> findByTieuDeContainingIgnoreCase(String keyword);
+
+    List<SanPham> findByNguoiDungIdOrderByIdDesc(Long nguoiDungId);
 }

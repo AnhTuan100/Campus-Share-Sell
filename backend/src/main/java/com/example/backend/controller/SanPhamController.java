@@ -57,4 +57,9 @@ public class SanPhamController {
         return sanPhamService.searchSanPham(keyword);
     }
 
+    @GetMapping("/my-posts")
+    public List<SanPham> getMyPosts() {
+        return sanPhamService.getMyPosts();
+    }
+
 }

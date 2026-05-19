@@ -46,4 +46,8 @@ export class SanPhamService {
   delete(id: number): Observable<void> {
     return this.httpService.delete<void>(`san-pham/${id}`);
   }
+
+  getMyPosts(): Observable<SanPham[]> {
+    return this.httpService.get<SanPham[]>('san-pham/my-posts');
+  }
 }

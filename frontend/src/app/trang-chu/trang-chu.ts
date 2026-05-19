@@ -1,10 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../services/auth-service';
 import { SanPhamPayload, SanPhamService } from '../services/san-pham-service';
 import { SanPhamList } from '../san-pham-list/san-pham-list';
+import { DanhMucService } from '../services/danh-muc-service';
+import { DanhMucSanPham } from '../models/san-pham-model';
 
 @Component({
   selector: 'app-trang-chu',
@@ -13,7 +15,7 @@ import { SanPhamList } from '../san-pham-list/san-pham-list';
   templateUrl: './trang-chu.html',
   styleUrl: './trang-chu.css',
 })
-export class TrangChu {
+export class TrangChu implements OnInit {
   reloadListKey = 0;
   isCreating = false;
 
@@ -30,12 +32,29 @@ export class TrangChu {
     danhMuc: null,
   };
   danhMucId: number | null = null;
+  danhSachDanhMuc: DanhMucSanPham[] = [];
 
   constructor(
     private authService: AuthService,
     private sanPhamService: SanPhamService,
+    private danhMucService: DanhMucService,
     private router: Router
   ) { }
+
+  ngOnInit(): void {
+    this.loadDanhMuc();
+  }
+
+  loadDanhMuc(): void {
+    this.danhMucService.getAll().subscribe({
+      next: (data) => {
+        this.danhSachDanhMuc = data;
+      },
+      error: (err) => {
+        console.error('Lỗi tải danh mục', err);
+      }
+    });
+  }
 
   isLoggedIn(): boolean {
     return this.authService.isLoggedIn();

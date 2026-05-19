@@ -1,0 +1,12 @@
+package com.example.backend.repository;
+
+import com.example.backend.entity.GiaoDich;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface GiaoDichRepository extends JpaRepository<GiaoDich, Long> {
+    List<GiaoDich> findByNguoiMuaId(Long nguoiMuaId);
+}

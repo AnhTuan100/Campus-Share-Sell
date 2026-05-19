@@ -11,12 +11,8 @@
   <div class="row g-5">
     <div class="col-md-6">
       <div class="sticky-top" style="top: 20px;">
-        <img
-          [src]="sanPham.hinhAnh || 'assets/images/default-product.png'"
-          class="img-fluid rounded-4 shadow-sm w-100"
-          style="max-height: 500px; object-fit: contain; background: #fff;"
-          alt="{{ sanPham.tieuDe }}"
-        />
+        <img [src]="sanPham.hinhAnh || 'assets/images/default-product.png'" class="img-fluid rounded-4 shadow-sm w-100"
+          style="max-height: 500px; object-fit: contain; background: #fff;" alt="{{ sanPham.tieuDe }}" />
       </div>
     </div>
 
@@ -48,8 +44,7 @@
           <div class="d-flex align-items-center">
             <div
               class="avatar me-3 bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center"
-              style="width: 50px; height: 50px;"
-            >
+              style="width: 50px; height: 50px;">
               {{ sanPham.nguoiDung?.tenNguoiDung?.charAt(0) || 'U' }}
             </div>
             <div>
@@ -65,13 +60,23 @@
           <p class="text-secondary lh-lg">{{ sanPham.moTa }}</p>
         </div>
 
-        <div class="d-grid gap-2">
-          <button class="btn btn-primary btn-lg rounded-pill shadow">Liên hệ ngay</button>
+        <div class="d-grid gap-2" *ngIf="!canManagePost()">
+          <button class="btn btn-primary btn-lg rounded-pill shadow" *ngIf="sanPham.trangThai === 'AVAILABLE'"
+            [disabled]="isOrdering" (click)="datHang()">
+            <span *ngIf="isOrdering" class="spinner-border spinner-border-sm me-2"></span>
+            {{ sanPham.loai === 'RENT' ? 'Thuê ngay' : 'Mua ngay' }}
+          </button>
+
+          <button class="btn btn-secondary btn-lg rounded-pill disabled" *ngIf="sanPham.trangThai !== 'AVAILABLE'">
+            Đã có người {{ sanPham.loai === 'RENT' ? 'thuê' : 'mua' }}
+          </button>
         </div>
 
         <div class="d-flex gap-2 mt-4" *ngIf="canManagePost()">
-          <button type="button" class="btn btn-outline-primary rounded-pill" (click)="batDauChinhSua()">Sửa bài đăng</button>
-          <button type="button" class="btn btn-outline-danger rounded-pill" [disabled]="isSubmitting" (click)="xoaSanPham()">
+          <button type="button" class="btn btn-outline-primary rounded-pill" (click)="batDauChinhSua()">Sửa bài
+            đăng</button>
+          <button type="button" class="btn btn-outline-danger rounded-pill" [disabled]="isSubmitting"
+            (click)="xoaSanPham()">
             Xóa bài đăng
           </button>
         </div>

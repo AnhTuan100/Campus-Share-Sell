@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SanPham } from '../models/san-pham-model';
 import { AuthService } from '../services/auth-service';
 import { SanPhamPayload, SanPhamService } from '../services/san-pham-service';
+import { GiaoDichService } from '../services/giao-dich-service';
 
 @Component({
   selector: 'app-san-pham-detail',
@@ -18,6 +19,7 @@ export class SanPhamDetail implements OnInit {
   isSubmitting = false;
   actionMessage = '';
   actionError = '';
+  isOrdering = false;
   private autoEdit = false;
 
   editPayload: SanPhamPayload = {
@@ -34,6 +36,7 @@ export class SanPhamDetail implements OnInit {
     private route: ActivatedRoute,
     private spService: SanPhamService,
     private authService: AuthService,
+    private giaoDichService: GiaoDichService,
     private router: Router,
     private cdr: ChangeDetectorRef,
     private location: Location
@@ -167,6 +170,39 @@ export class SanPhamDetail implements OnInit {
 
   goBack(): void {
     this.location.back();
+  }
+
+  datHang(): void {
+    if (!this.sanPham) return;
+    
+    if (!this.authService.isLoggedIn()) {
+      this.router.navigate(['/login']);
+      return;
+    }
+    
+    if (typeof window !== 'undefined') {
+      const type = this.sanPham.loai === 'RENT' ? 'thuê' : 'mua';
+      const confirm = window.confirm(`Bạn muốn xác nhận ${type} sản phẩm này?`);
+      if (!confirm) return;
+    }
+    
+    this.isOrdering = true;
+    this.actionError = '';
+    this.actionMessage = '';
+    
+    this.giaoDichService.datHang(this.sanPham.id).subscribe({
+      next: () => {
+        this.isOrdering = false;
+        this.actionMessage = 'Đặt hàng thành công! Trạng thái đã được cập nhật.';
+        if (this.sanPham) {
+          this.sanPham.trangThai = 'RENTED';
+        }
+      },
+      error: (err) => {
+        this.isOrdering = false;
+        this.actionError = err?.message || 'Có lỗi xảy ra khi đặt hàng';
+      }
+    });
   }
 
   private xoaQueryParamEdit(): void {

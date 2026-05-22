@@ -32,7 +32,7 @@ export class SanPhamService {
   }
 
   search(keyword: string): Observable<SanPham[]> {
-    return this.httpService.searchSanPham(keyword);
+    return this.httpService.get<SanPham[]>(`san-pham/search?keyword=${encodeURIComponent(keyword)}`);
   }
 
   create(payload: SanPhamPayload): Observable<SanPham> {

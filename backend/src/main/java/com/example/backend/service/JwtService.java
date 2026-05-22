@@ -13,6 +13,9 @@ import java.util.Date;
 @Service
 public class JwtService {
 
+    public static final long EXPIRATION_TIME_MS = 86400000L; // 1 ngày = 24 giờ * 60 phút * 60 giây * 1000 mili giây
+    public static final int MIN_SECRET_LENGTH = 32;
+
     private final SecretKey key;
 
     public JwtService(@Value("${jwt.secret:}") String secret) {
@@ -21,8 +24,8 @@ public class JwtService {
                     "Thiếu jwt.secret — tạo application-local.properties từ application-local.properties.example"
             );
         }
-        if (secret.length() < 32) {
-            throw new IllegalStateException("jwt.secret phải có ít nhất 32 ký tự");
+        if (secret.length() < MIN_SECRET_LENGTH) {
+            throw new IllegalStateException("jwt.secret phải có ít nhất " + MIN_SECRET_LENGTH + " ký tự");
         }
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
@@ -33,7 +36,7 @@ public class JwtService {
                 .claim("role", nguoiDung.getRole())
                 .claim("id", nguoiDung.getId())
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + 86400000))
+                .expiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME_MS))
                 .signWith(key)
                 .compact();
     }

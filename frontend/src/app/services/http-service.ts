@@ -1,7 +1,6 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { catchError, Observable, throwError } from 'rxjs';
-import { SanPham } from '../models/san-pham-model';
 import { AuthService } from './auth-service';
 
 @Injectable({
@@ -33,15 +32,6 @@ export class HttpService {
   delete<T>(path: string): Observable<T> {
     return this.http
       .delete<T>(`${this.baseURL}/${path}`, this.getHttpOptions())
-      .pipe(catchError(this.handleError));
-  }
-
-  searchSanPham(keyword: string): Observable<SanPham[]> {
-    return this.http
-      .get<SanPham[]>(
-        `${this.baseURL}/san-pham/search?keyword=${encodeURIComponent(keyword)}`,
-        this.getHttpOptions()
-      )
       .pipe(catchError(this.handleError));
   }
 

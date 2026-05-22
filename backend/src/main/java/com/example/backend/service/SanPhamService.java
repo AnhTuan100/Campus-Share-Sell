@@ -2,13 +2,9 @@ package com.example.backend.service;
 
 import com.example.backend.entity.NguoiDung;
 import com.example.backend.entity.SanPham;
-import com.example.backend.repository.NguoiDungRepository;
 import com.example.backend.repository.SanPhamRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
@@ -18,15 +14,20 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SanPhamService {
 
+    public static final String LOAI_RENT = "RENT";
+    public static final String TRANG_THAI_AVAILABLE = "AVAILABLE";
+    public static final String TRANG_THAI_RENTED = "RENTED";
+    public static final String TRANG_THAI_SOLD = "SOLD";
+
     private final SanPhamRepository sanPhamRepository;
-    private final NguoiDungRepository nguoiDungRepository;
+    private final UserService userService;
 
     public List<SanPham> getAllSanPham() {
         return sanPhamRepository.findAll();
     }
 
     public SanPham themSanPham(SanPham sanPham) {
-        NguoiDung nguoiDungHienTai = getNguoiDungHienTai();
+        NguoiDung nguoiDungHienTai = userService.getAuthenticatedUser();
         
         sanPham.setId(null);
         sanPham.setNguoiDung(nguoiDungHienTai);
@@ -35,7 +36,7 @@ public class SanPhamService {
     }
 
     public SanPham capNhatSanPham(Long id, SanPham sanPhamMoi) {
-        NguoiDung nguoiDungHienTai = getNguoiDungHienTai();
+        NguoiDung nguoiDungHienTai = userService.getAuthenticatedUser();
 
         SanPham sanPhamCu = sanPhamRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -62,7 +63,7 @@ public class SanPhamService {
     }
 
     public void xoaSanPham(Long id) {
-        NguoiDung nguoiDungHienTai = getNguoiDungHienTai();
+        NguoiDung nguoiDungHienTai = userService.getAuthenticatedUser();
 
         SanPham sanPham = sanPhamRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -85,42 +86,24 @@ public class SanPhamService {
     }
 
     public SanPham getById(Long id) {
-    return sanPhamRepository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Không tìm thấy sản phẩm"
-            ));
-}
+        return sanPhamRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Không tìm thấy sản phẩm"
+                ));
+    }
 
     public List<SanPham> searchSanPham(String keyword) {
         return sanPhamRepository.findByTieuDeContainingIgnoreCase(keyword);
     }
 
     public List<SanPham> getMyPosts() {
-        NguoiDung nguoiDungHienTai = getNguoiDungHienTai();
+        NguoiDung nguoiDungHienTai = userService.getAuthenticatedUser();
         return sanPhamRepository.findByNguoiDungIdOrderByIdDesc(nguoiDungHienTai.getId());
     }
 
-    private NguoiDung getNguoiDungHienTai() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
-        if (authentication == null
-                || !authentication.isAuthenticated()
-                || authentication instanceof AnonymousAuthenticationToken) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Bạn chưa đăng nhập");
-        }
-
-        String taiKhoan = authentication.getName();
-
-        return nguoiDungRepository.findByTaiKhoan(taiKhoan)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED,
-                        "Không xác thực được người dùng"
-                ));
-    }
-
     private boolean coQuyenSuaXoa(NguoiDung nguoiDungHienTai, SanPham sanPham) {
-        if ("ADMIN".equalsIgnoreCase(nguoiDungHienTai.getRole())) {
+        if (NguoiDung.ROLE_ADMIN.equalsIgnoreCase(nguoiDungHienTai.getRole())) {
             return true;
         }
 

@@ -14,6 +14,8 @@ import lombok.Setter;
 @Getter
 @Setter
 public class NguoiDung {
+    public static final String ROLE_USER = "USER";
+    public static final String ROLE_ADMIN = "ADMIN";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

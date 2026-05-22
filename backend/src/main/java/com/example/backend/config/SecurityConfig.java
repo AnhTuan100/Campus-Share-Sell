@@ -27,7 +27,6 @@ public class SecurityConfig {
     private final JwtService jwtService;
     private final NguoiDungRepository nguoiDungRepository;
 
-
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();

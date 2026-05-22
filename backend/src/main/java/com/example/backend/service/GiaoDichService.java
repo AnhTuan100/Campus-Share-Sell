@@ -4,12 +4,9 @@ import com.example.backend.entity.GiaoDich;
 import com.example.backend.entity.NguoiDung;
 import com.example.backend.entity.SanPham;
 import com.example.backend.repository.GiaoDichRepository;
-import com.example.backend.repository.NguoiDungRepository;
 import com.example.backend.repository.SanPhamRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -21,18 +18,22 @@ import java.util.List;
 @RequiredArgsConstructor
 public class GiaoDichService {
 
+    public static final String TRANG_THAI_DANG_THUE = "DANG_THUE";
+    public static final String TRANG_THAI_HOAN_THANH = "HOAN_THANH";
+    public static final String TRANG_THAI_CHUA_THANH_TOAN = "CHUA_THANH_TOAN";
+
     private final GiaoDichRepository giaoDichRepository;
     private final SanPhamRepository sanPhamRepository;
-    private final NguoiDungRepository nguoiDungRepository;
+    private final UserService userService;
 
     @Transactional
     public GiaoDich taoGiaoDich(Long sanPhamId) {
-        NguoiDung nguoiMua = getNguoiDungHienTai();
+        NguoiDung nguoiMua = userService.getAuthenticatedUser();
 
         SanPham sanPham = sanPhamRepository.findById(sanPhamId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy sản phẩm"));
 
-        if (!"AVAILABLE".equals(sanPham.getTrangThai())) {
+        if (!SanPhamService.TRANG_THAI_AVAILABLE.equals(sanPham.getTrangThai())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Sản phẩm này không còn sẵn sàng (đã được thuê/mua)");
         }
 
@@ -40,10 +41,10 @@ public class GiaoDichService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Bạn không thể tự mua/thuê sản phẩm của chính mình");
         }
 
-        if ("RENT".equals(sanPham.getLoai())) {
-            sanPham.setTrangThai("RENTED");
+        if (SanPhamService.LOAI_RENT.equals(sanPham.getLoai())) {
+            sanPham.setTrangThai(SanPhamService.TRANG_THAI_RENTED);
         } else {
-            sanPham.setTrangThai("SOLD");
+            sanPham.setTrangThai(SanPhamService.TRANG_THAI_SOLD);
         }
         sanPhamRepository.save(sanPham);
 
@@ -51,37 +52,37 @@ public class GiaoDichService {
         giaoDich.setSanPham(sanPham);
         giaoDich.setNguoiMua(nguoiMua);
         giaoDich.setNgayBatDau(LocalDate.now());
-        giaoDich.setTrangThai("DANG_THUE");
+        giaoDich.setTrangThai(TRANG_THAI_DANG_THUE);
 
-        if ("RENT".equals(sanPham.getLoai())) {
+        if (SanPhamService.LOAI_RENT.equals(sanPham.getLoai())) {
             giaoDich.setNgayKetThuc(LocalDate.now().plusDays(7));
         }
 
         giaoDich.setTongTien(sanPham.getGia());
-        giaoDich.setTrangThaiThanhToan("CHUA_THANH_TOAN");
+        giaoDich.setTrangThaiThanhToan(TRANG_THAI_CHUA_THANH_TOAN);
 
         return giaoDichRepository.save(giaoDich);
     }
 
     public List<GiaoDich> layGiaoDichCuaToi() {
-        NguoiDung nguoiMua = getNguoiDungHienTai();
+        NguoiDung nguoiMua = userService.getAuthenticatedUser();
         return giaoDichRepository.findByNguoiMuaIdOrderByIdDesc(nguoiMua.getId());
     }
 
     public List<GiaoDich> layGiaoDichBanRa() {
-        NguoiDung nguoiBan = getNguoiDungHienTai();
+        NguoiDung nguoiBan = userService.getAuthenticatedUser();
         return giaoDichRepository.findBySanPham_NguoiDung_IdOrderByIdDesc(nguoiBan.getId());
     }
 
     @Transactional
     public GiaoDich ketThucGiaoDich(Long giaoDichId) {
-        NguoiDung nguoiDung = getNguoiDungHienTai();
+        NguoiDung nguoiDung = userService.getAuthenticatedUser();
 
         GiaoDich giaoDich = giaoDichRepository.findById(giaoDichId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy giao dịch"));
 
-        String trangThaiGd = giaoDich.getTrangThai() != null ? giaoDich.getTrangThai() : "DANG_THUE";
-        if ("HOAN_THANH".equals(trangThaiGd)) {
+        String trangThaiGd = giaoDich.getTrangThai() != null ? giaoDich.getTrangThai() : TRANG_THAI_DANG_THUE;
+        if (TRANG_THAI_HOAN_THANH.equals(trangThaiGd)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Giao dịch đã được kết thúc trước đó");
         }
 
@@ -99,29 +100,19 @@ public class GiaoDichService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền kết thúc giao dịch này");
         }
 
-        if (!"RENT".equals(sanPham.getLoai())) {
+        if (!SanPhamService.LOAI_RENT.equals(sanPham.getLoai())) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Chỉ giao dịch thuê (RENT) mới có thể kết thúc và trả đồ"
             );
         }
 
-        sanPham.setTrangThai("AVAILABLE");
+        sanPham.setTrangThai(SanPhamService.TRANG_THAI_AVAILABLE);
         sanPhamRepository.save(sanPham);
 
-        giaoDich.setTrangThai("HOAN_THANH");
+        giaoDich.setTrangThai(TRANG_THAI_HOAN_THANH);
         giaoDich.setNgayKetThuc(LocalDate.now());
 
         return giaoDichRepository.save(giaoDich);
-    }
-
-    private NguoiDung getNguoiDungHienTai() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !authentication.isAuthenticated()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Chưa đăng nhập");
-        }
-
-        return nguoiDungRepository.findByTaiKhoan(authentication.getName())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Không tìm thấy người dùng"));
     }
 }

@@ -69,8 +69,8 @@ export class SanPhamDetail implements OnInit {
 
   loadById(id: number): void {
     this.spService.getById(id).subscribe({
-      next: (data) => {
-        this.sanPham = data;
+      next: (sanPhamDetail) => {
+        this.sanPham = sanPhamDetail;
         if (this.autoEdit && this.canManagePost()) {
           this.batDauChinhSua();
         }
@@ -126,8 +126,8 @@ export class SanPhamDetail implements OnInit {
     this.actionMessage = '';
 
     this.spService.update(this.sanPham.id, this.editPayload).subscribe({
-      next: (updated) => {
-        this.sanPham = updated;
+      next: (updatedSanPham) => {
+        this.sanPham = updatedSanPham;
         this.isEditMode = false;
         this.isSubmitting = false;
         this.actionMessage = 'Đã cập nhật bài đăng thành công';

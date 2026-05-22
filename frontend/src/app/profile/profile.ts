@@ -54,8 +54,8 @@ export class Profile implements OnInit {
 
   loadProfile(): void {
     this.httpService.get<NguoiDungSanPham>('user/profile').subscribe({
-      next: (data) => {
-        this.user = data;
+      next: (profileData) => {
+        this.user = profileData;
       },
       error: (err) => {
         this.error = 'Không tải được thông tin cá nhân';
@@ -87,12 +87,12 @@ export class Profile implements OnInit {
   loadGiaoDich(): void {
     this.gdLoading = true;
     this.giaoDichService.getCuaToi().subscribe({
-      next: (data) => (this.giaoDichMua = data),
+      next: (giaoDichList) => (this.giaoDichMua = giaoDichList),
       error: () => (this.gdError = 'Không tải được lịch sử mua/thuê'),
     });
     this.giaoDichService.getBanRa().subscribe({
-      next: (data) => {
-        this.giaoDichBan = data;
+      next: (giaoDichList) => {
+        this.giaoDichBan = giaoDichList;
         this.gdLoading = false;
       },
       error: () => {
@@ -128,14 +128,14 @@ export class Profile implements OnInit {
     this.successMessage = '';
     
     this.httpService.put<NguoiDungSanPham>('user/profile', this.editForm).subscribe({
-      next: (data) => {
-        this.user = data;
+      next: (updatedProfile) => {
+        this.user = updatedProfile;
         this.isEditing = false;
         this.isSubmitting = false;
         this.successMessage = 'Cập nhật thông tin thành công!';
         
         if (typeof window !== 'undefined') {
-          localStorage.setItem('tenNguoiDung', data.tenNguoiDung);
+          localStorage.setItem('tenNguoiDung', updatedProfile.tenNguoiDung);
         }
       },
       error: (err) => {

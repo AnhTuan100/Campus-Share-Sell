@@ -18,7 +18,6 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-
     public LoginResponse login(LoginRequest request) {
         NguoiDung nguoiDung = nguoiDungRepository.findByTaiKhoan(request.getTaiKhoan())
                 .orElseThrow(() -> new ResponseStatusException(
@@ -50,19 +49,19 @@ public class AuthService {
     }
 
     public void register(RegisterRequest request) {
-    if (nguoiDungRepository.existsByTaiKhoan(request.getTaiKhoan())) {
-        throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST,
-                "Tài khoản đã tồn tại"
-        );
-    }
+        if (nguoiDungRepository.existsByTaiKhoan(request.getTaiKhoan())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Tài khoản đã tồn tại"
+            );
+        }
 
-    if (nguoiDungRepository.existsByEmail(request.getEmail())) {
-        throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST,
-                "Email đã được sử dụng"
-        );
-    }
+        if (nguoiDungRepository.existsByEmail(request.getEmail())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Email đã được sử dụng"
+            );
+        }
 
         NguoiDung newUser = new NguoiDung();
         newUser.setTaiKhoan(request.getTaiKhoan());
@@ -70,7 +69,7 @@ public class AuthService {
         newUser.setTenNguoiDung(request.getTenNguoiDung());
         newUser.setSdt(request.getSdt());
         newUser.setEmail(request.getEmail());
-        newUser.setRole("USER");
+        newUser.setRole(NguoiDung.ROLE_USER);
 
         nguoiDungRepository.save(newUser);
     }

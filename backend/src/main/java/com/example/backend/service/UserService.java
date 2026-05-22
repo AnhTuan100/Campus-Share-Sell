@@ -14,27 +14,24 @@ import org.springframework.web.server.ResponseStatusException;
 public class UserService {
     private final NguoiDungRepository nguoiDungRepository;
 
-    public NguoiDung getCurrentUserProfile() {
+    public NguoiDung getAuthenticatedUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated()) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Chưa đăng nhập");
         }
         String taiKhoan = authentication.getName();
-        NguoiDung user = nguoiDungRepository.findByTaiKhoan(taiKhoan)
+        return nguoiDungRepository.findByTaiKhoan(taiKhoan)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy người dùng"));
+    }
 
+    public NguoiDung getCurrentUserProfile() {
+        NguoiDung user = getAuthenticatedUser();
         user.setMatKhau(null);
         return user;
     }
 
     public NguoiDung updateProfile(NguoiDung request) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !authentication.isAuthenticated()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Chưa đăng nhập");
-        }
-        String taiKhoan = authentication.getName();
-        NguoiDung user = nguoiDungRepository.findByTaiKhoan(taiKhoan)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy người dùng"));
+        NguoiDung user = getAuthenticatedUser();
 
         user.setTenNguoiDung(request.getTenNguoiDung());
         user.setSdt(request.getSdt());

@@ -47,8 +47,8 @@ export class TrangChu implements OnInit {
 
   loadDanhMuc(): void {
     this.danhMucService.getAll().subscribe({
-      next: (data) => {
-        this.danhSachDanhMuc = data;
+      next: (danhSachDanhMuc) => {
+        this.danhSachDanhMuc = danhSachDanhMuc;
       },
       error: (err) => {
         console.error('Lỗi tải danh mục', err);

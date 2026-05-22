@@ -43,8 +43,8 @@ export class SanPhamList implements OnInit, OnChanges {
       : this.spService.getAllSanPham();
 
     request.subscribe({
-      next: (data) => {
-        this.danhSach = data;
+      next: (danhSachSanPham) => {
+        this.danhSach = danhSachSanPham;
         this.cdr.detectChanges();
       },
       error: (err) => {
@@ -59,8 +59,8 @@ export class SanPhamList implements OnInit, OnChanges {
     this.actionError = '';
 
     this.spService.search(keyword).subscribe({
-      next: (data) => {
-        this.danhSach = data;
+      next: (danhSachSanPham) => {
+        this.danhSach = danhSachSanPham;
         this.isLoading = false;
         this.isSearched = true;
         this.cdr.detectChanges();
@@ -99,7 +99,7 @@ export class SanPhamList implements OnInit, OnChanges {
 
     this.spService.delete(sp.id).subscribe({
       next: () => {
-        this.danhSach = this.danhSach.filter((item) => item.id !== sp.id);
+        this.danhSach = this.danhSach.filter((spInList) => spInList.id !== sp.id);
         this.actionMessage = 'Đã xóa bài đăng thành công';
         this.actionError = '';
       },

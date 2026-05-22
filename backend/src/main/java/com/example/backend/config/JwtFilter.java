@@ -28,8 +28,7 @@ public class JwtFilter extends OncePerRequestFilter {
     protected void doFilterInternal(
             HttpServletRequest request,
             HttpServletResponse response,
-            FilterChain filterChain
-    ) throws ServletException, IOException {
+            FilterChain filterChain) throws ServletException, IOException {
 
         String authHeader = request.getHeader("Authorization");
 
@@ -45,15 +44,12 @@ public class JwtFilter extends OncePerRequestFilter {
 
             if (taiKhoan != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 nguoiDungRepository.findByTaiKhoan(taiKhoan).ifPresent(nguoiDung -> {
-                    SimpleGrantedAuthority authority =
-                            new SimpleGrantedAuthority("ROLE_" + nguoiDung.getRole());
+                    SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + nguoiDung.getRole());
 
-                    UsernamePasswordAuthenticationToken authentication =
-                            new UsernamePasswordAuthenticationToken(
-                                    nguoiDung.getTaiKhoan(),
-                                    null,
-                                    List.of(authority)
-                            );
+                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                            nguoiDung.getTaiKhoan(),
+                            null,
+                            List.of(authority));
 
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 });

@@ -57,7 +57,7 @@
         </div>
         <div class="col-md-4">
           <label class="form-label fw-semibold">Loại hình</label>
-          <select class="form-select" [(ngModel)]="createForm.loai">
+          <select class="form-select" [(ngModel)]="createForm.loai" (ngModelChange)="dongBoTrangThaiTheoLoai()">
             <option value="SALE">Thanh lý / Bán</option>
             <option value="RENT">Cho thuê</option>
           </select>
@@ -65,8 +65,9 @@
         <div class="col-md-4">
           <label class="form-label fw-semibold">Trạng thái hiện tại</label>
           <select class="form-select" [(ngModel)]="createForm.trangThai">
-            <option value="AVAILABLE">Còn hàng (Available)</option>
-            <option value="RENTED">Đã thuê/Đã bán (Rented)</option>
+            <option value="AVAILABLE">Còn hàng</option>
+            <option value="RENTED" *ngIf="createForm.loai === 'RENT'">Đã cho thuê</option>
+            <option value="SOLD" *ngIf="createForm.loai === 'SALE'">Đã bán</option>
           </select>
         </div>
         <div class="col-md-4">

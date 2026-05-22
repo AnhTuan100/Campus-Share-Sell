@@ -76,6 +76,14 @@ export class TrangChu implements OnInit {
     this.router.navigate(['/login']);
   }
 
+  dongBoTrangThaiTheoLoai(): void {
+    if (this.createForm.trangThai === 'AVAILABLE') {
+      return;
+    }
+    this.createForm.trangThai =
+      this.createForm.loai === 'RENT' ? 'RENTED' : 'SOLD';
+  }
+
   taoBaiDang(): void {
     if (!this.isLoggedIn()) {
       this.postError = 'Bạn cần đăng nhập để đăng bài';

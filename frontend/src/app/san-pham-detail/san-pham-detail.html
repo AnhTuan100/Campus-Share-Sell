@@ -1,4 +1,4 @@
-<div class="container py-5" *ngIf="sanPham; else loading">
+<div class="container py-5" *ngIf="sanPham">
   <div class="mb-4">
     <button (click)="goBack()" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm">
       Quay lại
@@ -32,8 +32,12 @@
             {{ sanPham.loai === 'RENT' ? 'Cho thuê' : 'Thanh lý' }}
           </span>
           <span class="text-muted">|</span>
-          <span class="text-{{ sanPham.trangThai === 'AVAILABLE' ? 'success' : 'warning' }} fw-semibold">
-            {{ sanPham.trangThai === 'AVAILABLE' ? 'Sẵn sàng' : 'Đang cho thuê' }}
+          <span class="fw-semibold" [ngClass]="{
+            'text-success': sanPham.trangThai === 'AVAILABLE',
+            'text-danger': sanPham.trangThai === 'SOLD',
+            'text-warning': sanPham.trangThai !== 'AVAILABLE' && sanPham.trangThai !== 'SOLD'
+          }">
+            {{ sanPham.trangThai === 'AVAILABLE' ? 'Sẵn sàng' : (sanPham.trangThai === 'SOLD' ? 'Đã bán' : 'Đang cho thuê') }}
           </span>
         </div>
 
@@ -98,7 +102,7 @@
         </div>
         <div class="mb-3">
           <label class="form-label">Loại</label>
-          <select class="form-select" [(ngModel)]="editPayload.loai">
+          <select class="form-select" [(ngModel)]="editPayload.loai" (ngModelChange)="dongBoTrangThaiTheoLoai()">
             <option value="SALE">Thanh lý</option>
             <option value="RENT">Cho thuê</option>
           </select>
@@ -106,8 +110,9 @@
         <div class="mb-3">
           <label class="form-label">Trạng thái</label>
           <select class="form-select" [(ngModel)]="editPayload.trangThai">
-            <option value="AVAILABLE">Còn hàng (Available)</option>
-            <option value="RENTED">Đã thuê/Đã bán (Rented)</option>
+            <option value="AVAILABLE">Còn hàng</option>
+            <option value="RENTED" *ngIf="editPayload.loai === 'RENT'">Đã cho thuê</option>
+            <option value="SOLD" *ngIf="editPayload.loai === 'SALE'">Đã bán</option>
           </select>
         </div>
         <div class="mb-4">
@@ -128,9 +133,16 @@
   </div>
 </div>
 
-<ng-template #loading>
-  <div class="container py-5 text-center">
-    <div class="spinner-border text-primary" role="status"></div>
-    <p class="mt-2 text-muted">Đang tải thông tin sản phẩm...</p>
+<div class="container py-5 text-center" *ngIf="!sanPham && isLoading">
+  <div class="spinner-border text-primary" role="status"></div>
+  <p class="mt-2 text-muted">Đang tải thông tin sản phẩm...</p>
+</div>
+
+<div class="container py-5" *ngIf="!sanPham && !isLoading && loadFailed">
+  <div class="mb-4">
+    <button (click)="goBack()" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm">
+      Quay lại
+    </button>
   </div>
-</ng-template>
+  <div class="alert alert-danger">{{ actionError || 'Không tải được chi tiết sản phẩm' }}</div>
+</div>

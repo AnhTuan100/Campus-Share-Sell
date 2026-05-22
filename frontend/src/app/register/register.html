@@ -11,23 +11,23 @@
           <div class="row g-3">
             <div class="col-md-6">
               <label class="form-label fw-semibold">Tài khoản</label>
-              <input class="form-control" placeholder="Tên đăng nhập" [(ngModel)]="registerForm.taiKhoan" />
+              <input class="form-control" placeholder="Tên đăng nhập" [(ngModel)]="registerForm.taiKhoan" (keyup.enter)="register()" />
             </div>
             <div class="col-md-6">
               <label class="form-label fw-semibold">Mật khẩu</label>
-              <input type="password" class="form-control" placeholder="Mật khẩu" [(ngModel)]="registerForm.matKhau" />
+              <input type="password" class="form-control" placeholder="Mật khẩu" [(ngModel)]="registerForm.matKhau" (keyup.enter)="register()" />
             </div>
             <div class="col-12">
               <label class="form-label fw-semibold">Họ và tên</label>
-              <input class="form-control" placeholder="Ví dụ: Nguyễn Văn A" [(ngModel)]="registerForm.tenNguoiDung" />
+              <input class="form-control" placeholder="Ví dụ: Nguyễn Văn A" [(ngModel)]="registerForm.tenNguoiDung" (keyup.enter)="register()" />
             </div>
             <div class="col-md-6">
               <label class="form-label fw-semibold">Số điện thoại</label>
-              <input class="form-control" placeholder="Số điện thoại liên lạc" [(ngModel)]="registerForm.sdt" />
+              <input class="form-control" placeholder="Số điện thoại liên lạc" [(ngModel)]="registerForm.sdt" (keyup.enter)="register()" />
             </div>
             <div class="col-md-6">
               <label class="form-label fw-semibold">Email</label>
-              <input type="email" class="form-control" placeholder="Địa chỉ email" [(ngModel)]="registerForm.email" />
+              <input type="email" class="form-control" placeholder="Địa chỉ email" [(ngModel)]="registerForm.email" (keyup.enter)="register()" />
             </div>
             <div class="col-12 mt-4 d-grid gap-2">
               <button type="button" class="btn btn-success" [disabled]="isLoading" (click)="register()">

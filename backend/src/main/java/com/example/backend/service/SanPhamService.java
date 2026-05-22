@@ -2,6 +2,7 @@ package com.example.backend.service;
 
 import com.example.backend.entity.NguoiDung;
 import com.example.backend.entity.SanPham;
+import com.example.backend.repository.GiaoDichRepository;
 import com.example.backend.repository.SanPhamRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,6 +21,7 @@ public class SanPhamService {
     public static final String TRANG_THAI_SOLD = "SOLD";
 
     private final SanPhamRepository sanPhamRepository;
+    private final GiaoDichRepository giaoDichRepository;
     private final UserService userService;
 
     public List<SanPham> getAllSanPham() {
@@ -51,11 +53,21 @@ public class SanPhamService {
             );
         }
 
+        String trangThaiMoi = sanPhamMoi.getTrangThai();
+        if (TRANG_THAI_AVAILABLE.equals(trangThaiMoi)
+                && giaoDichRepository.existsBySanPham_IdAndTrangThai(
+                        id, GiaoDichService.TRANG_THAI_DANG_THUE)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Sản phẩm đang được thuê, không thể đặt lại trạng thái sẵn sàng"
+            );
+        }
+
         sanPhamCu.setTieuDe(sanPhamMoi.getTieuDe());
         sanPhamCu.setMoTa(sanPhamMoi.getMoTa());
         sanPhamCu.setGia(sanPhamMoi.getGia());
         sanPhamCu.setLoai(sanPhamMoi.getLoai());
-        sanPhamCu.setTrangThai(sanPhamMoi.getTrangThai());
+        sanPhamCu.setTrangThai(trangThaiMoi);
         sanPhamCu.setDanhMuc(sanPhamMoi.getDanhMuc());
         sanPhamCu.setHinhAnh(sanPhamMoi.getHinhAnh());
 

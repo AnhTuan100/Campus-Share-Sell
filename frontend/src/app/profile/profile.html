@@ -1,14 +1,19 @@
 <div class="container mt-5">
   <div class="d-flex align-items-center mb-4">
-    <button class="btn btn-outline-secondary me-3 rounded-circle" (click)="goBack()" title="Quay lại">
-      <i class="bi bi-arrow-left"></i> ←
+    <button class="btn btn-outline-secondary me-3 rounded-pill px-3" (click)="goBack()" title="Quay lại">
+      ← Quay lại
     </button>
     <h2 class="mb-0 text-primary fw-bold">Trang Cá Nhân</h2>
   </div>
 
   <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
 
-  <div class="card border-0 shadow-sm mb-5 bg-light" *ngIf="user">
+  <div *ngIf="profileLoading" class="text-center text-muted py-4">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="mt-2 mb-0">Đang tải thông tin cá nhân...</p>
+  </div>
+
+  <div class="card border-0 shadow-sm mb-5 bg-light" *ngIf="!profileLoading && user">
     <div class="card-body p-4">
       <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="card-title text-success mb-0">Thông tin liên hệ</h4>
@@ -80,9 +85,9 @@
       <div class="d-flex justify-content-between align-items-start">
         <div>
           <strong>{{ gd.sanPham?.tieuDe }}</strong>
-          <span class="badge bg-secondary ms-2">{{ gd.sanPham?.loai }}</span>
+          <span class="badge bg-secondary ms-2">{{ gd.sanPham?.loai === 'RENT' ? 'Thuê' : 'Mua' }}</span>
           <span class="badge ms-1" [class.bg-warning]="gd.trangThai === 'DANG_THUE'" [class.bg-success]="gd.trangThai === 'HOAN_THANH'">
-            {{ gd.trangThai }}
+            {{ getGiaoDichTrangThaiLabel(gd.trangThai) }}
           </span>
           <p class="mb-0 text-muted small">
             {{ gd.ngayBatDau }} — {{ gd.ngayKetThuc || '...' }} · {{ gd.tongTien | number }} đ
@@ -103,19 +108,23 @@
   <div *ngIf="!gdLoading && giaoDichBan.length === 0" class="text-muted mb-4">Chưa có đơn từ bài đăng của bạn.</div>
   <div class="list-group mb-4" *ngIf="giaoDichBan.length > 0">
     <div class="list-group-item" *ngFor="let gd of giaoDichBan">
-      <strong>{{ gd.sanPham?.tieuDe }}</strong>
-      <span class="badge bg-info ms-2">{{ gd.nguoiMua?.tenNguoiDung || 'Người mua' }}</span>
-      <span class="badge ms-1" [class.bg-warning]="gd.trangThai === 'DANG_THUE'" [class.bg-success]="gd.trangThai === 'HOAN_THANH'">
-        {{ gd.trangThai }}
-      </span>
-      <p class="mb-0 text-muted small">{{ gd.ngayBatDau }} · {{ gd.tongTien | number }} đ</p>
-      <button
-        *ngIf="coTheKetThuc(gd)"
-        class="btn btn-sm btn-outline-success mt-2"
-        (click)="ketThucThue(gd)"
-      >
-        Xác nhận trả đồ
-      </button>
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <strong>{{ gd.sanPham?.tieuDe }}</strong>
+          <span class="badge bg-info ms-2">{{ gd.nguoiMua?.tenNguoiDung || 'Người mua' }}</span>
+          <span class="badge ms-1" [class.bg-warning]="gd.trangThai === 'DANG_THUE'" [class.bg-success]="gd.trangThai === 'HOAN_THANH'">
+            {{ getGiaoDichTrangThaiLabel(gd.trangThai) }}
+          </span>
+          <p class="mb-0 text-muted small">{{ gd.ngayBatDau }} · {{ gd.tongTien | number }} đ</p>
+        </div>
+        <button
+          *ngIf="coTheKetThuc(gd)"
+          class="btn btn-sm btn-outline-success"
+          (click)="ketThucThue(gd)"
+        >
+          Xác nhận trả đồ
+        </button>
+      </div>
     </div>
   </div>
 

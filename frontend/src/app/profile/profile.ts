@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
+import { forkJoin } from 'rxjs';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../services/auth-service';
@@ -18,6 +19,7 @@ import { GiaoDichService } from '../services/giao-dich-service';
 })
 export class Profile implements OnInit {
   user: NguoiDungSanPham | null = null;
+  profileLoading = true;
   error = '';
   successMessage = '';
   isEditing = false;
@@ -53,14 +55,23 @@ export class Profile implements OnInit {
   }
 
   loadProfile(): void {
+    this.profileLoading = true;
     this.httpService.get<NguoiDungSanPham>('user/profile').subscribe({
       next: (profileData) => {
         this.user = profileData;
+        this.profileLoading = false;
       },
       error: (err) => {
-        this.error = 'Không tải được thông tin cá nhân';
+        this.profileLoading = false;
+        this.error = err?.message ?? 'Không tải được thông tin cá nhân';
       }
     });
+  }
+
+  getGiaoDichTrangThaiLabel(trangThai?: string): string {
+    if (trangThai === 'DANG_THUE') return 'Đang thuê';
+    if (trangThai === 'HOAN_THANH') return 'Hoàn thành';
+    return trangThai || 'Không rõ';
   }
 
   goBack(): void {
@@ -86,19 +97,20 @@ export class Profile implements OnInit {
 
   loadGiaoDich(): void {
     this.gdLoading = true;
-    this.giaoDichService.getCuaToi().subscribe({
-      next: (giaoDichList) => (this.giaoDichMua = giaoDichList),
-      error: () => (this.gdError = 'Không tải được lịch sử mua/thuê'),
-    });
-    this.giaoDichService.getBanRa().subscribe({
-      next: (giaoDichList) => {
-        this.giaoDichBan = giaoDichList;
+    this.gdError = '';
+    forkJoin({
+      cuaToi: this.giaoDichService.getCuaToi(),
+      banRa: this.giaoDichService.getBanRa()
+    }).subscribe({
+      next: (result) => {
+        this.giaoDichMua = result.cuaToi;
+        this.giaoDichBan = result.banRa;
         this.gdLoading = false;
       },
-      error: () => {
-        this.gdError = 'Không tải được lịch sử bán cho thuê';
+      error: (err) => {
+        this.gdError = 'Không tải được lịch sử giao dịch';
         this.gdLoading = false;
-      },
+      }
     });
   }
 

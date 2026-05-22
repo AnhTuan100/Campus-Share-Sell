@@ -11,7 +11,7 @@
 	<groupId>com.example</groupId>
 	<artifactId>backend</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>Campus Share and Sell</name>                              <!-- THÊM -->
+	<name>Campus Share and Sell</name>                              
 	<description>Hệ thống chia sẻ và mua bán đồ sinh viên</description>
 	<url/>
 	<licenses>

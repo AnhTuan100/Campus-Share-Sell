@@ -8,5 +8,7 @@ import java.util.List;
 
 @Repository
 public interface GiaoDichRepository extends JpaRepository<GiaoDich, Long> {
-    List<GiaoDich> findByNguoiMuaId(Long nguoiMuaId);
+    List<GiaoDich> findByNguoiMuaIdOrderByIdDesc(Long nguoiMuaId);
+
+    List<GiaoDich> findBySanPham_NguoiDung_IdOrderByIdDesc(Long nguoiBanId);
 }

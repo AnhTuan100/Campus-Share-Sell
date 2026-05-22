@@ -40,4 +40,7 @@ public class GiaoDich {
 
     @Column(name = "trang_thai_thanh_toan")
     private String trangThaiThanhToan;
+
+    @Column(name = "trang_thai")
+    private String trangThai = "DANG_THUE";
 }

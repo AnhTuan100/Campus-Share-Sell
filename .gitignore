@@ -29,6 +29,7 @@ frontend/.env
 frontend/.env.*
 backend/src/main/resources/application-local.properties
 backend/src/main/resources/application-secret.properties
+# Never commit real credentials — use .example template only
 
 # ========================
 # IDE

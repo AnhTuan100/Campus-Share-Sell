@@ -38,13 +38,11 @@ public class JwtFilter extends OncePerRequestFilter {
 
         String token = authHeader.substring(7);
 
-        try {
+        if (jwtService.isTokenValid(token)) {
             String taiKhoan = jwtService.extractTaiKhoan(token);
 
             if (taiKhoan != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                NguoiDung nguoiDung = nguoiDungRepository.findByTaiKhoan(taiKhoan).orElse(null);
-
-                if (nguoiDung != null) {
+                nguoiDungRepository.findByTaiKhoan(taiKhoan).ifPresent(nguoiDung -> {
                     SimpleGrantedAuthority authority =
                             new SimpleGrantedAuthority("ROLE_" + nguoiDung.getRole());
 
@@ -56,12 +54,8 @@ public class JwtFilter extends OncePerRequestFilter {
                             );
 
                     SecurityContextHolder.getContext().setAuthentication(authentication);
-                }
+                });
             }
-
-        } catch (Exception e) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            return;
         }
 
         filterChain.doFilter(request, response);

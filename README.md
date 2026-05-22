@@ -23,7 +23,16 @@ Mở IntelliJ, chọn Open và trỏ vào thư mục backend.
 
 Đợi IntelliJ tự động nhận diện file pom.xml và tải các thư viện Maven (sẽ mất vài phút ở lần đầu).
 
+**Cấu hình database & JWT (bắt buộc):**
+```text
+cd backend/src/main/resources
+copy application-local.properties.example application-local.properties
+```
+Mở `application-local.properties` và điền `spring.datasource.*` và `jwt.secret` (tối thiểu 32 ký tự). File này **không** được commit (đã có trong `.gitignore`).
+
 Nhấn nút Run (màu xanh) ở file BackendApplication.java để khởi động. API sẽ chạy tại: http://localhost:8080.
+
+**Tài liệu báo cáo & Postman:** xem `docs/PHU-LUC-BAO-CAO.md` và import `docs/postman/Campus-Share-Sell.postman_collection.json`.
 
 Mẹo: Nếu dự án bị lỗi thư viện, hãy chạy lệnh mvnw clean install(chạy không được thì hỏi ông Bụt AI nha!) trong terminal của IntelliJ.
 

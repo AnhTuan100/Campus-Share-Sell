@@ -6,6 +6,8 @@ import { AuthService } from '../services/auth-service';
 import { HttpService } from '../services/http-service';
 import { NguoiDungSanPham } from '../models/san-pham-model';
 import { SanPhamList } from '../san-pham-list/san-pham-list';
+import { GiaoDich } from '../models/giao-dich-model';
+import { GiaoDichService } from '../services/giao-dich-service';
 
 @Component({
   selector: 'app-profile',
@@ -27,9 +29,16 @@ export class Profile implements OnInit {
     email: ''
   };
 
+  giaoDichMua: GiaoDich[] = [];
+  giaoDichBan: GiaoDich[] = [];
+  gdMessage = '';
+  gdError = '';
+  gdLoading = false;
+
   constructor(
     private httpService: HttpService,
     private authService: AuthService,
+    private giaoDichService: GiaoDichService,
     private router: Router,
     private location: Location
   ) { }
@@ -40,6 +49,7 @@ export class Profile implements OnInit {
       return;
     }
     this.loadProfile();
+    this.loadGiaoDich();
   }
 
   loadProfile(): void {
@@ -72,6 +82,44 @@ export class Profile implements OnInit {
 
   cancelEdit(): void {
     this.isEditing = false;
+  }
+
+  loadGiaoDich(): void {
+    this.gdLoading = true;
+    this.giaoDichService.getCuaToi().subscribe({
+      next: (data) => (this.giaoDichMua = data),
+      error: () => (this.gdError = 'Không tải được lịch sử mua/thuê'),
+    });
+    this.giaoDichService.getBanRa().subscribe({
+      next: (data) => {
+        this.giaoDichBan = data;
+        this.gdLoading = false;
+      },
+      error: () => {
+        this.gdError = 'Không tải được lịch sử bán cho thuê';
+        this.gdLoading = false;
+      },
+    });
+  }
+
+  ketThucThue(gd: GiaoDich): void {
+    if (!confirm('Xác nhận kết thúc thuê và trả đồ?')) return;
+    this.gdMessage = '';
+    this.gdError = '';
+    this.giaoDichService.ketThuc(gd.id).subscribe({
+      next: () => {
+        this.gdMessage = 'Đã kết thúc thuê. Sản phẩm trở lại trạng thái sẵn sàng.';
+        this.loadGiaoDich();
+      },
+      error: (err) => {
+        this.gdError = err?.message ?? 'Không thể kết thúc giao dịch';
+      },
+    });
+  }
+
+  coTheKetThuc(gd: GiaoDich): boolean {
+    const trangThai = gd.trangThai ?? 'DANG_THUE';
+    return trangThai === 'DANG_THUE' && gd.sanPham?.loai === 'RENT';
   }
 
   saveProfile(): void {

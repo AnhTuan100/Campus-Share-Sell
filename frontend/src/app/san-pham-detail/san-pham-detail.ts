@@ -195,7 +195,7 @@ export class SanPhamDetail implements OnInit {
         this.isOrdering = false;
         this.actionMessage = 'Đặt hàng thành công! Trạng thái đã được cập nhật.';
         if (this.sanPham) {
-          this.sanPham.trangThai = 'RENTED';
+          this.sanPham.trangThai = this.sanPham.loai === 'RENT' ? 'RENTED' : 'SOLD';
         }
       },
       error: (err) => {

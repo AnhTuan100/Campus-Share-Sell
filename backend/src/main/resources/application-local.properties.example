@@ -1,0 +1,7 @@
+
+spring.datasource.url=jdbc:postgresql://YOUR_HOST:6543/postgres?prepareThreshold=0
+spring.datasource.username=YOUR_USERNAME
+spring.datasource.password=YOUR_PASSWORD
+
+# Tối thiểu 32 ký tự cho HS256
+jwt.secret=your-secret-key-at-least-32-characters-long

@@ -52,10 +52,13 @@ public class GiaoDichService {
         giaoDich.setSanPham(sanPham);
         giaoDich.setNguoiMua(nguoiMua);
         giaoDich.setNgayBatDau(LocalDate.now());
-        giaoDich.setTrangThai(TRANG_THAI_DANG_THUE);
 
         if (SanPhamService.LOAI_RENT.equals(sanPham.getLoai())) {
+            giaoDich.setTrangThai(TRANG_THAI_DANG_THUE);
             giaoDich.setNgayKetThuc(LocalDate.now().plusDays(7));
+        } else {
+            giaoDich.setTrangThai(TRANG_THAI_HOAN_THANH);
+            giaoDich.setNgayKetThuc(LocalDate.now());
         }
 
         giaoDich.setTongTien(sanPham.getGia());

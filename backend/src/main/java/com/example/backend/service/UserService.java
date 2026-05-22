@@ -16,7 +16,7 @@ public class UserService {
 
     public NguoiDung getAuthenticatedUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !authentication.isAuthenticated()) {
+        if (authentication == null || !authentication.isAuthenticated() || "anonymousUser".equals(authentication.getName())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Chưa đăng nhập");
         }
         String taiKhoan = authentication.getName();
@@ -32,6 +32,23 @@ public class UserService {
 
     public NguoiDung updateProfile(NguoiDung request) {
         NguoiDung user = getAuthenticatedUser();
+
+        if (request.getTenNguoiDung() == null || request.getTenNguoiDung().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tên người dùng không được để trống");
+        }
+        if (request.getEmail() == null || request.getEmail().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email không được để trống");
+        }
+        if (request.getSdt() == null || request.getSdt().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Số điện thoại không được để trống");
+        }
+
+        String emailHienTai = user.getEmail();
+        boolean emailThayDoi = emailHienTai == null
+                || !emailHienTai.equalsIgnoreCase(request.getEmail());
+        if (emailThayDoi && nguoiDungRepository.existsByEmail(request.getEmail())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email đã được sử dụng bởi tài khoản khác");
+        }
 
         user.setTenNguoiDung(request.getTenNguoiDung());
         user.setSdt(request.getSdt());

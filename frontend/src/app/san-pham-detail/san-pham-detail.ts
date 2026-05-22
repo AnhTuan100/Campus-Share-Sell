@@ -20,6 +20,8 @@ export class SanPhamDetail implements OnInit {
   actionMessage = '';
   actionError = '';
   isOrdering = false;
+  isLoading = false;
+  loadFailed = false;
   private autoEdit = false;
 
   editPayload: SanPhamPayload = {
@@ -56,30 +58,48 @@ export class SanPhamDetail implements OnInit {
       const id = Number(params['id']);
       this.sanPham = undefined;
       this.isEditMode = false;
+      this.isLoading = false;
+      this.loadFailed = false;
       this.actionError = '';
       this.actionMessage = '';
 
       this.autoEdit = this.route.snapshot.queryParamMap.get('edit') === '1';
 
-      if (id) {
-        this.loadById(id);
+      if (!id || Number.isNaN(id)) {
+        this.loadFailed = true;
+        this.actionError = 'ID sản phẩm không hợp lệ';
+        return;
       }
+      this.loadById(id);
     });
   }
 
   loadById(id: number): void {
+    this.isLoading = true;
+    this.loadFailed = false;
     this.spService.getById(id).subscribe({
       next: (sanPhamDetail) => {
         this.sanPham = sanPhamDetail;
+        this.isLoading = false;
         if (this.autoEdit && this.canManagePost()) {
           this.batDauChinhSua();
         }
         this.cdr.detectChanges();
       },
       error: (err) => {
+        this.isLoading = false;
+        this.loadFailed = true;
         this.actionError = err?.message ?? 'Không tải được chi tiết sản phẩm';
       },
     });
+  }
+
+  dongBoTrangThaiTheoLoai(): void {
+    if (this.editPayload.trangThai === 'AVAILABLE') {
+      return;
+    }
+    this.editPayload.trangThai =
+      this.editPayload.loai === 'RENT' ? 'RENTED' : 'SOLD';
   }
 
   canManagePost(): boolean {
@@ -107,6 +127,7 @@ export class SanPhamDetail implements OnInit {
       danhMuc: this.sanPham.danhMuc,
     };
     this.isEditMode = true;
+    this.dongBoTrangThaiTheoLoai();
     this.actionError = '';
     this.actionMessage = '';
   }
@@ -182,21 +203,20 @@ export class SanPhamDetail implements OnInit {
     
     if (typeof window !== 'undefined') {
       const type = this.sanPham.loai === 'RENT' ? 'thuê' : 'mua';
-      const confirm = window.confirm(`Bạn muốn xác nhận ${type} sản phẩm này?`);
-      if (!confirm) return;
+      const accepted = window.confirm(`Bạn muốn xác nhận ${type} sản phẩm này?`);
+      if (!accepted) return;
     }
-    
+
+    const sanPhamId = this.sanPham.id;
     this.isOrdering = true;
     this.actionError = '';
     this.actionMessage = '';
-    
-    this.giaoDichService.datHang(this.sanPham.id).subscribe({
+
+    this.giaoDichService.datHang(sanPhamId).subscribe({
       next: () => {
         this.isOrdering = false;
         this.actionMessage = 'Đặt hàng thành công! Trạng thái đã được cập nhật.';
-        if (this.sanPham) {
-          this.sanPham.trangThai = this.sanPham.loai === 'RENT' ? 'RENTED' : 'SOLD';
-        }
+        this.loadById(sanPhamId);
       },
       error: (err) => {
         this.isOrdering = false;

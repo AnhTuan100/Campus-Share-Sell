@@ -58,6 +58,9 @@ export class HttpService {
   };
 
   private getErrorMessage(error: any): string {
+    if (error.error?.message) {
+      return error.error.message;
+    }
     if (error.status === 0) {
       return 'Không kết nối được server';
     }

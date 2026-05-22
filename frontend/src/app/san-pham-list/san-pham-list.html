@@ -1,4 +1,4 @@
-<div class="container py-4">
+<div class="container py-4" *ngIf="mode !== 'my-posts'">
   <div class="row mb-5 justify-content-center">
     <div class="col-md-6">
       <div class="input-group shadow-sm rounded-pill overflow-hidden">
@@ -27,19 +27,15 @@
 <div class="container py-4">
   <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
     <div class="col" *ngFor="let sp of danhSach">
-      <div class="card h-100 product-card border-0 shadow-sm position-relative transition">
+      <div class="card h-100 product-card border-0 shadow-sm position-relative overflow-hidden transition">
         <div class="position-absolute top-0 start-0 m-2 z-1">
           <span class="badge rounded-pill shadow-sm" [ngClass]="sp.loai === 'RENT' ? 'bg-primary' : 'bg-success'">
             {{ sp.loai === 'RENT' ? 'Cho thuê' : 'Thanh lý' }}
           </span>
         </div>
 
-        <div class="card h-100 product-card border-0 shadow-sm overflow-hidden">
-          <div class="image-container">
-            <img [src]="sp.hinhAnh || 'assets/images/default-product.png'" class="card-img-top img-fluid" alt="{{ sp.tieuDe }}" />
-          </div>
-
-          <div class="card-body"></div>
+        <div class="image-container overflow-hidden position-relative">
+          <img [src]="sp.hinhAnh || 'assets/images/default-product.png'" class="card-img-top img-fluid" alt="{{ sp.tieuDe }}" />
         </div>
 
         <div class="card-body d-flex flex-column p-3">
@@ -48,7 +44,7 @@
           </h5>
 
           <p class="card-text text-muted mb-3 small flex-grow-1">
-            {{ sp.moTa | slice : 0 : 80 }}{{ sp.moTa.length > 80 ? '...' : '' }}
+            {{ (sp.moTa || '') | slice : 0 : 80 }}{{ (sp.moTa || '').length > 80 ? '...' : '' }}
           </p>
 
           <div class="mt-auto pt-3 border-top">
@@ -59,10 +55,16 @@
 
               <span
                 class="status-indicator d-flex align-items-center"
-                [title]="sp.trangThai === 'AVAILABLE' ? 'Sẵn sàng' : 'Đang cho thuê'"
+                [title]="sp.trangThai === 'AVAILABLE' ? 'Sẵn sàng' : (sp.trangThai === 'SOLD' ? 'Đã bán' : 'Đang cho thuê')"
               >
-                <span class="dot me-1" [ngClass]="sp.trangThai === 'AVAILABLE' ? 'bg-success' : 'bg-warning'"></span>
-                <small class="text-secondary">{{ sp.trangThai === 'AVAILABLE' ? 'Sẵn có' : 'Đang thuê' }}</small>
+                <span class="dot me-1" [ngClass]="{
+                  'bg-success': sp.trangThai === 'AVAILABLE',
+                  'bg-danger': sp.trangThai === 'SOLD',
+                  'bg-warning': sp.trangThai !== 'AVAILABLE' && sp.trangThai !== 'SOLD'
+                }"></span>
+                <small class="text-secondary">
+                  {{ sp.trangThai === 'AVAILABLE' ? 'Sẵn có' : (sp.trangThai === 'SOLD' ? 'Đã bán' : 'Đang thuê') }}
+                </small>
               </span>
             </div>
 

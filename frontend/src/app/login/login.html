@@ -10,11 +10,11 @@
 
           <div class="mb-3">
             <label class="form-label fw-semibold">Tài khoản</label>
-            <input class="form-control" placeholder="Nhập tài khoản của bạn" [(ngModel)]="loginForm.taiKhoan" />
+            <input class="form-control" placeholder="Nhập tài khoản của bạn" [(ngModel)]="loginForm.taiKhoan" (keyup.enter)="login()" />
           </div>
           <div class="mb-4">
             <label class="form-label fw-semibold">Mật khẩu</label>
-            <input type="password" class="form-control" placeholder="Nhập mật khẩu" [(ngModel)]="loginForm.matKhau" />
+            <input type="password" class="form-control" placeholder="Nhập mật khẩu" [(ngModel)]="loginForm.matKhau" (keyup.enter)="login()" />
           </div>
           <div class="d-grid gap-2">
             <button type="button" class="btn btn-primary" [disabled]="isLoading" (click)="login()">

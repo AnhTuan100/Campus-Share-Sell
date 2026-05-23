@@ -1,133 +1,307 @@
-<div class="container mt-5">
+<div class="container py-5">
+  <!-- Back Button & Header -->
   <div class="d-flex align-items-center mb-4">
-    <button class="btn btn-outline-secondary me-3 rounded-pill px-3" (click)="goBack()" title="Quay lại">
-      ← Quay lại
+    <button class="btn btn-outline-secondary back-btn me-3 px-3" (click)="goBack()" title="Quay lại">
+      <i class="bi bi-arrow-left"></i> Quay lại
     </button>
-    <h2 class="mb-0 text-primary fw-bold">Trang Cá Nhân</h2>
+    <h2 class="mb-0 page-title fw-bold">Trang Cá Nhân</h2>
   </div>
 
-  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
-
-  <div *ngIf="profileLoading" class="text-center text-muted py-4">
-    <div class="spinner-border text-primary" role="status"></div>
-    <p class="mt-2 mb-0">Đang tải thông tin cá nhân...</p>
+  <!-- Loading State -->
+  <div *ngIf="profileLoading" class="text-center py-5">
+    <div class="spinner-border text-primary-gradient" role="status"></div>
+    <p class="mt-3 text-muted fw-semibold">Đang tải thông tin cá nhân...</p>
   </div>
 
-  <div class="card border-0 shadow-sm mb-5 bg-light" *ngIf="!profileLoading && user">
-    <div class="card-body p-4">
-      <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="card-title text-success mb-0">Thông tin liên hệ</h4>
-        <button *ngIf="!isEditing" class="btn btn-outline-primary btn-sm" (click)="startEdit()">
-          Chỉnh sửa
-        </button>
-      </div>
-
-      <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
-
-      <div *ngIf="!isEditing; else editBlock">
-        <div class="row">
-          <div class="col-md-6 mb-3">
-            <p class="mb-1 text-muted">Họ và tên</p>
-            <p class="fs-5 fw-semibold">{{ user.tenNguoiDung }}</p>
+  <!-- Main Profile Wrapper -->
+  <div *ngIf="!profileLoading && user" class="profile-wrapper">
+    
+    <!-- Profile Hero Banner -->
+    <div class="profile-banner position-relative rounded-4 overflow-hidden mb-5 shadow-sm">
+      <div class="banner-gradient"></div>
+      <div class="banner-content d-flex flex-column flex-md-row align-items-center align-items-md-end p-4 gap-4">
+        <div class="avatar-container position-relative">
+          <div class="profile-avatar shadow-lg d-flex align-items-center justify-content-center">
+            <span>{{ user.tenNguoiDung ? user.tenNguoiDung.charAt(0).toUpperCase() : 'U' }}</span>
           </div>
-          <div class="col-md-6 mb-3">
-            <p class="mb-1 text-muted">Vai trò</p>
-            <span class="badge bg-secondary">{{ user.role }}</span>
-          </div>
-          <div class="col-md-6 mb-3">
-            <p class="mb-1 text-muted">Email</p>
-            <p class="fs-5">{{ user.email || 'Chưa cập nhật' }}</p>
-          </div>
-          <div class="col-md-6 mb-3">
-            <p class="mb-1 text-muted">Số điện thoại</p>
-            <p class="fs-5">{{ user.sdt || 'Chưa cập nhật' }}</p>
+        </div>
+        <div class="profile-meta text-center text-md-start text-white mb-2">
+          <h2 class="fw-bold mb-1">{{ user.tenNguoiDung }}</h2>
+          <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-md-start align-items-center mt-2">
+            <span class="badge role-badge"><i class="bi bi-shield-lock-fill me-1"></i>{{ user.role === 'ADMIN' ? 'Quản trị viên' : 'Thành viên' }}</span>
+            <span class="badge email-badge"><i class="bi bi-envelope-fill me-1"></i>{{ user.email || 'Chưa cập nhật' }}</span>
           </div>
         </div>
       </div>
+    </div>
 
-      <ng-template #editBlock>
-        <div class="row g-3">
-          <div class="col-md-6">
-            <label class="form-label text-muted">Họ và tên</label>
-            <input type="text" class="form-control" [(ngModel)]="editForm.tenNguoiDung" />
-          </div>
-          <div class="col-md-6">
-            <label class="form-label text-muted">Vai trò</label>
-            <div><span class="badge bg-secondary">{{ user.role }}</span></div>
-          </div>
-          <div class="col-md-6">
-            <label class="form-label text-muted">Email</label>
-            <input type="email" class="form-control" [(ngModel)]="editForm.email" />
-          </div>
-          <div class="col-md-6">
-            <label class="form-label text-muted">Số điện thoại</label>
-            <input type="text" class="form-control" [(ngModel)]="editForm.sdt" />
-          </div>
-          <div class="col-12 mt-4">
-            <button class="btn btn-success me-2" (click)="saveProfile()" [disabled]="isSubmitting">
-              <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-1"></span>
-              Lưu thay đổi
+    <!-- Notifications/Alerts -->
+    <div *ngIf="error" class="alert alert-danger custom-alert shadow-sm border-0 d-flex align-items-center gap-2 mb-4">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <div>{{ error }}</div>
+    </div>
+    <div *ngIf="successMessage" class="alert alert-success custom-alert shadow-sm border-0 d-flex align-items-center gap-2 mb-4">
+      <i class="bi bi-check-circle-fill"></i>
+      <div>{{ successMessage }}</div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="profile-tabs-wrapper mb-4">
+      <div class="profile-nav-tabs d-flex flex-column flex-sm-row gap-2 p-1.5 rounded-3 shadow-sm bg-white">
+        <button class="tab-item flex-fill py-3 border-0 rounded-3 text-center" 
+                [class.active]="activeTab === 'personal'" 
+                (click)="setActiveTab('personal')">
+          <i class="bi bi-person-circle me-2"></i>Thông tin tài khoản
+        </button>
+        <button class="tab-item flex-fill py-3 border-0 rounded-3 text-center" 
+                [class.active]="activeTab === 'purchase'" 
+                (click)="setActiveTab('purchase')">
+          <i class="bi bi-bag-heart-fill me-2"></i>Lịch sử mua & thuê
+        </button>
+        <button class="tab-item flex-fill py-3 border-0 rounded-3 text-center" 
+                [class.active]="activeTab === 'sales'" 
+                (click)="setActiveTab('sales')">
+          <i class="bi bi-tags-fill me-2"></i>Lịch sử bán & cho thuê
+        </button>
+        <button class="tab-item flex-fill py-3 border-0 rounded-3 text-center" 
+                [class.active]="activeTab === 'listings'" 
+                (click)="setActiveTab('listings')">
+          <i class="bi bi-grid-3x3-gap-fill me-2"></i>Bài đăng của tôi
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab Contents -->
+    <div class="tab-content-container">
+      
+      <!-- Tab 1: Personal Info -->
+      <div *ngIf="activeTab === 'personal'" class="tab-pane-content fade-in">
+        <div class="card border-0 shadow-sm rounded-4 profile-card overflow-hidden">
+          <div class="card-header-gradient p-4 d-flex justify-content-between align-items-center">
+            <h4 class="mb-0 text-white fw-bold"><i class="bi bi-card-list me-2"></i>Chi tiết thông tin liên hệ</h4>
+            <button *ngIf="!isEditing" class="btn edit-btn px-4 rounded-pill shadow-sm" (click)="startEdit()">
+              <i class="bi bi-pencil-square me-1"></i> Chỉnh sửa
             </button>
-            <button class="btn btn-secondary" (click)="cancelEdit()" [disabled]="isSubmitting">Hủy</button>
+          </div>
+          
+          <div class="card-body p-4 bg-white">
+            <div *ngIf="!isEditing; else editBlock">
+              <div class="row g-4">
+                <div class="col-md-6">
+                  <div class="info-field p-3 rounded-3">
+                    <p class="mb-1 text-muted small text-uppercase fw-bold"><i class="bi bi-person me-1"></i> Họ và tên</p>
+                    <p class="fs-5 fw-semibold text-dark mb-0">{{ user.tenNguoiDung }}</p>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="info-field p-3 rounded-3">
+                    <p class="mb-1 text-muted small text-uppercase fw-bold"><i class="bi bi-shield-check me-1"></i> Vai trò tài khoản</p>
+                    <span class="badge badge-role-detail px-3 py-2 rounded-pill mt-1">{{ user.role }}</span>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="info-field p-3 rounded-3">
+                    <p class="mb-1 text-muted small text-uppercase fw-bold"><i class="bi bi-envelope me-1"></i> Email</p>
+                    <p class="fs-5 text-dark mb-0">{{ user.email || 'Chưa cập nhật' }}</p>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="info-field p-3 rounded-3">
+                    <p class="mb-1 text-muted small text-uppercase fw-bold"><i class="bi bi-telephone me-1"></i> Số điện thoại</p>
+                    <p class="fs-5 text-dark mb-0">{{ user.sdt || 'Chưa cập nhật' }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Edit Form Block -->
+            <ng-template #editBlock>
+              <div class="row g-4">
+                <div class="col-md-6">
+                  <div class="form-floating">
+                    <input type="text" class="form-control rounded-3" id="editName" placeholder="Họ và tên" [(ngModel)]="editForm.tenNguoiDung" />
+                    <label for="editName"><i class="bi bi-person me-1"></i> Họ và tên</label>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-floating">
+                    <input type="email" class="form-control rounded-3" id="editEmail" placeholder="Email" [(ngModel)]="editForm.email" />
+                    <label for="editEmail"><i class="bi bi-envelope me-1"></i> Email address</label>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-floating">
+                    <input type="text" class="form-control rounded-3" id="editPhone" placeholder="Số điện thoại" [(ngModel)]="editForm.sdt" />
+                    <label for="editPhone"><i class="bi bi-telephone me-1"></i> Số điện thoại</label>
+                  </div>
+                </div>
+                <div class="col-md-6 d-flex align-items-center">
+                  <div class="info-field p-3 rounded-3 w-100">
+                    <p class="mb-1 text-muted small text-uppercase fw-bold"><i class="bi bi-shield-lock me-1"></i> Vai trò (Không thể sửa)</p>
+                    <span class="badge bg-secondary px-3 py-2 rounded-pill mt-1">{{ user.role }}</span>
+                  </div>
+                </div>
+                <div class="col-12 mt-4 pt-2 border-top d-flex gap-2">
+                  <button class="btn btn-save px-4 py-2.5 rounded-pill shadow-sm" (click)="saveProfile()" [disabled]="isSubmitting">
+                    <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
+                    <i *ngIf="!isSubmitting" class="bi bi-cloud-arrow-up me-1"></i> Lưu thay đổi
+                  </button>
+                  <button class="btn btn-cancel px-4 py-2.5 rounded-pill" (click)="cancelEdit()" [disabled]="isSubmitting">
+                    Hủy bỏ
+                  </button>
+                </div>
+              </div>
+            </ng-template>
           </div>
         </div>
-      </ng-template>
-    </div>
-  </div>
-
-  <h4 class="mb-3 border-bottom pb-2 mt-4">Lịch sử mua / thuê</h4>
-  <div *ngIf="gdMessage" class="alert alert-success">{{ gdMessage }}</div>
-  <div *ngIf="gdError" class="alert alert-danger">{{ gdError }}</div>
-  <div *ngIf="gdLoading" class="text-muted">Đang tải giao dịch...</div>
-  <div *ngIf="!gdLoading && giaoDichMua.length === 0" class="text-muted mb-4">Chưa có giao dịch mua/thuê.</div>
-  <div class="list-group mb-4" *ngIf="giaoDichMua.length > 0">
-    <div class="list-group-item" *ngFor="let gd of giaoDichMua">
-      <div class="d-flex justify-content-between align-items-start">
-        <div>
-          <strong>{{ gd.sanPham?.tieuDe }}</strong>
-          <span class="badge bg-secondary ms-2">{{ gd.sanPham?.loai === 'RENT' ? 'Thuê' : 'Mua' }}</span>
-          <span class="badge ms-1" [class.bg-warning]="gd.trangThai === 'DANG_THUE'" [class.bg-success]="gd.trangThai === 'HOAN_THANH'">
-            {{ getGiaoDichTrangThaiLabel(gd.trangThai) }}
-          </span>
-          <p class="mb-0 text-muted small">
-            {{ gd.ngayBatDau }} — {{ gd.ngayKetThuc || '...' }} · {{ gd.tongTien | number }} đ
-          </p>
-        </div>
-        <button
-          *ngIf="coTheKetThuc(gd)"
-          class="btn btn-sm btn-outline-success"
-          (click)="ketThucThue(gd)"
-        >
-          Kết thúc thuê
-        </button>
       </div>
-    </div>
-  </div>
 
-  <h4 class="mb-3 border-bottom pb-2">Lịch sử bán / cho thuê</h4>
-  <div *ngIf="!gdLoading && giaoDichBan.length === 0" class="text-muted mb-4">Chưa có đơn từ bài đăng của bạn.</div>
-  <div class="list-group mb-4" *ngIf="giaoDichBan.length > 0">
-    <div class="list-group-item" *ngFor="let gd of giaoDichBan">
-      <div class="d-flex justify-content-between align-items-start">
-        <div>
-          <strong>{{ gd.sanPham?.tieuDe }}</strong>
-          <span class="badge bg-info ms-2">{{ gd.nguoiMua?.tenNguoiDung || 'Người mua' }}</span>
-          <span class="badge ms-1" [class.bg-warning]="gd.trangThai === 'DANG_THUE'" [class.bg-success]="gd.trangThai === 'HOAN_THANH'">
-            {{ getGiaoDichTrangThaiLabel(gd.trangThai) }}
-          </span>
-          <p class="mb-0 text-muted small">{{ gd.ngayBatDau }} · {{ gd.tongTien | number }} đ</p>
+      <!-- Tab 2: Purchase & Rent History -->
+      <div *ngIf="activeTab === 'purchase'" class="tab-pane-content fade-in">
+        <div *ngIf="gdMessage" class="alert alert-success custom-alert border-0 shadow-sm d-flex align-items-center gap-2 mb-4">
+          <i class="bi bi-check-circle-fill"></i>
+          <div>{{ gdMessage }}</div>
         </div>
-        <button
-          *ngIf="coTheKetThuc(gd)"
-          class="btn btn-sm btn-outline-success"
-          (click)="ketThucThue(gd)"
-        >
-          Xác nhận trả đồ
-        </button>
+        <div *ngIf="gdError" class="alert alert-danger custom-alert border-0 shadow-sm d-flex align-items-center gap-2 mb-4">
+          <i class="bi bi-exclamation-octagon-fill"></i>
+          <div>{{ gdError }}</div>
+        </div>
+
+        <div *ngIf="gdLoading" class="text-center py-5">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="mt-3 text-muted">Đang tải lịch sử giao dịch...</p>
+        </div>
+
+        <div *ngIf="!gdLoading && giaoDichMua.length === 0" class="empty-state-card text-center p-5 rounded-4 shadow-sm bg-white">
+          <div class="empty-icon-container mb-3 text-primary-gradient">
+            <i class="bi bi-bag-x-fill display-3"></i>
+          </div>
+          <h4 class="fw-bold text-dark mb-2">Chưa có giao dịch mua/thuê</h4>
+          <p class="text-muted mb-4 max-w-md mx-auto">Bạn chưa thực hiện bất kỳ giao dịch mua hoặc thuê sản phẩm nào trên hệ thống. Hãy khám phá và tìm kiếm những món đồ hữu ích ngay thôi!</p>
+          <a routerLink="/" class="btn btn-primary-gradient px-4 py-2 rounded-pill shadow-sm">
+            <i class="bi bi-search me-1"></i> Khám phá sản phẩm
+          </a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 g-4" *ngIf="!gdLoading && giaoDichMua.length > 0">
+          <div class="col" *ngFor="let gd of giaoDichMua">
+            <div class="transaction-card h-100 rounded-4 border-0 shadow-sm overflow-hidden p-3 d-flex gap-3 bg-white">
+              <div class="product-thumb-container rounded-3 overflow-hidden flex-shrink-0">
+                <img [src]="gd.sanPham.hinhAnh || 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?q=80&w=300&auto=format&fit=crop'" alt="{{ gd.sanPham.tieuDe }}" class="product-thumb object-fit-cover w-100 h-100" />
+              </div>
+              <div class="card-details d-flex flex-column justify-content-between flex-grow-1">
+                <div>
+                  <div class="d-flex justify-content-between align-items-start gap-2">
+                    <h5 class="product-title text-dark fw-bold mb-0 text-truncate" title="{{ gd.sanPham.tieuDe }}">{{ gd.sanPham.tieuDe }}</h5>
+                  </div>
+                  <div class="d-flex flex-wrap gap-1.5 my-2 align-items-center">
+                    <span class="badge type-badge" [class.rent]="gd.sanPham.loai === 'RENT'" [class.sale]="gd.sanPham.loai !== 'RENT'">
+                      <i class="bi" [class.bi-calendar2-range]="gd.sanPham.loai === 'RENT'" [class.bi-bag-check]="gd.sanPham.loai !== 'RENT'"></i>
+                      {{ gd.sanPham.loai === 'RENT' ? 'Thuê' : 'Mua' }}
+                    </span>
+                    <span class="badge status-badge" [class.dang-thue]="gd.trangThai === 'DANG_THUE'" [class.hoan-thanh]="gd.trangThai === 'HOAN_THANH'">
+                      {{ getGiaoDichTrangThaiLabel(gd.trangThai) }}
+                    </span>
+                  </div>
+                  <div class="transaction-dates small text-muted">
+                    <div class="d-flex align-items-center mb-1 gap-1.5">
+                      <i class="bi bi-calendar-event text-primary"></i> <span>Bắt đầu: <strong>{{ gd.ngayBatDau }}</strong></span>
+                    </div>
+                    <div class="d-flex align-items-center gap-1.5">
+                      <i class="bi bi-calendar-check text-success"></i> <span>Kết thúc: <strong>{{ gd.ngayKetThuc || '...' }}</strong></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-3 pt-2.5 border-top">
+                  <span class="price-amount fw-bold text-primary">{{ gd.tongTien | number }} đ</span>
+                  <button *ngIf="coTheKetThuc(gd)" class="btn btn-sm action-btn py-1.5 px-3 rounded-pill shadow-sm" (click)="ketThucThue(gd)">
+                    <i class="bi bi-check2-circle me-1"></i> Kết thúc thuê
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
+
+      <!-- Tab 3: Sales & Leasing History -->
+      <div *ngIf="activeTab === 'sales'" class="tab-pane-content fade-in">
+        <div *ngIf="gdMessage" class="alert alert-success custom-alert border-0 shadow-sm d-flex align-items-center gap-2 mb-4">
+          <i class="bi bi-check-circle-fill"></i>
+          <div>{{ gdMessage }}</div>
+        </div>
+        <div *ngIf="gdError" class="alert alert-danger custom-alert border-0 shadow-sm d-flex align-items-center gap-2 mb-4">
+          <i class="bi bi-exclamation-octagon-fill"></i>
+          <div>{{ gdError }}</div>
+        </div>
+
+        <div *ngIf="gdLoading" class="text-center py-5">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="mt-3 text-muted">Đang tải lịch sử giao dịch...</p>
+        </div>
+
+        <div *ngIf="!gdLoading && giaoDichBan.length === 0" class="empty-state-card text-center p-5 rounded-4 shadow-sm bg-white">
+          <div class="empty-icon-container mb-3 text-violet-gradient">
+            <i class="bi bi-shop display-3"></i>
+          </div>
+          <h4 class="fw-bold text-dark mb-2">Chưa có đơn hàng bán/cho thuê</h4>
+          <p class="text-muted mb-4 max-w-md mx-auto">Chưa có thành viên nào mua hoặc thuê sản phẩm từ các bài đăng của bạn. Hãy chia sẻ thêm nhiều đồ dùng học tập chất lượng để tiếp cận nhiều bạn học sinh khác nhé!</p>
+          <a routerLink="/" class="btn btn-violet-gradient px-4 py-2 rounded-pill shadow-sm">
+            <i class="bi bi-plus-circle me-1"></i> Đăng bán sản phẩm mới
+          </a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 g-4" *ngIf="!gdLoading && giaoDichBan.length > 0">
+          <div class="col" *ngFor="let gd of giaoDichBan">
+            <div class="transaction-card h-100 rounded-4 border-0 shadow-sm overflow-hidden p-3 d-flex gap-3 bg-white">
+              <div class="product-thumb-container rounded-3 overflow-hidden flex-shrink-0">
+                <img [src]="gd.sanPham.hinhAnh || 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?q=80&w=300&auto=format&fit=crop'" alt="{{ gd.sanPham.tieuDe }}" class="product-thumb object-fit-cover w-100 h-100" />
+              </div>
+              <div class="card-details d-flex flex-column justify-content-between flex-grow-1">
+                <div>
+                  <h5 class="product-title text-dark fw-bold mb-1 text-truncate" title="{{ gd.sanPham.tieuDe }}">{{ gd.sanPham.tieuDe }}</h5>
+                  
+                  <div class="buyer-info d-flex align-items-center gap-2 my-2.5">
+                    <span class="small text-muted"><i class="bi bi-person-badge"></i> Đối tác:</span>
+                    <span class="badge buyer-badge px-2.5 py-1.5 rounded-pill">{{ gd.nguoiMua?.tenNguoiDung || 'Người dùng' }}</span>
+                  </div>
+
+                  <div class="d-flex flex-wrap gap-1.5 mb-2.5">
+                    <span class="badge type-badge" [class.rent]="gd.sanPham.loai === 'RENT'" [class.sale]="gd.sanPham.loai !== 'RENT'">
+                      <i class="bi" [class.bi-calendar2-range]="gd.sanPham.loai === 'RENT'" [class.bi-bag-check]="gd.sanPham.loai !== 'RENT'"></i>
+                      {{ gd.sanPham.loai === 'RENT' ? 'Cho thuê' : 'Bán đứt' }}
+                    </span>
+                    <span class="badge status-badge" [class.dang-thue]="gd.trangThai === 'DANG_THUE'" [class.hoan-thanh]="gd.trangThai === 'HOAN_THANH'">
+                      {{ getGiaoDichTrangThaiLabel(gd.trangThai) }}
+                    </span>
+                  </div>
+                  
+                  <p class="mb-0 text-muted small"><i class="bi bi-calendar-event me-1"></i> Ngày bắt đầu: <strong>{{ gd.ngayBatDau }}</strong></p>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-3 pt-2.5 border-top">
+                  <span class="price-amount fw-bold text-violet">{{ gd.tongTien | number }} đ</span>
+                  <button *ngIf="coTheKetThuc(gd)" class="btn btn-sm action-btn return-btn py-1.5 px-3 rounded-pill shadow-sm" (click)="ketThucThue(gd)">
+                    <i class="bi bi-arrow-return-left me-1"></i> Xác nhận trả đồ
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: My Listings -->
+      <div *ngIf="activeTab === 'listings'" class="tab-pane-content fade-in">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+          <div class="card-header-listings p-4">
+            <h4 class="mb-0 text-white fw-bold"><i class="bi bi-folder-symlink me-2"></i>Các bài đăng chia sẻ của tôi</h4>
+          </div>
+          <div class="card-body p-4">
+            <app-san-pham-list mode="my-posts" [reloadTrigger]="myPostsReloadKey"></app-san-pham-list>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
-
-  <h4 class="mb-3 border-bottom pb-2">Lịch Sử Đăng Bài Của Tôi</h4>
-  <app-san-pham-list mode="my-posts"></app-san-pham-list>
 </div>

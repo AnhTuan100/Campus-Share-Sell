@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule, Location } from '@angular/common';
+import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { CommonModule, Location, isPlatformBrowser } from '@angular/common';
 import { forkJoin } from 'rxjs';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -24,6 +24,8 @@ export class Profile implements OnInit {
   successMessage = '';
   isEditing = false;
   isSubmitting = false;
+  activeTab = 'personal'; // 'personal' | 'purchase' | 'sales' | 'listings'
+  isBrowser = false;
 
   editForm: any = {
     tenNguoiDung: '',
@@ -33,6 +35,7 @@ export class Profile implements OnInit {
 
   giaoDichMua: GiaoDich[] = [];
   giaoDichBan: GiaoDich[] = [];
+  myPostsReloadKey = 0;
   gdMessage = '';
   gdError = '';
   gdLoading = false;
@@ -42,16 +45,29 @@ export class Profile implements OnInit {
     private authService: AuthService,
     private giaoDichService: GiaoDichService,
     private router: Router,
-    private location: Location
-  ) { }
+    private location: Location,
+    @Inject(PLATFORM_ID) private platformId: object
+  ) {
+    this.isBrowser = isPlatformBrowser(this.platformId);
+  }
 
   ngOnInit(): void {
-    if (!this.authService.isLoggedIn()) {
-      this.router.navigate(['/login']);
-      return;
+    if (this.isBrowser) {
+      if (!this.authService.isLoggedIn()) {
+        this.router.navigate(['/login']);
+        return;
+      }
+      this.loadProfile();
+      this.loadGiaoDich();
     }
-    this.loadProfile();
-    this.loadGiaoDich();
+  }
+
+  setActiveTab(tab: string): void {
+    this.activeTab = tab;
+    this.successMessage = '';
+    this.error = '';
+    this.gdMessage = '';
+    this.gdError = '';
   }
 
   loadProfile(): void {
@@ -121,6 +137,7 @@ export class Profile implements OnInit {
     this.giaoDichService.ketThuc(gd.id).subscribe({
       next: () => {
         this.gdMessage = 'Đã kết thúc thuê. Sản phẩm trở lại trạng thái sẵn sàng.';
+        this.myPostsReloadKey++;
         this.loadGiaoDich();
       },
       error: (err) => {

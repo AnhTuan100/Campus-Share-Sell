@@ -1,0 +1,4 @@
+spring.datasource.url=jdbc:postgresql://YOUR_HOST:5432/YOUR_DB
+spring.datasource.username=YOUR_USERNAME
+spring.datasource.password=YOUR_PASSWORD
+jwt.secret=your-secret-key-at-least-32-characters-long

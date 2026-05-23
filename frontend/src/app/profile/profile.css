@@ -1,0 +1,429 @@
+/* --- Root Styles & Variables --- */
+:root {
+  --primary-color: #4f46e5;
+  --primary-hover: #4338ca;
+  --secondary-color: #7c3aed;
+  --secondary-hover: #6d28d9;
+  --bg-soft: #f8fafc;
+  --text-dark: #0f172a;
+  --text-muted: #64748b;
+  --border-radius-lg: 1rem;
+  --border-radius-md: 0.75rem;
+  --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --shadow-premium: 0 10px 25px -5px rgba(79, 70, 229, 0.1), 0 8px 10px -6px rgba(79, 70, 229, 0.1);
+}
+
+/* --- Base Custom Adjustments --- */
+.page-title {
+  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.back-btn {
+  border-radius: 50rem;
+  border-color: #e2e8f0;
+  color: #64748b;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.back-btn:hover {
+  background-color: #f1f5f9;
+  color: #0f172a;
+  transform: translateX(-3px);
+  border-color: #cbd5e1;
+}
+
+/* --- Profile Banner Section (Premium) --- */
+.profile-banner {
+  height: 220px;
+  background-color: #0f172a;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.15);
+}
+
+.banner-gradient {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #3b82f6 0%, #6366f1 30%, #8b5cf6 70%, #ec4899 100%);
+  opacity: 0.85;
+}
+
+.banner-content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 2;
+}
+
+.avatar-container {
+  margin-bottom: -20px;
+}
+
+.profile-avatar {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+  border: 4px solid #ffffff;
+  color: #4f46e5;
+  font-size: 2.85rem;
+  font-weight: 800;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.role-badge {
+  background-color: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(10px);
+  font-weight: 600;
+  padding: 0.4rem 0.85rem;
+  border-radius: 50rem;
+}
+
+.email-badge {
+  background-color: rgba(255, 255, 255, 0.15);
+  font-weight: 500;
+  padding: 0.4rem 0.85rem;
+  border-radius: 50rem;
+}
+
+/* --- Custom Alert Styles --- */
+.custom-alert {
+  border-radius: 0.75rem;
+  font-weight: 500;
+}
+
+/* --- Premium Navigation Tabs --- */
+.profile-tabs-wrapper {
+  background-color: #f8fafc;
+  border-radius: 1rem;
+  padding: 0.25rem;
+}
+
+.profile-nav-tabs {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+
+.tab-item {
+  color: #64748b;
+  font-weight: 600;
+  background-color: transparent;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.tab-item:hover {
+  color: #4f46e5;
+  background-color: #f8fafc;
+}
+
+.tab-item.active {
+  color: #ffffff;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  box-shadow: 0 4px 15px -3px rgba(79, 70, 229, 0.4);
+}
+
+/* --- Profile Card & Fields --- */
+.profile-card {
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+}
+
+.card-header-gradient {
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+}
+
+.info-field {
+  background-color: #f8fafc;
+  border: 1px solid #f1f5f9;
+  transition: all 0.2s ease;
+}
+
+.info-field:hover {
+  background-color: #f1f5f9;
+  border-color: #e2e8f0;
+}
+
+.badge-role-detail {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: white;
+  font-weight: 600;
+}
+
+/* --- Form Edit Floating Fields --- */
+.form-floating > .form-control {
+  border-color: #cbd5e1;
+}
+
+.form-floating > .form-control:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.15);
+}
+
+.btn-save {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+  font-weight: 600;
+  border: none;
+  transition: all 0.2s ease;
+}
+
+.btn-save:hover {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+}
+
+.btn-cancel {
+  background-color: #f1f5f9;
+  color: #475569;
+  font-weight: 600;
+  border: 1px solid #cbd5e1;
+  transition: all 0.2s ease;
+}
+
+.btn-cancel:hover {
+  background-color: #e2e8f0;
+  color: #1e293b;
+}
+
+.edit-btn {
+  background-color: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: white;
+  font-weight: 600;
+  backdrop-filter: blur(5px);
+  transition: all 0.2s ease;
+}
+
+.edit-btn:hover {
+  background-color: #ffffff;
+  color: #4f46e5;
+  transform: translateY(-1px);
+}
+
+/* --- Premium Transaction Cards (Buy/Rent) --- */
+.transaction-card {
+  border: 1px solid #f1f5f9;
+  box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.02), 0 4px 6px -4px rgba(0, 0, 0, 0.02);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.transaction-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 25px -5px rgba(79, 70, 229, 0.08), 0 8px 10px -6px rgba(79, 70, 229, 0.08);
+  border-color: rgba(79, 70, 229, 0.15);
+}
+
+.product-thumb-container {
+  width: 96px;
+  height: 96px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  transition: all 0.3s ease;
+}
+
+.transaction-card:hover .product-thumb-container {
+  border-color: #cbd5e1;
+}
+
+.product-thumb {
+  transition: transform 0.5s ease;
+  object-fit: cover;
+}
+
+.transaction-card:hover .product-thumb {
+  transform: scale(1.08);
+}
+
+.product-title {
+  color: #0f172a;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  margin-bottom: 2px;
+}
+
+/* Badge Styles */
+.type-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.35rem 0.7rem;
+  border-radius: 6px;
+  text-transform: uppercase;
+}
+
+.type-badge.rent {
+  background-color: #e0f2fe;
+  color: #0369a1;
+}
+
+.type-badge.sale {
+  background-color: #ecfdf5;
+  color: #047857;
+}
+
+.status-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.35rem 0.7rem;
+  border-radius: 6px;
+  text-transform: uppercase;
+}
+
+.status-badge.dang-thue {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.status-badge.hoan-thanh {
+  background-color: #f0fdf4;
+  color: #15803d;
+}
+
+.buyer-badge {
+  background-color: #f1f5f9;
+  color: #475569;
+  font-weight: 600;
+  border: 1px solid #cbd5e1;
+}
+
+/* Date Details */
+.transaction-dates {
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.transaction-dates i {
+  font-size: 0.9rem;
+}
+
+.price-amount {
+  font-size: 1.2rem;
+  letter-spacing: -0.2px;
+}
+
+.price-amount.text-primary {
+  color: #4f46e5 !important;
+}
+
+.price-amount.text-violet {
+  color: #7c3aed !important;
+}
+
+/* Action Buttons (Premium Accent) */
+.action-btn {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+  font-weight: 600;
+  border: none;
+  font-size: 0.8rem;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.action-btn:hover {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25);
+}
+
+.action-btn.return-btn {
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+}
+
+.action-btn.return-btn:hover {
+  background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+  box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+}
+
+/* --- Listings Tab Custom Header --- */
+.card-header-listings {
+  background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);
+}
+
+/* --- Empty States (Premium Illustrations) --- */
+.empty-state-card {
+  border: 1px dashed #cbd5e1;
+  background-color: #ffffff;
+}
+
+.empty-icon-container {
+  display: inline-block;
+  padding: 1.5rem;
+  border-radius: 50%;
+  background-color: #f8fafc;
+}
+
+.text-primary-gradient {
+  color: #4f46e5;
+  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-violet-gradient {
+  color: #7c3aed;
+  background: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.btn-primary-gradient {
+  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+  color: white;
+  font-weight: 600;
+  border: none;
+  transition: all 0.2s ease;
+}
+
+.btn-primary-gradient:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 15px rgba(59, 130, 246, 0.3);
+  color: white;
+}
+
+.btn-violet-gradient {
+  background: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+  color: white;
+  font-weight: 600;
+  border: none;
+  transition: all 0.2s ease;
+}
+
+.btn-violet-gradient:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 15px rgba(124, 58, 237, 0.3);
+  color: white;
+}
+
+/* --- Core Animations --- */
+.fade-in {
+  animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.spinner-border-sm {
+  margin-top: -2px;
+}
+
+.spinner-border.text-primary-gradient {
+  border-color: #4f46e5;
+  border-right-color: transparent;
+}

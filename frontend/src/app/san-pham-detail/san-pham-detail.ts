@@ -8,6 +8,8 @@ import { SanPhamPayload, SanPhamService } from '../services/san-pham-service';
 import { GiaoDichService } from '../services/giao-dich-service';
 import { DanhMucService } from '../services/danh-muc-service';
 import { DanhMucSanPham } from '../models/san-pham-model';
+import { PhongChatService } from '../services/phong-chat-service';
+import { PhongChatNguoiMua } from '../models/chat-model';
 
 @Component({
   selector: 'app-san-pham-detail',
@@ -22,10 +24,14 @@ export class SanPhamDetail implements OnInit {
   actionMessage = '';
   actionError = '';
   isOrdering = false;
+  isStartingChat = false;
   isLoading = false;
   loadFailed = false;
+  isLoadingPhongChat = false;
+  phongChatError = '';
   private autoEdit = false;
   danhSachDanhMuc: DanhMucSanPham[] = [];
+  danhSachPhongChatNguoiMua: PhongChatNguoiMua[] = [];
   danhMucId: number | null = null;
 
   editPayload: SanPhamPayload = {
@@ -44,6 +50,7 @@ export class SanPhamDetail implements OnInit {
     private authService: AuthService,
     private giaoDichService: GiaoDichService,
     private danhMucService: DanhMucService,
+    private phongChatService: PhongChatService,
     private router: Router,
     private cdr: ChangeDetectorRef,
     private location: Location
@@ -100,6 +107,11 @@ export class SanPhamDetail implements OnInit {
         this.isLoading = false;
         if (this.autoEdit && this.canManagePost()) {
           this.batDauChinhSua();
+        }
+        if (this.canManagePost()) {
+          this.loadPhongChatNguoiMua(sanPhamDetail.id);
+        } else {
+          this.danhSachPhongChatNguoiMua = [];
         }
         this.cdr.detectChanges();
       },
@@ -243,6 +255,64 @@ export class SanPhamDetail implements OnInit {
         this.actionError = err?.message || 'Có lỗi xảy ra khi đặt hàng';
       }
     });
+  }
+
+  chatVoiNguoiBan(): void {
+    if (!this.sanPham || this.isStartingChat) {
+      return;
+    }
+
+    if (!this.authService.isLoggedIn()) {
+      this.router.navigate(['/login']);
+      return;
+    }
+
+    const nguoiMuaId = this.authService.getUserId();
+    if (!nguoiMuaId) {
+      this.router.navigate(['/login']);
+      return;
+    }
+
+    this.isStartingChat = true;
+    this.actionError = '';
+    this.actionMessage = '';
+
+    this.phongChatService
+      .taoHoacLayPhongChat({
+        sanPhamId: this.sanPham.id,
+        nguoiMuaId,
+      })
+      .subscribe({
+        next: (phongChat) => {
+          this.isStartingChat = false;
+          this.router.navigate(['/chat', phongChat.id]);
+        },
+        error: (err) => {
+          this.isStartingChat = false;
+          this.actionError = err?.message ?? 'Khong mo duoc phong chat';
+        },
+      });
+  }
+
+  loadPhongChatNguoiMua(sanPhamId: number): void {
+    this.isLoadingPhongChat = true;
+    this.phongChatError = '';
+
+    this.phongChatService.layTheoSanPham(sanPhamId).subscribe({
+      next: (danhSachPhongChat) => {
+        this.danhSachPhongChatNguoiMua = danhSachPhongChat;
+        this.isLoadingPhongChat = false;
+      },
+      error: (err) => {
+        this.danhSachPhongChatNguoiMua = [];
+        this.isLoadingPhongChat = false;
+        this.phongChatError = err?.message ?? 'Khong tai duoc danh sach nguoi mua';
+      },
+    });
+  }
+
+  moPhongChat(phongChatId: number): void {
+    this.router.navigate(['/chat', phongChatId]);
   }
 
   private xoaQueryParamEdit(): void {

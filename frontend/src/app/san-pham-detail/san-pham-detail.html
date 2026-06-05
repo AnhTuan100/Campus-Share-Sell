@@ -71,6 +71,12 @@
             {{ sanPham.loai === 'RENT' ? 'Thuê ngay' : 'Mua ngay' }}
           </button>
 
+          <button class="btn btn-outline-primary btn-lg rounded-pill shadow-sm" [disabled]="isStartingChat"
+            (click)="chatVoiNguoiBan()">
+            <span *ngIf="isStartingChat" class="spinner-border spinner-border-sm me-2"></span>
+            Chat voi nguoi ban
+          </button>
+
           <button class="btn btn-secondary btn-lg rounded-pill disabled" *ngIf="sanPham.trangThai !== 'AVAILABLE'">
             Đã có người {{ sanPham.loai === 'RENT' ? 'thuê' : 'mua' }}
           </button>
@@ -83,6 +89,37 @@
             (click)="xoaSanPham()">
             Xóa bài đăng
           </button>
+        </div>
+
+        <div class="mt-4 p-4 bg-light rounded-4 border border-white shadow-sm" *ngIf="canManagePost()">
+          <h5 class="fw-bold mb-3">Nguoi mua dang trao doi</h5>
+
+          <div *ngIf="isLoadingPhongChat" class="text-muted small">
+            Dang tai danh sach nguoi mua...
+          </div>
+
+          <div *ngIf="phongChatError" class="alert alert-warning py-2 mb-3">
+            {{ phongChatError }}
+          </div>
+
+          <div *ngIf="!isLoadingPhongChat && !phongChatError && danhSachPhongChatNguoiMua.length === 0"
+            class="text-muted small">
+            Chua co nguoi mua nao bat dau trao doi ve san pham nay.
+          </div>
+
+          <div class="list-group" *ngIf="danhSachPhongChatNguoiMua.length > 0">
+            <div class="list-group-item d-flex justify-content-between align-items-center gap-3"
+              *ngFor="let phongChat of danhSachPhongChatNguoiMua">
+              <div>
+                <div class="fw-semibold">{{ phongChat.tenNguoiMua || 'Nguoi mua' }}</div>
+                <div class="text-muted small">SDT: {{ phongChat.sdtNguoiMua || 'Chua cap nhat' }}</div>
+                <div class="text-muted small">Email: {{ phongChat.emailNguoiMua || 'Chua cap nhat' }}</div>
+              </div>
+              <button type="button" class="btn btn-primary rounded-pill px-3" (click)="moPhongChat(phongChat.id)">
+                Trao doi
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 

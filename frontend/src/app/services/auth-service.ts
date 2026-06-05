@@ -3,12 +3,13 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { LoginRequest, LoginResponse, RegisterRequest } from '../models/auth-model';
+import { API_BASE_URL } from '../config/api-config';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  private readonly baseURL = 'http://localhost:8080/api';
+  private readonly baseURL = API_BASE_URL;
 
   constructor(
     private http: HttpClient,

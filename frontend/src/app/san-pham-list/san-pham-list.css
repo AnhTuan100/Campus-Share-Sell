@@ -15,7 +15,6 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   height: 3rem;
-  /* Đảm bảo các tiêu đề có chiều cao bằng nhau */
 }
 
 .dot {

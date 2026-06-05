@@ -1,10 +1,10 @@
 <div class="container mt-5">
   <h1 class="text-center mb-4 text-primary fw-bold">Hệ Thống Chia Sẻ & Mua Bán Đồ Sinh Viên</h1>
 
-  <div class="card border-0 shadow-sm mb-5 bg-light" *ngIf="!isLoggedIn(); else loggedInBlock">
+  <div class="card border-0 shadow-sm mb-5 bg-light" *ngIf="isBrowser && !isLoggedIn()">
     <div class="card-body p-5 text-center rounded">
-      <h4 class="mb-3 text-secondary">Bạn chưa đăng nhập</h4>
-      <p class="text-muted mb-4">Vui lòng đăng nhập hoặc đăng ký tài khoản để đăng bài và tương tác.</p>
+      <h4 class="mb-3 text-secondary">Chào mừng bạn đến với Campus Share & Sell</h4>
+      <p class="text-muted mb-4">Nền tảng kết nối sinh viên thuê đồ dùng học tập, dã ngoại và thanh lý giáo trình, đồ điện tử cũ.</p>
       <div class="d-flex justify-content-center gap-3">
         <a routerLink="/login" class="btn btn-primary px-4 shadow-sm">Đăng nhập</a>
         <a routerLink="/register" class="btn btn-outline-success px-4 shadow-sm">Đăng ký</a>
@@ -12,23 +12,7 @@
     </div>
   </div>
 
-  <ng-template #loggedInBlock>
-    <div class="card border-0 shadow-sm mb-4 bg-light">
-      <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
-        <div>
-          <span class="fs-5">Xin chào, 
-            <a routerLink="/profile" class="text-decoration-none fw-bold text-primary">{{ getTenNguoiDung() || 'Người dùng' }}</a>!
-          </span>
-          <span class="badge bg-secondary ms-2">Vai trò: {{ getRole() }}</span>
-        </div>
-        <button type="button" class="btn btn-outline-danger" (click)="logout()">
-          Đăng xuất
-        </button>
-      </div>
-    </div>
-  </ng-template>
-
-  <div *ngIf="isLoggedIn()" class="card border-0 shadow-sm mb-5">
+  <div *ngIf="isBrowser && isLoggedIn()" class="card border-0 shadow-sm mb-5">
     <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
       <h4 class="card-title mb-0 text-success">Đăng Bài Sản Phẩm Mới</h4>
     </div>
@@ -36,56 +20,110 @@
       <div *ngIf="postMessage" class="alert alert-success">{{ postMessage }}</div>
       <div *ngIf="postError" class="alert alert-danger">{{ postError }}</div>
 
-      <div class="row g-3">
-        <div class="col-md-6">
-          <label class="form-label fw-semibold">Tiêu đề bài viết</label>
-          <input class="form-control" placeholder="VD: Bán giáo trình Đại số tuyến tính"
-            [(ngModel)]="createForm.tieuDe" />
+      <form #postForm="ngForm" (ngSubmit)="postForm.valid && taoBaiDang()">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Tiêu đề bài viết</label>
+            <input 
+              type="text"
+              class="form-control" 
+              placeholder="VD: Bán giáo trình Đại số tuyến tính"
+              name="tieuDe"
+              #tieuDe="ngModel"
+              required
+              [(ngModel)]="createForm.tieuDe" 
+            />
+            <div *ngIf="tieuDe.invalid && (tieuDe.dirty || tieuDe.touched)" class="text-danger small mt-1">
+              Tiêu đề không được để trống
+            </div>
+          </div>
+          
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">Giá (VNĐ)</label>
+            <input 
+              type="number" 
+              class="form-control" 
+              placeholder="VD: 50000" 
+              name="gia"
+              #gia="ngModel"
+              required
+              min="1"
+              [(ngModel)]="createForm.gia" 
+            />
+            <div *ngIf="gia.invalid && (gia.dirty || gia.touched)" class="text-danger small mt-1">
+              <span *ngIf="gia.errors?.['required']">Giá không được để trống</span>
+              <span *ngIf="gia.errors?.['min']">Giá phải lớn hơn 0</span>
+            </div>
+          </div>
+          
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">Danh mục</label>
+            <select 
+              class="form-select" 
+              name="danhMuc"
+              #danhMuc="ngModel"
+              required
+              [(ngModel)]="danhMucId"
+            >
+              <option [ngValue]="null">-- Chọn danh mục --</option>
+              <option *ngFor="let dm of danhSachDanhMuc" [ngValue]="dm.id">
+                {{ dm.tenDanhMuc }}
+              </option>
+            </select>
+            <div *ngIf="danhMuc.invalid && (danhMuc.dirty || danhMuc.touched)" class="text-danger small mt-1">
+              Vui lòng chọn danh mục
+            </div>
+          </div>
+          
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Loại hình</label>
+            <select 
+              class="form-select" 
+              name="loai"
+              required
+              [(ngModel)]="createForm.loai" 
+              (ngModelChange)="dongBoTrangThaiTheoLoai()"
+            >
+              <option value="SALE">Thanh lý / Bán</option>
+              <option value="RENT">Cho thuê</option>
+            </select>
+          </div>
+                  
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">URL Hình ảnh</label>
+            <input 
+              type="text"
+              class="form-control" 
+              placeholder="Link ảnh minh họa" 
+              name="hinhAnh"
+              #hinhAnh="ngModel"
+              required
+              [(ngModel)]="createForm.hinhAnh" 
+            />
+            <div *ngIf="hinhAnh.invalid && (hinhAnh.dirty || hinhAnh.touched)" class="text-danger small mt-1">
+              Hình ảnh không được để trống
+            </div>
+          </div>
+          
+          <div class="col-12">
+            <label class="form-label fw-semibold">Mô tả chi tiết</label>
+            <textarea 
+              rows="4" 
+              class="form-control" 
+              placeholder="Mô tả tình trạng, thông tin liên hệ chi tiết..."
+              name="moTa"
+              [(ngModel)]="createForm.moTa"
+            ></textarea>
+          </div>
+          
+          <div class="col-12 d-grid d-md-flex justify-content-md-end mt-4">
+            <button type="submit" class="btn btn-success px-5 py-2" [disabled]="isCreating || !postForm.valid">
+              <span *ngIf="isCreating" class="spinner-border spinner-border-sm me-2"></span>
+              Đăng bài ngay
+            </button>
+          </div>
         </div>
-        <div class="col-md-3">
-          <label class="form-label fw-semibold">Giá (VNĐ)</label>
-          <input type="number" class="form-control" placeholder="VD: 50000" [(ngModel)]="createForm.gia" />
-        </div>
-        <div class="col-md-3">
-          <label class="form-label fw-semibold">Danh mục</label>
-          <select class="form-select" [(ngModel)]="danhMucId">
-            <option [ngValue]="null">-- Chọn danh mục --</option>
-            <option *ngFor="let dm of danhSachDanhMuc" [ngValue]="dm.id">
-              {{ dm.tenDanhMuc }}
-            </option>
-          </select>
-        </div>
-        <div class="col-md-4">
-          <label class="form-label fw-semibold">Loại hình</label>
-          <select class="form-select" [(ngModel)]="createForm.loai" (ngModelChange)="dongBoTrangThaiTheoLoai()">
-            <option value="SALE">Thanh lý / Bán</option>
-            <option value="RENT">Cho thuê</option>
-          </select>
-        </div>
-        <div class="col-md-4">
-          <label class="form-label fw-semibold">Trạng thái hiện tại</label>
-          <select class="form-select" [(ngModel)]="createForm.trangThai">
-            <option value="AVAILABLE">Còn hàng</option>
-            <option value="RENTED" *ngIf="createForm.loai === 'RENT'">Đã cho thuê</option>
-            <option value="SOLD" *ngIf="createForm.loai === 'SALE'">Đã bán</option>
-          </select>
-        </div>
-        <div class="col-md-4">
-          <label class="form-label fw-semibold">URL Hình ảnh</label>
-          <input class="form-control" placeholder="Link ảnh minh họa" [(ngModel)]="createForm.hinhAnh" />
-        </div>
-        <div class="col-12">
-          <label class="form-label fw-semibold">Mô tả chi tiết</label>
-          <textarea rows="4" class="form-control" placeholder="Mô tả tình trạng, thông tin liên hệ chi tiết..."
-            [(ngModel)]="createForm.moTa"></textarea>
-        </div>
-        <div class="col-12 d-grid d-md-flex justify-content-md-end mt-4">
-          <button type="button" class="btn btn-success px-5 py-2" [disabled]="isCreating" (click)="taoBaiDang()">
-            <span *ngIf="isCreating" class="spinner-border spinner-border-sm me-2"></span>
-            Đăng bài ngay
-          </button>
-        </div>
-      </div>
+      </form>
     </div>
   </div>
 

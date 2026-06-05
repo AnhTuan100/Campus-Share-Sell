@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../services/auth-service';
@@ -18,6 +18,7 @@ import { DanhMucSanPham } from '../models/san-pham-model';
 export class TrangChu implements OnInit {
   reloadListKey = 0;
   isCreating = false;
+  isBrowser = false;
 
   postMessage = '';
   postError = '';
@@ -38,11 +39,16 @@ export class TrangChu implements OnInit {
     private authService: AuthService,
     private sanPhamService: SanPhamService,
     private danhMucService: DanhMucService,
-    private router: Router
-  ) { }
+    private router: Router,
+    @Inject(PLATFORM_ID) private platformId: object
+  ) {
+    this.isBrowser = isPlatformBrowser(this.platformId);
+  }
 
   ngOnInit(): void {
-    this.loadDanhMuc();
+    if (this.isBrowser) {
+      this.loadDanhMuc();
+    }
   }
 
   loadDanhMuc(): void {
@@ -96,8 +102,11 @@ export class TrangChu implements OnInit {
 
     this.createForm.danhMuc = this.danhMucId ? { id: this.danhMucId } : null;
 
+    console.log('taoBaiDang: Gửi payload', this.createForm);
+
     this.sanPhamService.create(this.createForm).subscribe({
-      next: () => {
+      next: (res) => {
+        console.log('taoBaiDang: Đăng bài thành công!', res);
         this.isCreating = false;
         this.postMessage = 'Đăng bài thành công!';
         this.createForm = {
@@ -113,6 +122,7 @@ export class TrangChu implements OnInit {
         this.reloadListKey++;
       },
       error: (err: any) => {
+        console.error('taoBaiDang: Đăng bài thất bại!', err);
         this.isCreating = false;
         this.postError = err?.message ?? 'Đăng bài thất bại. Vui lòng thử lại.';
       },

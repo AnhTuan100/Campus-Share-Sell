@@ -24,7 +24,7 @@ export class Profile implements OnInit {
   successMessage = '';
   isEditing = false;
   isSubmitting = false;
-  activeTab = 'personal'; // 'personal' | 'purchase' | 'sales' | 'listings'
+  activeTab = 'personal';
   isBrowser = false;
 
   editForm: any = {

@@ -6,6 +6,8 @@ import { SanPham } from '../models/san-pham-model';
 import { AuthService } from '../services/auth-service';
 import { SanPhamPayload, SanPhamService } from '../services/san-pham-service';
 import { GiaoDichService } from '../services/giao-dich-service';
+import { DanhMucService } from '../services/danh-muc-service';
+import { DanhMucSanPham } from '../models/san-pham-model';
 
 @Component({
   selector: 'app-san-pham-detail',
@@ -23,6 +25,8 @@ export class SanPhamDetail implements OnInit {
   isLoading = false;
   loadFailed = false;
   private autoEdit = false;
+  danhSachDanhMuc: DanhMucSanPham[] = [];
+  danhMucId: number | null = null;
 
   editPayload: SanPhamPayload = {
     tieuDe: '',
@@ -39,12 +43,14 @@ export class SanPhamDetail implements OnInit {
     private spService: SanPhamService,
     private authService: AuthService,
     private giaoDichService: GiaoDichService,
+    private danhMucService: DanhMucService,
     private router: Router,
     private cdr: ChangeDetectorRef,
     private location: Location
   ) { }
 
   ngOnInit(): void {
+    this.loadDanhMuc();
     this.route.queryParamMap.subscribe((query) => {
       this.autoEdit = query.get('edit') === '1';
       if (this.autoEdit && this.sanPham && this.canManagePost()) {
@@ -71,6 +77,17 @@ export class SanPhamDetail implements OnInit {
         return;
       }
       this.loadById(id);
+    });
+  }
+
+  loadDanhMuc(): void {
+    this.danhMucService.getAll().subscribe({
+      next: (danhSachDanhMuc) => {
+        this.danhSachDanhMuc = danhSachDanhMuc;
+      },
+      error: (err) => {
+        console.error('Lỗi tải danh mục', err);
+      }
     });
   }
 
@@ -117,6 +134,7 @@ export class SanPhamDetail implements OnInit {
     if (!this.sanPham || !this.canManagePost()) {
       return;
     }
+    this.danhMucId = this.sanPham.danhMuc ? this.sanPham.danhMuc.id : null;
     this.editPayload = {
       tieuDe: this.sanPham.tieuDe,
       moTa: this.sanPham.moTa,
@@ -145,6 +163,8 @@ export class SanPhamDetail implements OnInit {
     this.isSubmitting = true;
     this.actionError = '';
     this.actionMessage = '';
+
+    this.editPayload.danhMuc = this.danhMucId ? { id: this.danhMucId } : null;
 
     this.spService.update(this.sanPham.id, this.editPayload).subscribe({
       next: (updatedSanPham) => {

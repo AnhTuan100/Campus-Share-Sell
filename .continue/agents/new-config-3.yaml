@@ -1,0 +1,15 @@
+name: Local Ollama Config
+version: 1.0.0
+schema: v1
+
+# Định nghĩa các mô hình local từ Ollama của bạn
+models:
+  - name: Qwen 2.5 Coder 7B
+    provider: ollama
+    model: qwen2.5-coder:7b
+  - name: Mistral Nemo 12B
+    provider: ollama
+    model: mistral-nemo:latest
+
+# Nếu chưa setup MCP thì tạm thời để trống để tránh báo lỗi hệ thống
+mcpServers: []

@@ -8,36 +8,107 @@
           <div *ngIf="authMessage" class="alert alert-success shadow-sm">{{ authMessage }}</div>
           <div *ngIf="authError" class="alert alert-danger shadow-sm">{{ authError }}</div>
 
-          <div class="row g-3">
-            <div class="col-md-6">
-              <label class="form-label fw-semibold">Tài khoản</label>
-              <input class="form-control" placeholder="Tên đăng nhập" [(ngModel)]="registerForm.taiKhoan" (keyup.enter)="register()" />
+          <form #regForm="ngForm" (ngSubmit)="regForm.valid && register()">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Tài khoản</label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  placeholder="Tên đăng nhập" 
+                  name="taiKhoan"
+                  #taiKhoan="ngModel"
+                  required
+                  minlength="3"
+                  [(ngModel)]="registerForm.taiKhoan" 
+                />
+                <div *ngIf="taiKhoan.invalid && (taiKhoan.dirty || taiKhoan.touched)" class="text-danger small mt-1">
+                  <span *ngIf="taiKhoan.errors?.['required']">Tài khoản không được để trống</span>
+                  <span *ngIf="taiKhoan.errors?.['minlength']">Tài khoản phải từ 3 ký tự trở lên</span>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Mật khẩu</label>
+                <input 
+                  type="password" 
+                  class="form-control" 
+                  placeholder="Mật khẩu" 
+                  name="matKhau"
+                  #matKhau="ngModel"
+                  required
+                  minlength="6"
+                  [(ngModel)]="registerForm.matKhau" 
+                />
+                <div *ngIf="matKhau.invalid && (matKhau.dirty || matKhau.touched)" class="text-danger small mt-1">
+                  <span *ngIf="matKhau.errors?.['required']">Mật khẩu không được để trống</span>
+                  <span *ngIf="matKhau.errors?.['minlength']">Mật khẩu phải có ít nhất 6 ký tự</span>
+                </div>
+              </div>
+              
+              <div class="col-12">
+                <label class="form-label fw-semibold">Họ và tên</label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  placeholder="Ví dụ: Nguyễn Văn A" 
+                  name="tenNguoiDung"
+                  #tenNguoiDung="ngModel"
+                  required
+                  [(ngModel)]="registerForm.tenNguoiDung" 
+                />
+                <div *ngIf="tenNguoiDung.invalid && (tenNguoiDung.dirty || tenNguoiDung.touched)" class="text-danger small mt-1">
+                  Họ và tên không được để trống
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Số điện thoại</label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  placeholder="Số điện thoại liên lạc" 
+                  name="sdt"
+                  #sdt="ngModel"
+                  required
+                  pattern="^[0-9+]{9,15}$"
+                  [(ngModel)]="registerForm.sdt" 
+                />
+                <div *ngIf="sdt.invalid && (sdt.dirty || sdt.touched)" class="text-danger small mt-1">
+                  <span *ngIf="sdt.errors?.['required']">Số điện thoại không được để trống</span>
+                  <span *ngIf="sdt.errors?.['pattern']">Số điện thoại phải từ 9 đến 15 chữ số</span>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Email</label>
+                <input 
+                  type="email" 
+                  class="form-control" 
+                  placeholder="Địa chỉ email" 
+                  name="email"
+                  #email="ngModel"
+                  required
+                  email
+                  [(ngModel)]="registerForm.email" 
+                />
+                <div *ngIf="email.invalid && (email.dirty || email.touched)" class="text-danger small mt-1">
+                  <span *ngIf="email.errors?.['required']">Email không được để trống</span>
+                  <span *ngIf="email.errors?.['email']">Email không đúng định dạng</span>
+                </div>
+              </div>
+              
+              <div class="col-12 mt-4 d-grid gap-2">
+                <button type="submit" class="btn btn-success" [disabled]="isLoading || !regForm.valid">
+                  <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
+                  Đăng ký ngay
+                </button>
+              </div>
             </div>
-            <div class="col-md-6">
-              <label class="form-label fw-semibold">Mật khẩu</label>
-              <input type="password" class="form-control" placeholder="Mật khẩu" [(ngModel)]="registerForm.matKhau" (keyup.enter)="register()" />
-            </div>
-            <div class="col-12">
-              <label class="form-label fw-semibold">Họ và tên</label>
-              <input class="form-control" placeholder="Ví dụ: Nguyễn Văn A" [(ngModel)]="registerForm.tenNguoiDung" (keyup.enter)="register()" />
-            </div>
-            <div class="col-md-6">
-              <label class="form-label fw-semibold">Số điện thoại</label>
-              <input class="form-control" placeholder="Số điện thoại liên lạc" [(ngModel)]="registerForm.sdt" (keyup.enter)="register()" />
-            </div>
-            <div class="col-md-6">
-              <label class="form-label fw-semibold">Email</label>
-              <input type="email" class="form-control" placeholder="Địa chỉ email" [(ngModel)]="registerForm.email" (keyup.enter)="register()" />
-            </div>
-            <div class="col-12 mt-4 d-grid gap-2">
-              <button type="button" class="btn btn-success" [disabled]="isLoading" (click)="register()">
-                <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
-                Đăng ký ngay
-              </button>
-            </div>
-            <div class="col-12 text-center mt-3">
-              <a routerLink="/login" class="text-decoration-none text-secondary">Đã có tài khoản? Quay lại Đăng nhập</a>
-            </div>
+          </form>
+
+          <div class="col-12 text-center mt-3">
+            <a routerLink="/login" class="text-decoration-none text-secondary">Đã có tài khoản? Quay lại Đăng nhập</a>
           </div>
         </div>
       </div>

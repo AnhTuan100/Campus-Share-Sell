@@ -13,7 +13,7 @@ import java.util.Date;
 @Service
 public class JwtService {
 
-    public static final long EXPIRATION_TIME_MS = 86400000L; // 1 ngày = 24 giờ * 60 phút * 60 giây * 1000 mili giây
+    public static final long EXPIRATION_TIME_MS = 86400000L;
     public static final int MIN_SECRET_LENGTH = 32;
 
     private final SecretKey key;

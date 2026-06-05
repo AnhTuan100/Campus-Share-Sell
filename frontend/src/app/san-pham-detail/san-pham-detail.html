@@ -11,7 +11,7 @@
   <div class="row g-5">
     <div class="col-md-6">
       <div class="sticky-top" style="top: 20px;">
-        <img [src]="sanPham.hinhAnh || 'assets/images/default-product.png'" class="img-fluid rounded-4 shadow-sm w-100"
+        <img [src]="sanPham.hinhAnh || 'assets/images/default-product.svg'" class="img-fluid rounded-4 shadow-sm w-100"
           style="max-height: 500px; object-fit: contain; background: #fff;" alt="{{ sanPham.tieuDe }}" />
       </div>
     </div>
@@ -99,6 +99,15 @@
         <div class="mb-3">
           <label class="form-label">Giá</label>
           <input type="number" class="form-control" [(ngModel)]="editPayload.gia" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Danh mục</label>
+          <select class="form-select" [(ngModel)]="danhMucId">
+            <option [ngValue]="null">-- Chọn danh mục --</option>
+            <option *ngFor="let dm of danhSachDanhMuc" [ngValue]="dm.id">
+              {{ dm.tenDanhMuc }}
+            </option>
+          </select>
         </div>
         <div class="mb-3">
           <label class="form-label">Loại</label>

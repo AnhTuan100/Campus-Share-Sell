@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -31,6 +32,8 @@ public class SanPhamService {
 
     public SanPham themSanPham(SanPham sanPham) {
         NguoiDung nguoiDungHienTai = userService.getAuthenticatedUser();
+
+        validateSanPhamPayload(sanPham, true);
         
         sanPham.setId(null);
         sanPham.setNguoiDung(nguoiDungHienTai);
@@ -41,6 +44,8 @@ public class SanPhamService {
 
     public SanPham capNhatSanPham(Long id, SanPham sanPhamMoi) {
         NguoiDung nguoiDungHienTai = userService.getAuthenticatedUser();
+
+        validateSanPhamPayload(sanPhamMoi, false);
 
         SanPham sanPhamCu = sanPhamRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -155,5 +160,53 @@ public class SanPhamService {
         return sanPham.getNguoiDung() != null
                 && sanPham.getNguoiDung().getId() != null
                 && sanPham.getNguoiDung().getId().equals(nguoiDungHienTai.getId());
+    }
+
+    private void validateSanPhamPayload(SanPham payload, boolean isCreate) {
+        if (payload == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dữ liệu sản phẩm không hợp lệ");
+        }
+
+        if (payload.getDanhMuc() == null || payload.getDanhMuc().getId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng chọn danh mục sản phẩm");
+        }
+
+        String tieuDe = payload.getTieuDe() != null ? payload.getTieuDe().trim() : "";
+        if (tieuDe.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tiêu đề không được để trống");
+        }
+        payload.setTieuDe(tieuDe);
+
+        BigDecimal gia = payload.getGia();
+        if (gia == null || gia.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Giá phải lớn hơn 0");
+        }
+
+        String loai = payload.getLoai() != null ? payload.getLoai().trim().toUpperCase() : "";
+        if (!(LOAI_RENT.equals(loai) || "SALE".equals(loai))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Loại sản phẩm phải là RENT hoặc SALE");
+        }
+        payload.setLoai(loai);
+
+        if (isCreate) {
+            String hinhAnh = payload.getHinhAnh() != null ? payload.getHinhAnh().trim() : "";
+            if (hinhAnh.isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập URL hình ảnh");
+            }
+            payload.setHinhAnh(hinhAnh);
+        } else if (payload.getHinhAnh() != null) {
+            payload.setHinhAnh(payload.getHinhAnh().trim());
+        }
+
+        if (payload.getTrangThai() != null && !payload.getTrangThai().isBlank()) {
+            String trangThai = payload.getTrangThai().trim().toUpperCase();
+            boolean hopLe = TRANG_THAI_AVAILABLE.equals(trangThai)
+                    || TRANG_THAI_RENTED.equals(trangThai)
+                    || TRANG_THAI_SOLD.equals(trangThai);
+            if (!hopLe) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Trạng thái không hợp lệ");
+            }
+            payload.setTrangThai(trangThai);
+        }
     }
 }

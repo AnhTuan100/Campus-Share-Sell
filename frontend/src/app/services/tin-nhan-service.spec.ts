@@ -34,24 +34,22 @@ describe('TinNhanService', () => {
   });
 
   it('sends a text message payload', () => {
-    service.guiTinNhanText(7, 4, 'Xin chao').subscribe();
+    service.guiTinNhanText(7, 'Xin chao').subscribe();
 
     expect(httpService.post).toHaveBeenCalledWith('tin-nhan', {
       phongChatId: 7,
-      nguoiGuiId: 4,
       loaiTinNhan: 'TEXT',
       noiDung: 'Xin chao',
     });
   });
 
   it('sends a location message payload', () => {
-    service.guiTinNhanViTri(7, 4, 10.5, 106.5).subscribe();
+    service.guiTinNhanViTri(7, 10.5, 106.5).subscribe();
 
     expect(httpService.post).toHaveBeenCalledWith('tin-nhan', {
       phongChatId: 7,
-      nguoiGuiId: 4,
       loaiTinNhan: 'LOCATION',
-      noiDung: 'Vi tri cua toi',
+      noiDung: 'Vị trí của tôi',
       viDo: 10.5,
       kinhDo: 106.5,
     });

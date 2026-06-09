@@ -1,0 +1,41 @@
+<main class="container admin-dashboard">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h1 class="h3 mb-1">Quản trị hệ thống</h1>
+      <p class="text-muted mb-0">Theo dõi nhanh dữ liệu chính của Campus Share & Sell.</p>
+    </div>
+    <button type="button" class="btn btn-outline-primary" (click)="taiThongKe()" [disabled]="isLoading">
+      Tải lại
+    </button>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+  <div *ngIf="isLoading" class="alert alert-info">Đang tải thống kê...</div>
+
+  <section *ngIf="thongKe" class="row g-3">
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="stat-card">
+        <span>Người dùng</span>
+        <strong>{{ thongKe.tongNguoiDung }}</strong>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="stat-card">
+        <span>Sản phẩm</span>
+        <strong>{{ thongKe.tongSanPham }}</strong>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="stat-card">
+        <span>Danh mục</span>
+        <strong>{{ thongKe.tongDanhMuc }}</strong>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="stat-card">
+        <span>Giao dịch</span>
+        <strong>{{ thongKe.tongGiaoDich }}</strong>
+      </div>
+    </div>
+  </section>
+</main>

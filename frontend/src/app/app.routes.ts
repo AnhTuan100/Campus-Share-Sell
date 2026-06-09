@@ -5,6 +5,7 @@ import { Login } from './login/login';
 import { Register } from './register/register';
 import { Profile } from './profile/profile';
 import { Chat } from './chat/chat';
+import { AdminDashboardComponent } from './admin-dashboard/admin-dashboard';
 
 export const routes: Routes = [
     { path: '', component: TrangChu },
@@ -12,5 +13,6 @@ export const routes: Routes = [
     { path: 'register', component: Register },
     { path: 'san-pham/:id', component: SanPhamDetail },
     { path: 'chat/:phongChatId', component: Chat },
-    { path: 'profile', component: Profile }
+    { path: 'profile', component: Profile },
+    { path: 'admin', component: AdminDashboardComponent }
 ];

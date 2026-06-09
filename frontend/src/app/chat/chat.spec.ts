@@ -55,6 +55,14 @@ describe('Chat', () => {
     expect(tinNhanService.guiTinNhanText).not.toHaveBeenCalled();
   });
 
+  it('sends text without trusting the sender id from the client payload', () => {
+    component.noiDungMoi = 'Xin chao';
+
+    component.guiTinNhan();
+
+    expect(tinNhanService.guiTinNhanText).toHaveBeenCalledWith(7, 'Xin chao');
+  });
+
   it('renders Google Maps links for location messages', () => {
     component.danhSachTinNhan = [
       {

@@ -5,7 +5,7 @@ import { HttpService } from './http-service';
 import { PhongChatService } from './phong-chat-service';
 
 describe('PhongChatService', () => {
-  it('creates or fetches a room with product and buyer ids', () => {
+  it('creates or fetches a room with only product id', () => {
     const httpService = {
       get: vi.fn().mockReturnValue(of([])),
       post: vi.fn().mockReturnValue(of({ id: 9 })),
@@ -21,13 +21,11 @@ describe('PhongChatService', () => {
     TestBed.inject(PhongChatService)
       .taoHoacLayPhongChat({
         sanPhamId: 12,
-        nguoiMuaId: 34,
       })
       .subscribe();
 
     expect(httpService.post).toHaveBeenCalledWith('phong-chat', {
       sanPhamId: 12,
-      nguoiMuaId: 34,
     });
   });
 

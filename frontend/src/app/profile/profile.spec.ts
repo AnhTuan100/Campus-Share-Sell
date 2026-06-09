@@ -1,22 +1,119 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { NEVER, Observable, of, Subject } from 'rxjs';
+import { AuthService } from '../services/auth-service';
+import { GiaoDichService } from '../services/giao-dich-service';
+import { HttpService } from '../services/http-service';
+import { SanPhamService } from '../services/san-pham-service';
 
 import { Profile } from './profile';
 
 describe('Profile', () => {
   let component: Profile;
   let fixture: ComponentFixture<Profile>;
+  let profileSubject: Subject<any>;
+  let profileRequest$: Observable<any>;
 
   beforeEach(async () => {
+    profileSubject = new Subject<any>();
+    profileRequest$ = profileSubject.asObservable();
+
     await TestBed.configureTestingModule({
       imports: [Profile],
+      providers: [
+        provideRouter([
+          { path: 'login', component: Profile },
+        ]),
+        {
+          provide: AuthService,
+          useValue: {
+            isLoggedIn: () => true,
+            isAdmin: () => false,
+            getUserId: () => 1,
+          },
+        },
+        {
+          provide: HttpService,
+          useValue: {
+            get: (path: string) => path === 'user/profile' ? profileRequest$ : of([]),
+            put: () => of({}),
+          },
+        },
+        {
+          provide: GiaoDichService,
+          useValue: {
+            getCuaToi: () => of([]),
+            getBanRa: () => of([]),
+            ketThuc: () => of({}),
+          },
+        },
+        {
+          provide: SanPhamService,
+          useValue: {
+            getMyPosts: () => of([]),
+            getAllSanPham: () => of([]),
+            search: () => of([]),
+            delete: () => of(undefined),
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Profile);
     component = fixture.componentInstance;
+    fixture.detectChanges();
     await fixture.whenStable();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('updates the view when profile data finishes loading asynchronously', () => {
+    profileSubject.next({
+      id: 1,
+      taiKhoan: 'sv01',
+      tenNguoiDung: 'Sinh vien',
+      sdt: '0900000000',
+      email: 'sv@example.com',
+      role: 'USER',
+    });
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.profile-wrapper')).not.toBeNull();
+    expect(compiled.textContent).toContain('Sinh vien');
+  });
+
+  it('does not allow the renter to finish a rental from the purchase tab', () => {
+    const giaoDich = {
+      trangThai: 'DANG_THUE',
+      sanPham: { loai: 'RENT' },
+    } as any;
+
+    expect(component.coTheKetThucBenMua(giaoDich)).toBe(false);
+  });
+
+  it('allows the owner to finish a rental from the sales tab', () => {
+    const giaoDich = {
+      trangThai: 'DANG_THUE',
+      sanPham: { loai: 'RENT' },
+    } as any;
+
+    expect(component.coTheKetThucBenBan(giaoDich)).toBe(true);
+  });
+
+  it('stops showing the profile loading state when the profile request times out', async () => {
+    vi.useFakeTimers();
+    profileRequest$ = NEVER;
+    component.loadProfile();
+
+    vi.advanceTimersByTime(8000);
+    await Promise.resolve();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).not.toContain('Đang tải thông tin cá nhân');
+    expect(component.profileLoading).toBe(false);
+    expect(component.error).toBeTruthy();
+    vi.useRealTimers();
   });
 });

@@ -113,7 +113,6 @@ describe('SanPhamDetail', () => {
 
     expect(phongChatService.taoHoacLayPhongChat).toHaveBeenCalledWith({
       sanPhamId: 12,
-      nguoiMuaId: 44,
     });
     expect(router.navigate).toHaveBeenCalledWith(['/chat', 88]);
   });

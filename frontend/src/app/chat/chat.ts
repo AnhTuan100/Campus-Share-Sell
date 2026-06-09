@@ -71,7 +71,7 @@ export class Chat implements OnInit {
     this.errorMessage = '';
 
     this.tinNhanService
-      .guiTinNhanText(this.phongChatId, this.nguoiDungId, noiDung)
+      .guiTinNhanText(this.phongChatId, noiDung)
       .subscribe({
         next: (tinNhan) => {
           this.danhSachTinNhan = [...this.danhSachTinNhan, tinNhan];
@@ -103,7 +103,6 @@ export class Chat implements OnInit {
         this.tinNhanService
           .guiTinNhanViTri(
             this.phongChatId as number,
-            this.nguoiDungId as number,
             position.coords.latitude,
             position.coords.longitude
           )

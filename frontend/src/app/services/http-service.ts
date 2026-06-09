@@ -50,7 +50,6 @@ export class HttpService {
   }
 
   private handleError = (error: any) => {
-    console.error('API Error:', error);
 
     return throwError(() => ({
       status: error.status,

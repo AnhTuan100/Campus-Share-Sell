@@ -4,7 +4,8 @@
 backend/target/
 backend/*.log
 backend/logs/
-
+backend/.understand-anything/
+backend/src/main/java/.understand-anything/
 # ========================
 # Maven Wrapper
 # ========================
@@ -18,6 +19,7 @@ frontend/dist/
 frontend/.angular/
 frontend/coverage/
 frontend/.vscode/
+frontend/.understand-anything/
 
 # ========================
 # Environment / Secrets

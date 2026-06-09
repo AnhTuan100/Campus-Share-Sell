@@ -13,14 +13,9 @@ export class TinNhanService {
     return this.httpService.get<TinNhan[]>(`tin-nhan/phong-chat/${phongChatId}`);
   }
 
-  guiTinNhanText(
-    phongChatId: number,
-    nguoiGuiId: number,
-    noiDung: string
-  ): Observable<TinNhan> {
+  guiTinNhanText(phongChatId: number, noiDung: string): Observable<TinNhan> {
     return this.httpService.post<TinNhan>('tin-nhan', {
       phongChatId,
-      nguoiGuiId,
       loaiTinNhan: 'TEXT',
       noiDung,
     });
@@ -28,15 +23,13 @@ export class TinNhanService {
 
   guiTinNhanViTri(
     phongChatId: number,
-    nguoiGuiId: number,
     viDo: number,
     kinhDo: number
   ): Observable<TinNhan> {
     return this.httpService.post<TinNhan>('tin-nhan', {
       phongChatId,
-      nguoiGuiId,
       loaiTinNhan: 'LOCATION',
-      noiDung: 'Vi tri cua toi',
+      noiDung: 'Vị trí của tôi',
       viDo,
       kinhDo,
     });

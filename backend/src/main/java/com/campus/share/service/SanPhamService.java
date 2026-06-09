@@ -27,7 +27,7 @@ public class SanPhamService {
     private final UserService userService;
 
     public List<SanPham> getAllSanPham() {
-        return sanPhamRepository.findAll();
+        return sanPhamRepository.findByTrangThaiOrderByIdDesc(TRANG_THAI_AVAILABLE);
     }
 
     public SanPham themSanPham(SanPham sanPham) {
@@ -126,7 +126,7 @@ public class SanPhamService {
     }
 
     public List<SanPham> getByDanhMuc(Long id) {
-        return sanPhamRepository.findByDanhMucId(id);
+        return sanPhamRepository.findByDanhMucIdAndTrangThaiOrderByIdDesc(id, TRANG_THAI_AVAILABLE);
     }
 
     public SanPham getById(Long id) {
@@ -144,7 +144,10 @@ public class SanPhamService {
                     "Từ khóa tìm kiếm không được để trống"
             );
         }
-        return sanPhamRepository.findByTieuDeContainingIgnoreCase(keyword.trim());
+        return sanPhamRepository.findByTieuDeContainingIgnoreCaseAndTrangThaiOrderByIdDesc(
+                keyword.trim(),
+                TRANG_THAI_AVAILABLE
+        );
     }
 
     public List<SanPham> getMyPosts() {

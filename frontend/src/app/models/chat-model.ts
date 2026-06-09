@@ -16,7 +16,6 @@ export interface PhongChatNguoiMua extends PhongChat {
 
 export interface TaoPhongChatRequest {
   sanPhamId: number;
-  nguoiMuaId: number;
 }
 
 export interface TinNhan {

@@ -1,5 +1,5 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../services/auth-service';
@@ -40,6 +40,7 @@ export class TrangChu implements OnInit {
     private sanPhamService: SanPhamService,
     private danhMucService: DanhMucService,
     private router: Router,
+    private cdr: ChangeDetectorRef,
     @Inject(PLATFORM_ID) private platformId: object
   ) {
     this.isBrowser = isPlatformBrowser(this.platformId);
@@ -55,9 +56,9 @@ export class TrangChu implements OnInit {
     this.danhMucService.getAll().subscribe({
       next: (danhSachDanhMuc) => {
         this.danhSachDanhMuc = danhSachDanhMuc;
+        this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Lỗi tải danh mục', err);
       }
     });
   }
@@ -79,6 +80,7 @@ export class TrangChu implements OnInit {
     this.postMessage = '';
     this.postError = '';
     this.reloadListKey++;
+    this.cdr.detectChanges();
     this.router.navigate(['/login']);
   }
 
@@ -102,11 +104,9 @@ export class TrangChu implements OnInit {
 
     this.createForm.danhMuc = this.danhMucId ? { id: this.danhMucId } : null;
 
-    console.log('taoBaiDang: Gửi payload', this.createForm);
 
     this.sanPhamService.create(this.createForm).subscribe({
       next: (res) => {
-        console.log('taoBaiDang: Đăng bài thành công!', res);
         this.isCreating = false;
         this.postMessage = 'Đăng bài thành công!';
         this.createForm = {
@@ -120,11 +120,12 @@ export class TrangChu implements OnInit {
         };
         this.danhMucId = null;
         this.reloadListKey++;
+        this.cdr.detectChanges();
       },
       error: (err: any) => {
-        console.error('taoBaiDang: Đăng bài thất bại!', err);
         this.isCreating = false;
         this.postError = err?.message ?? 'Đăng bài thất bại. Vui lòng thử lại.';
+        this.cdr.detectChanges();
       },
     });
   }

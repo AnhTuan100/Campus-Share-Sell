@@ -28,20 +28,16 @@ export class SanPhamList implements OnInit, OnChanges {
   ) { }
 
   ngOnInit(): void {
-    console.log('SanPhamList: ngOnInit');
     this.loadSanPham();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    console.log('SanPhamList: ngOnChanges', changes);
     if (changes['reloadTrigger'] && !changes['reloadTrigger'].firstChange) {
-      console.log('SanPhamList: reloadTrigger thay đổi, tiến hành reload');
       this.loadSanPham();
     }
   }
 
   loadSanPham(): void {
-    console.log('SanPhamList: Bắt đầu tải sản phẩm...');
     this.isLoading = true;
     this.actionMessage = '';
     this.actionError = '';
@@ -52,13 +48,11 @@ export class SanPhamList implements OnInit, OnChanges {
 
     request.subscribe({
       next: (danhSachSanPham) => {
-        console.log('SanPhamList: Tải sản phẩm thành công', danhSachSanPham);
         this.danhSach = danhSachSanPham;
         this.isLoading = false;
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('SanPhamList: Lỗi tải sản phẩm', err);
         this.actionError = err?.message ?? 'Không thể tải danh sách sản phẩm';
         this.isLoading = false;
       },

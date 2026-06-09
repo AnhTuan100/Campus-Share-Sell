@@ -1,6 +1,6 @@
-import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { CommonModule, Location, isPlatformBrowser } from '@angular/common';
-import { forkJoin } from 'rxjs';
+import { finalize, forkJoin, timeout } from 'rxjs';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../services/auth-service';
@@ -18,6 +18,8 @@ import { GiaoDichService } from '../services/giao-dich-service';
   styleUrl: './profile.css',
 })
 export class Profile implements OnInit {
+  private readonly profileTimeoutMs = 8000;
+
   user: NguoiDungSanPham | null = null;
   profileLoading = true;
   error = '';
@@ -46,6 +48,7 @@ export class Profile implements OnInit {
     private giaoDichService: GiaoDichService,
     private router: Router,
     private location: Location,
+    private cdr: ChangeDetectorRef,
     @Inject(PLATFORM_ID) private platformId: object
   ) {
     this.isBrowser = isPlatformBrowser(this.platformId);
@@ -72,16 +75,27 @@ export class Profile implements OnInit {
 
   loadProfile(): void {
     this.profileLoading = true;
-    this.httpService.get<NguoiDungSanPham>('user/profile').subscribe({
-      next: (profileData) => {
-        this.user = profileData;
-        this.profileLoading = false;
-      },
-      error: (err) => {
-        this.profileLoading = false;
-        this.error = err?.message ?? 'Không tải được thông tin cá nhân';
-      }
-    });
+    this.error = '';
+
+    this.httpService.get<NguoiDungSanPham>('user/profile')
+      .pipe(
+        timeout({ first: this.profileTimeoutMs }),
+        finalize(() => {
+          this.profileLoading = false;
+          this.cdr.detectChanges();
+        })
+      )
+      .subscribe({
+        next: (profileData) => {
+          this.user = profileData;
+          this.profileLoading = false;
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          this.user = null;
+          this.error = err?.message ?? 'Khong tai duoc thong tin ca nhan. Vui long thu lai.';
+        }
+      });
   }
 
   getGiaoDichTrangThaiLabel(trangThai?: string): string {
@@ -122,10 +136,12 @@ export class Profile implements OnInit {
         this.giaoDichMua = result.cuaToi;
         this.giaoDichBan = result.banRa;
         this.gdLoading = false;
+        this.cdr.detectChanges();
       },
       error: (err) => {
         this.gdError = 'Không tải được lịch sử giao dịch';
         this.gdLoading = false;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -146,7 +162,11 @@ export class Profile implements OnInit {
     });
   }
 
-  coTheKetThuc(gd: GiaoDich): boolean {
+  coTheKetThucBenMua(gd: GiaoDich): boolean {
+    return false;
+  }
+
+  coTheKetThucBenBan(gd: GiaoDich): boolean {
     const trangThai = gd.trangThai ?? 'DANG_THUE';
     return trangThai === 'DANG_THUE' && gd.sanPham?.loai === 'RENT';
   }

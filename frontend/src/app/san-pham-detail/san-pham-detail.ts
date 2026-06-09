@@ -92,8 +92,7 @@ export class SanPhamDetail implements OnInit {
       next: (danhSachDanhMuc) => {
         this.danhSachDanhMuc = danhSachDanhMuc;
       },
-      error: (err) => {
-        console.error('Lỗi tải danh mục', err);
+      error: () => {
       }
     });
   }
@@ -280,7 +279,6 @@ export class SanPhamDetail implements OnInit {
     this.phongChatService
       .taoHoacLayPhongChat({
         sanPhamId: this.sanPham.id,
-        nguoiMuaId,
       })
       .subscribe({
         next: (phongChat) => {

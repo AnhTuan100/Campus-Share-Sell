@@ -105,13 +105,14 @@ public class GiaoDichService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Giao dịch không hợp lệ");
         }
 
-        boolean laNguoiMua = giaoDich.getNguoiMua() != null
-                && giaoDich.getNguoiMua().getId().equals(nguoiDung.getId());
         boolean laNguoiBan = sanPham.getNguoiDung() != null
                 && sanPham.getNguoiDung().getId().equals(nguoiDung.getId());
 
-        if (!laNguoiMua && !laNguoiBan) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền kết thúc giao dịch này");
+        if (!laNguoiBan) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Chi nguoi cho thue moi duoc ket thuc giao dich sau khi nhan lai do"
+            );
         }
 
         if (!SanPhamService.LOAI_RENT.equals(sanPham.getLoai())) {

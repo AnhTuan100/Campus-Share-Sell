@@ -93,7 +93,7 @@ export class Profile implements OnInit {
         },
         error: (err) => {
           this.user = null;
-          this.error = err?.message ?? 'Khong tai duoc thong tin ca nhan. Vui long thu lai.';
+          this.error = err?.message ?? 'Không tải được thông tin cá nhân. Vui lòng thử lại.';
         }
       });
   }

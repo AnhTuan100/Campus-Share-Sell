@@ -24,12 +24,13 @@ export class TinNhanService {
   guiTinNhanViTri(
     phongChatId: number,
     viDo: number,
-    kinhDo: number
+    kinhDo: number,
+    noiDung = 'Vị trí của tôi'
   ): Observable<TinNhan> {
     return this.httpService.post<TinNhan>('tin-nhan', {
       phongChatId,
       loaiTinNhan: 'LOCATION',
-      noiDung: 'Vị trí của tôi',
+      noiDung,
       viDo,
       kinhDo,
     });

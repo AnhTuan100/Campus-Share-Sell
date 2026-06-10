@@ -35,7 +35,7 @@ export class AdminDashboardComponent implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        this.errorMessage = err?.message ?? 'Khong tai duoc thong ke admin';
+        this.errorMessage = err?.message ?? 'Không tải được thống kê admin';
         this.isLoading = false;
         this.cdr.detectChanges();
       },

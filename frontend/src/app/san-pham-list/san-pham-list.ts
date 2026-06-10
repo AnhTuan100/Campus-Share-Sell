@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { Observable } from 'rxjs';
 import { SanPham } from '../models/san-pham-model';
 import { AuthService } from '../services/auth-service';
 import { SanPhamService } from '../services/san-pham-service';
@@ -20,6 +21,7 @@ export class SanPhamList implements OnInit, OnChanges {
   isSearched = false;
   actionMessage = '';
   actionError = '';
+  private currentKeyword = '';
 
   constructor(
     private spService: SanPhamService,
@@ -38,45 +40,15 @@ export class SanPhamList implements OnInit, OnChanges {
   }
 
   loadSanPham(): void {
-    this.isLoading = true;
-    this.actionMessage = '';
-    this.actionError = '';
-
-    const request = this.mode === 'my-posts' 
-      ? this.spService.getMyPosts() 
-      : this.spService.getAllSanPham();
-
-    request.subscribe({
-      next: (danhSachSanPham) => {
-        this.danhSach = danhSachSanPham;
-        this.isLoading = false;
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        this.actionError = err?.message ?? 'Không thể tải danh sách sản phẩm';
-        this.isLoading = false;
-      },
-    });
+    this.isSearched = false;
+    this.currentKeyword = '';
+    this.loadFromRequest(this.getDefaultRequest());
   }
 
   searchSanPham(keyword: string): void {
-    this.isLoading = true;
-    this.actionMessage = '';
-    this.actionError = '';
-
-    this.spService.search(keyword).subscribe({
-      next: (danhSachSanPham) => {
-        this.danhSach = danhSachSanPham;
-        this.isLoading = false;
-        this.isSearched = true;
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        this.actionError = err?.message ?? 'Lỗi tìm kiếm';
-        this.isLoading = false;
-        this.isSearched = true;
-      },
-    });
+    this.currentKeyword = keyword.trim();
+    this.isSearched = true;
+    this.loadFromRequest(this.spService.search(this.currentKeyword), true);
   }
 
   canManagePost(sp: SanPham): boolean {
@@ -105,13 +77,67 @@ export class SanPhamList implements OnInit, OnChanges {
 
     this.spService.delete(sp.id).subscribe({
       next: () => {
-        this.danhSach = this.danhSach.filter((spInList) => spInList.id !== sp.id);
-        this.actionMessage = 'Đã xóa bài đăng thành công';
-        this.actionError = '';
+        this.reloadCurrentList('Đã xóa bài đăng thành công');
       },
       error: (err) => {
         this.actionError = err?.message ?? 'Xóa bài đăng thất bại';
       },
     });
+  }
+
+  private loadFromRequest(request: Observable<SanPham[]>, keepSearchState = false): void {
+    this.isLoading = true;
+    this.actionMessage = '';
+    this.actionError = '';
+
+    request.subscribe({
+      next: (danhSachSanPham) => {
+        this.danhSach = danhSachSanPham;
+        this.isLoading = false;
+        if (!keepSearchState) {
+          this.isSearched = false;
+        }
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.actionError = err?.message ?? 'Không thể tải danh sách sản phẩm';
+        this.isLoading = false;
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  private reloadCurrentList(successMessage: string): void {
+    this.isLoading = true;
+    this.actionError = '';
+    this.actionMessage = '';
+
+    this.getCurrentRequest().subscribe({
+      next: (danhSachSanPham) => {
+        this.danhSach = danhSachSanPham;
+        this.isLoading = false;
+        this.actionMessage = successMessage;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.actionError = err?.message ?? 'Không thể tải lại danh sách sản phẩm';
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  private getCurrentRequest(): Observable<SanPham[]> {
+    if (this.mode !== 'my-posts' && this.isSearched) {
+      return this.spService.search(this.currentKeyword);
+    }
+
+    return this.getDefaultRequest();
+  }
+
+  private getDefaultRequest(): Observable<SanPham[]> {
+    return this.mode === 'my-posts'
+      ? this.spService.getMyPosts()
+      : this.spService.getAllSanPham();
   }
 }

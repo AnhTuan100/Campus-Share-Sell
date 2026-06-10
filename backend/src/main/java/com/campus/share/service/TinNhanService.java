@@ -27,15 +27,13 @@ public class TinNhanService {
         PhongChat phongChat = phongChatRepository.findById(request.getPhongChatId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
-                        "Khong tim thay phong chat"
+                        "Không tìm thấy phòng chat"
                 ));
 
-        boolean laNguoiTrongPhong = nguoiGui.getId().equals(phongChat.getNguoiMuaId())
-                || nguoiGui.getId().equals(phongChat.getNguoiBanId());
-        if (!laNguoiTrongPhong) {
+        if (!coQuyenTruyCapPhong(nguoiGui, phongChat)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "Ban khong co quyen gui tin nhan trong phong chat nay"
+                    "Bạn không có quyền gửi tin nhắn trong phòng chat này"
             );
         }
 
@@ -55,6 +53,29 @@ public class TinNhanService {
     }
 
     public List<TinNhan> layTinNhanTheoPhongChat(Long phongChatId) {
+        NguoiDung nguoiDung = userService.getAuthenticatedUser();
+        PhongChat phongChat = phongChatRepository.findById(phongChatId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Không tìm thấy phòng chat"
+                ));
+
+        if (!coQuyenTruyCapPhong(nguoiDung, phongChat)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Bạn không có quyền xem tin nhắn trong phòng chat này"
+            );
+        }
+
         return tinNhanRepository.findByPhongChatIdOrderByThoiGianGuiAsc(phongChatId);
+    }
+
+    private boolean coQuyenTruyCapPhong(NguoiDung nguoiDung, PhongChat phongChat) {
+        if (NguoiDung.ROLE_ADMIN.equalsIgnoreCase(nguoiDung.getRole())) {
+            return true;
+        }
+
+        return nguoiDung.getId().equals(phongChat.getNguoiMuaId())
+                || nguoiDung.getId().equals(phongChat.getNguoiBanId());
     }
 }

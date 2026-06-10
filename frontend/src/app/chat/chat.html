@@ -1,38 +1,40 @@
 <div class="chat-page">
   <div class="chat-shell">
     <header class="chat-header">
-      <a routerLink="/" class="btn btn-outline-secondary rounded-pill px-3">Trang chu</a>
+      <a routerLink="/" class="btn btn-outline-secondary rounded-pill px-3">Trang chủ</a>
       <div>
-        <h1>Chat voi nguoi ban</h1>
-        <p>Phong chat #{{ phongChatId }}</p>
+        <h1>Chat với người bán</h1>
+        <p>Phòng chat #{{ phongChatId }}</p>
       </div>
     </header>
 
-    <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+    <div *ngIf="errorMessage()" class="alert alert-danger">{{ errorMessage() }}</div>
 
-    <section class="message-list" aria-label="Danh sach tin nhan">
-      <div *ngIf="isLoading" class="text-center text-muted py-4">
-        Dang tai tin nhan...
+    <section class="message-list" aria-label="Danh sách tin nhắn">
+      <div *ngIf="isLoading()" class="text-center text-muted py-4">
+        Đang tải tin nhắn...
       </div>
 
-      <div *ngIf="!isLoading && danhSachTinNhan.length === 0" class="empty-state">
-        Chua co tin nhan nao
+      <div *ngIf="!isLoading() && danhSachTinNhan().length === 0" class="empty-state">
+        Chưa có tin nhắn nào
       </div>
 
       <div
-        *ngFor="let tinNhan of danhSachTinNhan"
+        *ngFor="let tinNhan of danhSachTinNhan()"
         class="message-row"
         [class.mine]="laTinNhanCuaToi(tinNhan)"
       >
         <div class="message-bubble">
           <ng-container *ngIf="tinNhan.loaiTinNhan === 'LOCATION'; else textMessage">
+            <div class="fw-semibold mb-2">Tin nhắn vị trí</div>
             <a
               *ngIf="tinNhan.viDo !== null && tinNhan.viDo !== undefined && tinNhan.kinhDo !== null && tinNhan.kinhDo !== undefined"
+              class="btn btn-sm btn-light rounded-pill"
               [href]="googleMapsUrl(tinNhan)"
               target="_blank"
               rel="noopener noreferrer"
             >
-              Mo Google Maps
+              Xem vị trí
             </a>
           </ng-container>
 
@@ -47,27 +49,28 @@
       <button
         type="button"
         class="btn btn-outline-primary rounded-pill"
-        [disabled]="isSending"
+        [disabled]="isSendingLocation()"
         (click)="guiViTri()"
       >
-        Gui vi tri
+        Gửi vị trí
       </button>
 
       <input
         type="text"
         class="form-control"
-        placeholder="Nhap tin nhan..."
-        [(ngModel)]="noiDungMoi"
+        placeholder="Nhập tin nhắn..."
+        [ngModel]="noiDungMoi()"
+        (ngModelChange)="noiDungMoi.set($event)"
         (keyup.enter)="guiTinNhan()"
       />
 
       <button
         type="button"
         class="btn btn-primary rounded-pill px-4"
-        [disabled]="isSending || !noiDungMoi.trim()"
+        [disabled]="isSendingText() || !noiDungMoi().trim()"
         (click)="guiTinNhan()"
       >
-        Gui
+        Gửi
       </button>
     </footer>
   </div>

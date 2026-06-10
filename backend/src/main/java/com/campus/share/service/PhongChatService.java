@@ -30,14 +30,14 @@ public class PhongChatService {
         SanPham sanPham = sanPhamRepository.findById(request.getSanPhamId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
-                        "Khong tim thay san pham"
+                        "Không tìm thấy sản phẩm"
                 ));
 
         Long nguoiBanId = sanPham.getNguoiDung().getId();
         if (nguoiBanId.equals(nguoiMua.getId())) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Ban khong the tu chat voi bai dang cua minh"
+                    "Bạn không thể tự chat với bài đăng của mình"
             );
         }
 
@@ -57,6 +57,20 @@ public class PhongChatService {
     }
 
     public List<PhongChatNguoiMuaResponse> layPhongChatTheoSanPham(Long sanPhamId) {
+        NguoiDung nguoiDungHienTai = userService.getAuthenticatedUser();
+        SanPham sanPham = sanPhamRepository.findById(sanPhamId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Không tìm thấy sản phẩm"
+                ));
+
+        if (!coQuyenXemPhongChat(nguoiDungHienTai, sanPham)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Bạn không có quyền xem danh sách phòng chat của bài đăng này"
+            );
+        }
+
         return phongChatRepository.findBySanPhamId(sanPhamId)
                 .stream()
                 .map(this::mapToNguoiMuaResponse)
@@ -67,7 +81,7 @@ public class PhongChatService {
         NguoiDung nguoiMua = nguoiDungRepository.findById(phongChat.getNguoiMuaId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
-                        "Khong tim thay nguoi mua"
+                        "Không tìm thấy người mua"
                 ));
 
         return new PhongChatNguoiMuaResponse(
@@ -80,5 +94,15 @@ public class PhongChatService {
                 nguoiMua.getSdt(),
                 phongChat.getThoiGianTao()
         );
+    }
+
+    private boolean coQuyenXemPhongChat(NguoiDung nguoiDung, SanPham sanPham) {
+        if (NguoiDung.ROLE_ADMIN.equalsIgnoreCase(nguoiDung.getRole())) {
+            return true;
+        }
+
+        return sanPham.getNguoiDung() != null
+                && sanPham.getNguoiDung().getId() != null
+                && sanPham.getNguoiDung().getId().equals(nguoiDung.getId());
     }
 }

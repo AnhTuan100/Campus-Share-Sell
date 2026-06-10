@@ -111,7 +111,7 @@ public class GiaoDichService {
         if (!laNguoiBan) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "Chi nguoi cho thue moi duoc ket thuc giao dich sau khi nhan lai do"
+                    "Chỉ người cho thuê mới được kết thúc giao dịch sau khi nhận lại đồ"
             );
         }
 

@@ -7,6 +7,7 @@ import com.campus.share.repository.GiaoDichRepository;
 import com.campus.share.repository.NguoiDungRepository;
 import com.campus.share.repository.SanPhamRepository;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
@@ -55,6 +56,7 @@ class GiaoDichServiceTest {
 
         assertThatThrownBy(() -> service.ketThucGiaoDich(5L))
                 .isInstanceOf(ResponseStatusException.class)
-                .hasMessageContaining("nguoi cho thue");
+                .extracting("statusCode")
+                .isEqualTo(HttpStatus.FORBIDDEN);
     }
 }

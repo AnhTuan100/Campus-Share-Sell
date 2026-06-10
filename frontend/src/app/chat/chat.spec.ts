@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { of } from 'rxjs';
+import { NEVER, of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { AuthService } from '../services/auth-service';
+import { LocationLookupService } from '../services/location-lookup-service';
 import { TinNhanService } from '../services/tin-nhan-service';
 import { Chat } from './chat';
 
@@ -13,6 +14,9 @@ describe('Chat', () => {
     layTheoPhongChat: ReturnType<typeof vi.fn>;
     guiTinNhanText: ReturnType<typeof vi.fn>;
     guiTinNhanViTri: ReturnType<typeof vi.fn>;
+  };
+  let locationLookupService: {
+    layDiaChiGanDung: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(async () => {
@@ -29,11 +33,15 @@ describe('Chat', () => {
       ),
       guiTinNhanViTri: vi.fn().mockReturnValue(of({ id: 3 })),
     };
+    locationLookupService = {
+      layDiaChiGanDung: vi.fn().mockReturnValue(of('Ký túc xá khu A')),
+    };
 
     await TestBed.configureTestingModule({
       imports: [Chat],
       providers: [
         { provide: TinNhanService, useValue: tinNhanService },
+        { provide: LocationLookupService, useValue: locationLookupService },
         { provide: AuthService, useValue: { getUserId: () => 4 } },
         {
           provide: ActivatedRoute,
@@ -42,13 +50,28 @@ describe('Chat', () => {
       ],
     }).compileComponents();
 
+    Object.defineProperty(window, 'isSecureContext', {
+      configurable: true,
+      value: true,
+    });
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { hostname: 'localhost' },
+    });
+
     fixture = TestBed.createComponent(Chat);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    fixture.destroy();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
   it('does not send empty text messages', () => {
-    component.noiDungMoi = '   ';
+    component.noiDungMoi.set('   ');
 
     component.guiTinNhan();
 
@@ -56,25 +79,105 @@ describe('Chat', () => {
   });
 
   it('sends text without trusting the sender id from the client payload', () => {
-    component.noiDungMoi = 'Xin chao';
+    component.noiDungMoi.set('Xin chao');
 
     component.guiTinNhan();
 
     expect(tinNhanService.guiTinNhanText).toHaveBeenCalledWith(7, 'Xin chao');
   });
 
+  it('shows a text message immediately while the send request is pending', () => {
+    const pendingResponse = new Subject<any>();
+    tinNhanService.guiTinNhanText.mockReturnValue(pendingResponse.asObservable());
+    component.noiDungMoi.set('Tin nhan nhanh');
+
+    component.guiTinNhan();
+
+    expect(component.danhSachTinNhan()).toContainEqual(
+      expect.objectContaining({
+        phongChatId: 7,
+        nguoiGuiId: 4,
+        loaiTinNhan: 'TEXT',
+        noiDung: 'Tin nhan nhanh',
+      })
+    );
+    expect(component.noiDungMoi()).toBe('');
+  });
+
+  it('updates the chat DOM immediately after sending a text message', () => {
+    const pendingResponse = new Subject<any>();
+    tinNhanService.guiTinNhanText.mockReturnValue(pendingResponse.asObservable());
+    component.noiDungMoi.set('Tin hien ngay');
+
+    component.guiTinNhan();
+
+    expect(fixture.nativeElement.textContent).toContain('Tin hien ngay');
+  });
+
+  it('reloads messages from the server after sending text successfully', () => {
+    tinNhanService.layTheoPhongChat.mockClear();
+    tinNhanService.layTheoPhongChat
+      .mockReturnValue(
+        of([
+          {
+            id: 9,
+            phongChatId: 7,
+            nguoiGuiId: 4,
+            loaiTinNhan: 'TEXT',
+            noiDung: 'Tin server',
+          },
+        ])
+      );
+    tinNhanService.guiTinNhanText.mockReturnValue(
+      of({
+        id: 9,
+        phongChatId: 7,
+        nguoiGuiId: 4,
+        loaiTinNhan: 'TEXT',
+        noiDung: 'Tin server',
+      })
+    );
+    component.noiDungMoi.set('Tin server');
+
+    component.guiTinNhan();
+
+    expect(tinNhanService.layTheoPhongChat).toHaveBeenCalledTimes(1);
+    expect(component.danhSachTinNhan()[0].noiDung).toBe('Tin server');
+  });
+
+  it('keeps location sending available while a text send is pending', () => {
+    tinNhanService.guiTinNhanText.mockReturnValue(NEVER);
+    component.noiDungMoi.set('Tin dang gui');
+
+    component.guiTinNhan();
+
+    expect(component.isSendingText()).toBe(true);
+    expect(component.isSendingLocation()).toBe(false);
+  });
+
+  it('resets text sending state when sending text fails', () => {
+    tinNhanService.guiTinNhanText.mockReturnValue(throwError(() => ({ message: 'Loi gui text' })));
+    component.noiDungMoi.set('Tin loi');
+
+    component.guiTinNhan();
+
+    expect(component.isSendingText()).toBe(false);
+    expect(component.isSendingLocation()).toBe(false);
+    expect(component.errorMessage()).toBe('Loi gui text');
+  });
+
   it('renders Google Maps links for location messages', () => {
-    component.danhSachTinNhan = [
+    component.danhSachTinNhan.set([
       {
         id: 1,
         phongChatId: 7,
         nguoiGuiId: 5,
         loaiTinNhan: 'LOCATION',
-        noiDung: 'Vi tri cua toi',
+        noiDung: 'Ký túc xá khu A',
         viDo: 10.5,
         kinhDo: 106.5,
       },
-    ];
+    ]);
 
     fixture.detectChanges();
 
@@ -82,6 +185,342 @@ describe('Chat', () => {
       'a[href="https://www.google.com/maps?q=10.5,106.5"]'
     ) as HTMLAnchorElement;
     expect(link).toBeTruthy();
-    expect(link.textContent).toContain('Mo Google Maps');
+    expect(link.textContent).toContain('Xem vị trí');
+    expect(fixture.nativeElement.textContent).toContain('Tin nhắn vị trí');
+    expect(fixture.nativeElement.textContent).not.toContain('10.5');
+    expect(fixture.nativeElement.textContent).not.toContain('Ký túc xá khu A');
+  });
+
+  it('reverse geocodes before sending a location message', () => {
+    const originalNavigator = globalThis.navigator;
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: {
+        userAgent: originalNavigator.userAgent,
+        geolocation: {
+          getCurrentPosition: (success: PositionCallback) =>
+            success({
+              coords: {
+                latitude: 10.5,
+                longitude: 106.5,
+              },
+            } as unknown as GeolocationPosition),
+        },
+      },
+    });
+
+    component.guiViTri();
+
+    expect(locationLookupService.layDiaChiGanDung).toHaveBeenCalledWith(10.5, 106.5);
+    expect(tinNhanService.guiTinNhanViTri).toHaveBeenCalledWith(
+      7,
+      10.5,
+      106.5,
+      'Ký túc xá khu A'
+    );
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: originalNavigator,
+    });
+  });
+
+  it('updates the chat DOM immediately after sending a location message', () => {
+    const locationMessage = {
+      id: 3,
+      phongChatId: 7,
+      nguoiGuiId: 4,
+      loaiTinNhan: 'LOCATION',
+      noiDung: 'Ký túc xá khu A',
+      viDo: 10.5,
+      kinhDo: 106.5,
+    };
+    tinNhanService.layTheoPhongChat.mockReturnValue(of([locationMessage]));
+    tinNhanService.guiTinNhanViTri.mockReturnValue(
+      of(locationMessage)
+    );
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: {
+        userAgent: globalThis.navigator.userAgent,
+        geolocation: {
+          getCurrentPosition: (success: PositionCallback) =>
+            success({
+              coords: {
+                latitude: 10.5,
+                longitude: 106.5,
+              },
+            } as unknown as GeolocationPosition),
+        },
+      },
+    });
+
+    component.guiViTri();
+
+    expect(fixture.nativeElement.textContent).toContain('Tin nhắn vị trí');
+    expect(fixture.nativeElement.querySelector('a[href="https://www.google.com/maps?q=10.5,106.5"]')).toBeTruthy();
+  });
+
+  it('reloads messages from the server after sending location successfully', () => {
+    tinNhanService.layTheoPhongChat.mockClear();
+    tinNhanService.layTheoPhongChat
+      .mockReturnValue(
+        of([
+          {
+            id: 3,
+            phongChatId: 7,
+            nguoiGuiId: 4,
+            loaiTinNhan: 'LOCATION',
+            noiDung: 'Ký túc xá khu A',
+            viDo: 10.5,
+            kinhDo: 106.5,
+          },
+        ])
+      );
+    tinNhanService.guiTinNhanViTri.mockReturnValue(
+      of({
+        id: 3,
+        phongChatId: 7,
+        nguoiGuiId: 4,
+        loaiTinNhan: 'LOCATION',
+        noiDung: 'Ký túc xá khu A',
+        viDo: 10.5,
+        kinhDo: 106.5,
+      })
+    );
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: {
+        userAgent: globalThis.navigator.userAgent,
+        geolocation: {
+          getCurrentPosition: (success: PositionCallback) =>
+            success({
+              coords: {
+                latitude: 10.5,
+                longitude: 106.5,
+              },
+            } as unknown as GeolocationPosition),
+        },
+      },
+    });
+
+    component.guiViTri();
+
+    expect(tinNhanService.layTheoPhongChat).toHaveBeenCalledTimes(1);
+    expect(component.danhSachTinNhan()[0].loaiTinNhan).toBe('LOCATION');
+  });
+
+  it('renders text messages loaded from the other participant', () => {
+    tinNhanService.layTheoPhongChat.mockReturnValue(
+      of([
+        {
+          id: 10,
+          phongChatId: 7,
+          nguoiGuiId: 5,
+          loaiTinNhan: 'TEXT',
+          noiDung: 'Tin tu nguoi mua',
+        },
+      ])
+    );
+
+    component.taiTinNhan(true);
+
+    expect(fixture.nativeElement.textContent).toContain('Tin tu nguoi mua');
+  });
+
+  it('refreshes the open room and shows incoming text messages', () => {
+    vi.useFakeTimers();
+    tinNhanService.layTheoPhongChat.mockClear();
+    tinNhanService.layTheoPhongChat
+      .mockReturnValueOnce(of([]))
+      .mockReturnValueOnce(
+        of([
+          {
+            id: 11,
+            phongChatId: 7,
+            nguoiGuiId: 5,
+            loaiTinNhan: 'TEXT',
+            noiDung: 'Tin moi tu chu bai',
+          },
+        ])
+      );
+
+    component.ngOnDestroy();
+    component.ngOnInit();
+    vi.advanceTimersByTime(5000);
+
+    expect(fixture.nativeElement.textContent).toContain('Tin moi tu chu bai');
+  });
+
+  it('does not wait indefinitely for reverse geocoding before sending location', () => {
+    vi.useFakeTimers();
+    locationLookupService.layDiaChiGanDung.mockReturnValue(NEVER);
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: {
+        userAgent: globalThis.navigator.userAgent,
+        geolocation: {
+          getCurrentPosition: (success: PositionCallback) =>
+            success({
+              coords: {
+                latitude: 10.5,
+                longitude: 106.5,
+              },
+            } as unknown as GeolocationPosition),
+        },
+      },
+    });
+
+    component.guiViTri();
+    vi.advanceTimersByTime(2600);
+
+    expect(tinNhanService.guiTinNhanViTri).toHaveBeenCalledWith(
+      7,
+      10.5,
+      106.5,
+      'Vị trí của tôi'
+    );
+    vi.useRealTimers();
+  });
+
+  it('does not send location when browser geolocation is not supported', () => {
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: {
+        userAgent: globalThis.navigator.userAgent,
+      },
+    });
+
+    component.guiViTri();
+
+    expect(tinNhanService.guiTinNhanViTri).not.toHaveBeenCalled();
+    expect(component.errorMessage()).toContain('không hỗ trợ');
+    expect(component.isSendingLocation()).toBe(false);
+  });
+
+  it('does not send location outside HTTPS or localhost', () => {
+    const getCurrentPosition = vi.fn();
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: {
+        userAgent: globalThis.navigator.userAgent,
+        geolocation: {
+          getCurrentPosition,
+        },
+      },
+    });
+    Object.defineProperty(window, 'isSecureContext', {
+      configurable: true,
+      value: false,
+    });
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { hostname: 'example.com' },
+    });
+
+    component.guiViTri();
+
+    expect(getCurrentPosition).not.toHaveBeenCalled();
+    expect(tinNhanService.guiTinNhanViTri).not.toHaveBeenCalled();
+    expect(component.errorMessage()).toContain('HTTPS hoặc localhost');
+    expect(component.isSendingLocation()).toBe(false);
+  });
+
+  it('does not send location when location permission is denied', () => {
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: {
+        userAgent: globalThis.navigator.userAgent,
+        geolocation: {
+          getCurrentPosition: (_success: PositionCallback, error: PositionErrorCallback) =>
+            error({
+              code: 1,
+              message: 'Permission denied',
+              PERMISSION_DENIED: 1,
+              POSITION_UNAVAILABLE: 2,
+              TIMEOUT: 3,
+            } as GeolocationPositionError),
+        },
+      },
+    });
+
+    component.guiViTri();
+
+    expect(tinNhanService.guiTinNhanViTri).not.toHaveBeenCalled();
+    expect(component.errorMessage()).toContain('cho phép quyền vị trí');
+    expect(component.isSendingLocation()).toBe(false);
+  });
+
+  it('does not send location when GPS is unavailable', () => {
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: {
+        userAgent: globalThis.navigator.userAgent,
+        geolocation: {
+          getCurrentPosition: (_success: PositionCallback, error: PositionErrorCallback) =>
+            error({
+              code: 2,
+              message: 'Position unavailable',
+              PERMISSION_DENIED: 1,
+              POSITION_UNAVAILABLE: 2,
+              TIMEOUT: 3,
+            } as GeolocationPositionError),
+        },
+      },
+    });
+
+    component.guiViTri();
+
+    expect(tinNhanService.guiTinNhanViTri).not.toHaveBeenCalled();
+    expect(component.errorMessage()).toContain('không khả dụng');
+    expect(component.isSendingLocation()).toBe(false);
+  });
+
+  it('does not send location when GPS request times out', () => {
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: {
+        userAgent: globalThis.navigator.userAgent,
+        geolocation: {
+          getCurrentPosition: (_success: PositionCallback, error: PositionErrorCallback) =>
+            error({
+              code: 3,
+              message: 'Timeout',
+              PERMISSION_DENIED: 1,
+              POSITION_UNAVAILABLE: 2,
+              TIMEOUT: 3,
+            } as GeolocationPositionError),
+        },
+      },
+    });
+
+    component.guiViTri();
+
+    expect(tinNhanService.guiTinNhanViTri).not.toHaveBeenCalled();
+    expect(component.errorMessage()).toContain('quá thời gian');
+    expect(component.isSendingLocation()).toBe(false);
+  });
+
+  it('uses a timeout when requesting browser location', () => {
+    const getCurrentPosition = vi.fn();
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: {
+        userAgent: globalThis.navigator.userAgent,
+        geolocation: {
+          getCurrentPosition,
+        },
+      },
+    });
+
+    component.guiViTri();
+
+    expect(getCurrentPosition).toHaveBeenCalledWith(
+      expect.any(Function),
+      expect.any(Function),
+      expect.objectContaining({
+        timeout: 10000,
+        enableHighAccuracy: true,
+      })
+    );
   });
 });

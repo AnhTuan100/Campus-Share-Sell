@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -17,7 +17,10 @@ import { PhongChatNguoiMua } from '../models/chat-model';
   templateUrl: './san-pham-detail.html',
   styleUrl: './san-pham-detail.css',
 })
-export class SanPhamDetail implements OnInit {
+export class SanPhamDetail implements OnInit, OnDestroy {
+  private readonly phongChatRefreshMs = 5000;
+  private phongChatRefreshTimerId: ReturnType<typeof setInterval> | null = null;
+
   sanPham?: SanPham;
   isEditMode = false;
   isSubmitting = false;
@@ -75,6 +78,7 @@ export class SanPhamDetail implements OnInit {
       this.loadFailed = false;
       this.actionError = '';
       this.actionMessage = '';
+      this.stopPhongChatAutoRefresh();
 
       this.autoEdit = this.route.snapshot.queryParamMap.get('edit') === '1';
 
@@ -109,8 +113,10 @@ export class SanPhamDetail implements OnInit {
         }
         if (this.canManagePost()) {
           this.loadPhongChatNguoiMua(sanPhamDetail.id);
+          this.startPhongChatAutoRefresh(sanPhamDetail.id);
         } else {
           this.danhSachPhongChatNguoiMua = [];
+          this.stopPhongChatAutoRefresh();
         }
         this.cdr.detectChanges();
       },
@@ -120,6 +126,10 @@ export class SanPhamDetail implements OnInit {
         this.actionError = err?.message ?? 'Không tải được chi tiết sản phẩm';
       },
     });
+  }
+
+  ngOnDestroy(): void {
+    this.stopPhongChatAutoRefresh();
   }
 
   dongBoTrangThaiTheoLoai(): void {
@@ -287,24 +297,30 @@ export class SanPhamDetail implements OnInit {
         },
         error: (err) => {
           this.isStartingChat = false;
-          this.actionError = err?.message ?? 'Khong mo duoc phong chat';
+          this.actionError = err?.message ?? 'Không mở được phòng chat';
         },
       });
   }
 
-  loadPhongChatNguoiMua(sanPhamId: number): void {
-    this.isLoadingPhongChat = true;
-    this.phongChatError = '';
+  loadPhongChatNguoiMua(sanPhamId: number, silent = false): void {
+    if (!silent) {
+      this.isLoadingPhongChat = true;
+      this.phongChatError = '';
+    }
 
     this.phongChatService.layTheoSanPham(sanPhamId).subscribe({
       next: (danhSachPhongChat) => {
         this.danhSachPhongChatNguoiMua = danhSachPhongChat;
         this.isLoadingPhongChat = false;
+        this.cdr.detectChanges();
       },
       error: (err) => {
         this.danhSachPhongChatNguoiMua = [];
         this.isLoadingPhongChat = false;
-        this.phongChatError = err?.message ?? 'Khong tai duoc danh sach nguoi mua';
+        if (!silent) {
+          this.phongChatError = err?.message ?? 'Không tải được danh sách người mua';
+        }
+        this.cdr.detectChanges();
       },
     });
   }
@@ -319,5 +335,25 @@ export class SanPhamDetail implements OnInit {
       queryParams: { edit: null },
       queryParamsHandling: 'merge'
     });
+  }
+
+  private startPhongChatAutoRefresh(sanPhamId: number): void {
+    this.stopPhongChatAutoRefresh();
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    this.phongChatRefreshTimerId = setInterval(() => {
+      if (this.canManagePost()) {
+        this.loadPhongChatNguoiMua(sanPhamId, true);
+      }
+    }, this.phongChatRefreshMs);
+  }
+
+  private stopPhongChatAutoRefresh(): void {
+    if (this.phongChatRefreshTimerId !== null) {
+      clearInterval(this.phongChatRefreshTimerId);
+      this.phongChatRefreshTimerId = null;
+    }
   }
 }

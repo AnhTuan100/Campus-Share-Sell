@@ -17,6 +17,11 @@ describe('SanPhamDetail', () => {
     taoHoacLayPhongChat: ReturnType<typeof vi.fn>;
     layTheoSanPham: ReturnType<typeof vi.fn>;
   };
+  let sanPhamService: {
+    getById: ReturnType<typeof vi.fn>;
+    update: ReturnType<typeof vi.fn>;
+    delete: ReturnType<typeof vi.fn>;
+  };
   let router: { navigate: ReturnType<typeof vi.fn>; navigateByUrl: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
@@ -29,7 +34,7 @@ describe('SanPhamDetail', () => {
             sanPhamId: 12,
             nguoiMuaId: 44,
             nguoiBanId: 99,
-            tenNguoiMua: 'Nguoi mua',
+            tenNguoiMua: 'Người mua',
             emailNguoiMua: 'buyer@example.com',
             sdtNguoiMua: '0900000000',
           },
@@ -39,6 +44,23 @@ describe('SanPhamDetail', () => {
     router = {
       navigate: vi.fn(),
       navigateByUrl: vi.fn(),
+    };
+    sanPhamService = {
+      getById: vi.fn().mockReturnValue(
+        of({
+          id: 12,
+          tieuDe: 'Sach cu',
+          moTa: 'Con tot',
+          gia: 10000,
+          loai: 'SALE',
+          trangThai: 'AVAILABLE',
+          hinhAnh: '',
+          danhMuc: null,
+          nguoiDung: { id: 99, tenNguoiDung: 'Người bán' },
+        })
+      ),
+      update: vi.fn(),
+      delete: vi.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -54,23 +76,7 @@ describe('SanPhamDetail', () => {
         },
         {
           provide: SanPhamService,
-          useValue: {
-            getById: vi.fn().mockReturnValue(
-              of({
-                id: 12,
-                tieuDe: 'Sach cu',
-                moTa: 'Con tot',
-                gia: 10000,
-                loai: 'SALE',
-                trangThai: 'AVAILABLE',
-                hinhAnh: '',
-                danhMuc: null,
-                nguoiDung: { id: 99, tenNguoiDung: 'Nguoi ban' },
-              })
-            ),
-            update: vi.fn(),
-            delete: vi.fn(),
-          },
+          useValue: sanPhamService,
         },
         {
           provide: AuthService,
@@ -92,6 +98,11 @@ describe('SanPhamDetail', () => {
     await fixture.whenStable();
   });
 
+  afterEach(() => {
+    fixture.destroy();
+    vi.useRealTimers();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -106,7 +117,7 @@ describe('SanPhamDetail', () => {
       trangThai: 'AVAILABLE',
       hinhAnh: '',
       danhMuc: null,
-      nguoiDung: { id: 99, taiKhoan: 'seller', tenNguoiDung: 'Nguoi ban', sdt: '', email: '', role: 'USER' },
+      nguoiDung: { id: 99, taiKhoan: 'seller', tenNguoiDung: 'Người bán', sdt: '', email: '', role: 'USER' },
     };
 
     component.chatVoiNguoiBan();
@@ -127,13 +138,55 @@ describe('SanPhamDetail', () => {
       trangThai: 'AVAILABLE',
       hinhAnh: '',
       danhMuc: null,
-      nguoiDung: { id: 44, taiKhoan: 'seller', tenNguoiDung: 'Nguoi ban', sdt: '', email: '', role: 'USER' },
+      nguoiDung: { id: 44, taiKhoan: 'seller', tenNguoiDung: 'Người bán', sdt: '', email: '', role: 'USER' },
     };
 
     component.loadPhongChatNguoiMua(12);
 
     expect(phongChatService.layTheoSanPham).toHaveBeenCalledWith(12);
-    expect(component.danhSachPhongChatNguoiMua[0].tenNguoiMua).toBe('Nguoi mua');
+    expect(component.danhSachPhongChatNguoiMua[0].tenNguoiMua).toBe('Người mua');
+  });
+
+  it('triggers view update as soon as buyer chat rooms load for the owner', () => {
+    component.sanPham = {
+      id: 12,
+      tieuDe: 'Sach cu',
+      moTa: 'Con tot',
+      gia: 10000,
+      loai: 'SALE',
+      trangThai: 'AVAILABLE',
+      hinhAnh: '',
+      danhMuc: null,
+      nguoiDung: { id: 44, taiKhoan: 'seller', tenNguoiDung: 'Người bán', sdt: '', email: '', role: 'USER' },
+    };
+    const detectChanges = vi.spyOn(component['cdr'], 'detectChanges');
+
+    component.loadPhongChatNguoiMua(12);
+
+    expect(detectChanges).toHaveBeenCalled();
+  });
+
+  it('refreshes buyer chat rooms while the owner is viewing the product detail', () => {
+    vi.useFakeTimers();
+    sanPhamService.getById.mockReturnValue(
+      of({
+        id: 12,
+        tieuDe: 'Sach cu',
+        moTa: 'Con tot',
+        gia: 10000,
+        loai: 'SALE',
+        trangThai: 'AVAILABLE',
+        hinhAnh: '',
+        danhMuc: null,
+        nguoiDung: { id: 44, tenNguoiDung: 'Người bán' },
+      })
+    );
+
+    component.loadById(12);
+    vi.advanceTimersByTime(5000);
+
+    expect(phongChatService.layTheoSanPham).toHaveBeenCalledTimes(2);
+    expect(phongChatService.layTheoSanPham).toHaveBeenLastCalledWith(12);
   });
 
   it('opens a buyer chat room', () => {

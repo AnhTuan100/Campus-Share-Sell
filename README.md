@@ -136,19 +136,3 @@ Frontend đang gọi API qua:
 ```ts
 http://localhost:8080/api
 ```
-
-## Chạy test
-
-Backend:
-
-```bash
-cd backend
-.\mvnw.cmd test
-```
-
-Frontend:
-
-```bash
-cd frontend
-npm test -- --watch=false
-```

@@ -4,7 +4,6 @@
 backend/target/
 backend/*.log
 backend/logs/
-backend/.understand-anything/
 # ========================
 # Maven Wrapper
 # ========================

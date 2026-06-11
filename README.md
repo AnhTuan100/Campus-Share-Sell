@@ -7,18 +7,27 @@ Campus Share & Sell là project web giúp sinh viên trong trường đăng bài
 | Phần | Công nghệ |
 | --- | --- |
 | Frontend | Angular 21, TypeScript, Bootstrap 5, Bootstrap Icons |
-| Backend | Java 21, Spring Boot 3.4.1, Spring Web, Spring Data JPA, Spring Security |
+| Backend | Java 21, Spring Boot 3.4.1, Spring Web, Spring Data JPA, Spring Security, Cloudinary Java SDK (`cloudinary-http5`) |
 | Database | PostgreSQL, dùng Supabase làm database cloud |
 | Xác thực | JWT, BCrypt password encoder |
-| Bên thứ ba | OpenStreetMap Nominatim để lấy địa chỉ gần đúng, Google Maps link để mở vị trí |
+| Bên thứ ba | Supabase PostgreSQL, Cloudinary, OpenStreetMap Nominatim, Google Maps link |
+
+## Tích hợp bên thứ ba
+
+| Dịch vụ | Mục đích sử dụng |
+| --- | --- |
+| Supabase PostgreSQL | Lưu dữ liệu chính của hệ thống bằng PostgreSQL cloud |
+| Cloudinary | Upload ảnh đại diện sản phẩm, trả về URL ảnh để lưu vào field `hinhAnh` |
+| OpenStreetMap Nominatim | Lấy địa chỉ gần đúng khi người dùng gửi vị trí trong chat |
+| Google Maps link | Mở vị trí người dùng gửi trong chat bằng Google Maps |
 
 ## Chức năng Frontend
 
 | Màn hình / Component | Chức năng | API liên quan |
 | --- | --- | --- | 
-| `TrangChu` | Hiển thị giới thiệu ngắn, form đăng bài khi đã đăng nhập, nhúng danh sách sản phẩm | `GET /api/danh-muc`, `POST /api/san-pham` | 
-| `SanPhamList` | Hiển thị danh sách sản phẩm, tìm kiếm, chuyển sang chi tiết, sửa/xóa nếu là chủ bài hoặc admin | `GET /api/san-pham`, `GET /api/san-pham/search`, `DELETE /api/san-pham/{id}` | 
-| `SanPhamDetail` | Xem chi tiết, sửa bài, xóa bài, đặt mua/thuê, mở chat, xem người mua đang trao đổi nếu là chủ bài | `GET/PUT/DELETE /api/san-pham/{id}`, `POST /api/giao-dich/dat-hang/{id}`, `POST /api/phong-chat` | 
+| `TrangChu` | Hiển thị giới thiệu ngắn, form đăng bài khi đã đăng nhập, chọn 1 ảnh sản phẩm bằng `input type="file"`, nhúng danh sách sản phẩm | `GET /api/danh-muc`, `POST /api/san-pham` | 
+| `SanPhamList` | Hiển thị danh sách sản phẩm kèm ảnh từ `hinhAnh`, tìm kiếm, chuyển sang chi tiết, sửa/xóa nếu là chủ bài hoặc admin | `GET /api/san-pham`, `GET /api/san-pham/search`, `DELETE /api/san-pham/{id}` | 
+| `SanPhamDetail` | Xem chi tiết kèm ảnh, sửa bài, chọn ảnh mới khi cập nhật, xóa bài, đặt mua/thuê, mở chat, xem người mua đang trao đổi nếu là chủ bài | `GET/PUT/DELETE /api/san-pham/{id}`, `POST /api/giao-dich/dat-hang/{id}`, `POST /api/phong-chat` | 
 | `Login` | Đăng nhập, lưu token và thông tin user vào `localStorage` | `POST /api/auth/login` | 
 | `Register` | Đăng ký tài khoản sinh viên | `POST /api/auth/register` | 
 | `Profile` | Xem/sửa thông tin cá nhân, xem lịch sử mua/thuê, lịch sử bán/cho thuê, bài đăng của tôi | `GET/PUT /api/user/profile`, `GET /api/giao-dich/cua-toi`, `GET /api/giao-dich/ban-ra`, `POST /api/giao-dich/ket-thuc/{id}` | 
@@ -30,7 +39,7 @@ Campus Share & Sell là project web giúp sinh viên trong trường đăng bài
 | Controller | Service | Chức năng | Endpoint chính |
 | --- | --- | --- | --- |
 | `AuthController` | `AuthService`, `JwtService` | Đăng ký, đăng nhập, mã hóa mật khẩu, tạo JWT | `POST /api/auth/register`, `POST /api/auth/login` |
-| `SanPhamController` | `SanPhamService` | CRUD sản phẩm, tìm kiếm, lọc theo danh mục, bài đăng của tôi | `GET/POST /api/san-pham`, `GET/PUT/DELETE /api/san-pham/{id}`, `GET /api/san-pham/my-posts` |
+| `SanPhamController` | `SanPhamService`, `CloudinaryService` | CRUD sản phẩm, upload 1 ảnh sản phẩm bằng `MultipartFile`, lưu URL ảnh vào `hinhAnh`, tìm kiếm, lọc theo danh mục, bài đăng của tôi | `GET/POST /api/san-pham`, `GET/PUT/DELETE /api/san-pham/{id}`, `GET /api/san-pham/my-posts` |
 | `DanhMucController` | `DanhMucService` | Lấy danh mục sản phẩm | `GET /api/danh-muc` |
 | `GiaoDichController` | `GiaoDichService` | Đặt hàng, xem lịch sử mua/bán, kết thúc thuê | `POST /api/giao-dich/dat-hang/{sanPhamId}`, `GET /api/giao-dich/cua-toi`, `GET /api/giao-dich/ban-ra`, `POST /api/giao-dich/ket-thuc/{giaoDichId}` |
 | `UserController` | `UserService` | Xem và cập nhật thông tin cá nhân | `GET /api/user/profile`, `PUT /api/user/profile` |
@@ -47,8 +56,8 @@ Campus Share & Sell là project web giúp sinh viên trong trường đăng bài
 | `GET` | `/api/san-pham` | Public | Lấy sản phẩm còn sẵn |
 | `GET` | `/api/san-pham/{id}` | Public | Xem chi tiết sản phẩm |
 | `GET` | `/api/san-pham/search?keyword=...` | Public | Tìm kiếm theo tiêu đề |
-| `POST` | `/api/san-pham` | Đăng nhập | Đăng bài sản phẩm |
-| `PUT` | `/api/san-pham/{id}` | Chủ bài hoặc admin | Cập nhật bài đăng |
+| `POST` | `/api/san-pham` | Đăng nhập | Đăng bài sản phẩm; hỗ trợ JSON cũ hoặc `multipart/form-data` có ảnh |
+| `PUT` | `/api/san-pham/{id}` | Chủ bài hoặc admin | Cập nhật bài đăng; hỗ trợ JSON cũ hoặc `multipart/form-data` khi đổi ảnh |
 | `DELETE` | `/api/san-pham/{id}` | Chủ bài hoặc admin | Xóa bài đăng |
 | `GET` | `/api/san-pham/my-posts` | Đăng nhập | Lấy bài đăng của tôi |
 | `GET` | `/api/danh-muc` | Public | Lấy danh mục |
@@ -100,9 +109,16 @@ spring.datasource.url=jdbc:postgresql://YOUR_HOST:5432/YOUR_DB
 spring.datasource.username=YOUR_USERNAME
 spring.datasource.password=YOUR_PASSWORD
 jwt.secret=your-secret-key-at-least-32-characters-long
+cloudinary.cloud-name=YOUR_CLOUD_NAME
+cloudinary.api-key=YOUR_API_KEY
+cloudinary.api-secret=YOUR_API_SECRET
 ```
 
-Lưu ý: `jwt.secret` cần tối thiểu 32 ký tự. File `application-local.properties` không được commit.
+Lưu ý:
+
+- `jwt.secret` cần tối thiểu 32 ký tự.
+- `cloudinary.api-secret` chỉ đặt ở backend, không đưa vào frontend.
+- File `application-local.properties` không được commit.
 
 Chạy backend:
 

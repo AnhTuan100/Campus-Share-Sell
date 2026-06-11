@@ -2,30 +2,15 @@
 
 Campus Share & Sell là project web giúp sinh viên trong trường đăng bài thanh lý, bán hoặc cho thuê đồ dùng như giáo trình, đồ điện tử, máy ảnh, trang phục, lều trại và các vật dụng học tập/sinh hoạt khác.
 
-Mục tiêu chính của project là có luồng dễ demo, dễ hiểu và phù hợp với bài thi/vấn đáp môn Công nghệ Web: có frontend Angular, backend Spring Boot, database PostgreSQL, đăng nhập JWT, CRUD sản phẩm, giao dịch thuê/mua, chat và trang cá nhân.
-
 ## Công nghệ sử dụng
 
 | Phần | Công nghệ |
 | --- | --- |
 | Frontend | Angular 21, TypeScript, Bootstrap 5, Bootstrap Icons |
 | Backend | Java 21, Spring Boot 3.4.1, Spring Web, Spring Data JPA, Spring Security |
-| Database | PostgreSQL, có thể dùng Supabase làm database cloud |
+| Database | PostgreSQL, dùng Supabase làm database cloud |
 | Xác thực | JWT, BCrypt password encoder |
-| Test | Angular/Vitest, JUnit 5, Mockito |
 | Bên thứ ba | OpenStreetMap Nominatim để lấy địa chỉ gần đúng, Google Maps link để mở vị trí |
-
-## Luồng hoạt động chính
-
-1. Khách truy cập trang chủ để xem danh sách sản phẩm đang còn sẵn.
-2. Người dùng đăng ký hoặc đăng nhập.
-3. Người dùng đăng bài bán/thanh lý hoặc cho thuê sản phẩm.
-4. Người mua/thuê xem chi tiết sản phẩm, chat với người bán hoặc đặt hàng.
-5. Khi đặt hàng, backend tạo giao dịch và đổi trạng thái sản phẩm:
-   - `SALE` chuyển sang `SOLD`.
-   - `RENT` chuyển sang `RENTED`.
-6. Người bán vào trang cá nhân để xem giao dịch bán/cho thuê và xác nhận trả đồ với sản phẩm thuê.
-7. Admin có thể xem thống kê tổng quan hệ thống.
 
 ## Chức năng Frontend
 
@@ -89,32 +74,6 @@ Mục tiêu chính của project là có luồng dễ demo, dễ hiểu và phù
 | `GiaoDich` | Giao dịch mua/thuê |
 | `PhongChat` | Phòng chat giữa người mua và người bán theo sản phẩm |
 | `TinNhan` | Tin nhắn text hoặc vị trí |
-
-## Trạng thái cần nhớ khi vấn đáp
-
-| Nhóm | Giá trị | Ý nghĩa |
-| --- | --- | --- |
-| Loại sản phẩm | `SALE` | Sản phẩm bán/thanh lý |
-| Loại sản phẩm | `RENT` | Sản phẩm cho thuê |
-| Trạng thái sản phẩm | `AVAILABLE` | Còn sẵn, đang được hiển thị ở danh sách chính |
-| Trạng thái sản phẩm | `SOLD` | Đã bán |
-| Trạng thái sản phẩm | `RENTED` | Đang được thuê |
-| Trạng thái giao dịch | `DANG_THUE` | Giao dịch thuê đang diễn ra |
-| Trạng thái giao dịch | `HOAN_THANH` | Giao dịch đã hoàn thành |
-| Trạng thái thanh toán | `CHUA_THANH_TOAN` | Chưa có thanh toán thật, chỉ lưu trạng thái |
-
-## Ảnh sản phẩm
-
-Project hiện tại **chưa có upload file ảnh thật**. Khi đăng hoặc sửa sản phẩm, người dùng nhập `URL Hình ảnh`, backend lưu vào field `hinhAnh` dạng `String`.
-
-Nếu muốn mở rộng sau khi bảo vệ, hướng dễ hiểu nhất là dùng Cloudinary:
-
-1. Frontend chọn file ảnh.
-2. Upload ảnh lên Cloudinary.
-3. Cloudinary trả về URL.
-4. Lưu URL đó vào `hinhAnh` như hiện tại.
-
-Không nên thêm upload ảnh thật ngay trước buổi bảo vệ nếu chưa có thời gian test kỹ tài khoản, secret và lỗi mạng.
 
 ## Cài đặt và chạy project
 
@@ -193,30 +152,3 @@ Frontend:
 cd frontend
 npm test -- --watch=false
 ```
-
-## Gợi ý demo cuối kỳ
-
-Nên demo theo thứ tự:
-
-1. Mở trang chủ, xem danh sách sản phẩm.
-2. Đăng ký hoặc đăng nhập.
-3. Đăng bài sản phẩm mới bằng URL ảnh.
-4. Tìm kiếm sản phẩm.
-5. Xem chi tiết sản phẩm.
-6. Dùng tài khoản khác để mua/thuê hoặc chat với người bán.
-7. Vào trang cá nhân để xem lịch sử mua/thuê và bán/cho thuê.
-8. Với giao dịch thuê, người bán xác nhận trả đồ để sản phẩm quay lại `AVAILABLE`.
-9. Nếu có tài khoản admin, mở trang admin để xem thống kê.
-
-Nên tránh demo nếu chưa chuẩn bị kỹ:
-
-- Upload ảnh thật, vì project hiện chưa hỗ trợ upload file.
-- Thanh toán thật, vì project chỉ lưu trạng thái thanh toán.
-- Gửi vị trí nếu trình duyệt chưa cấp quyền vị trí hoặc mạng không ổn định.
-
-## Ghi chú bảo vệ
-
-- Project có đủ luồng cơ bản: đăng ký, đăng nhập, CRUD sản phẩm, tìm kiếm, giao dịch, profile, chat, admin dashboard.
-- JWT được dùng để xác định người đang đăng nhập. Backend lấy người dùng từ token, không tin user id do client gửi lên.
-- Quyền sửa/xóa bài thuộc về chủ bài hoặc admin.
-- Quyền kết thúc thuê thuộc về người bán/chủ bài, vì người bán là người xác nhận đã nhận lại đồ.

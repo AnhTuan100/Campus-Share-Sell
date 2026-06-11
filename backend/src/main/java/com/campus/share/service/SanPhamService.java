@@ -6,6 +6,7 @@ import com.campus.share.repository.GiaoDichRepository;
 import com.campus.share.repository.SanPhamRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
@@ -25,6 +26,7 @@ public class SanPhamService {
     private final GiaoDichRepository giaoDichRepository;
     private final GiaoDichService giaoDichService;
     private final UserService userService;
+    private final CloudinaryService cloudinaryService;
 
     public List<SanPham> getAllSanPham() {
         return sanPhamRepository.findByTrangThaiOrderByIdDesc(TRANG_THAI_AVAILABLE);
@@ -33,13 +35,38 @@ public class SanPhamService {
     public SanPham themSanPham(SanPham sanPham) {
         NguoiDung nguoiDungHienTai = userService.getAuthenticatedUser();
 
-        validateSanPhamPayload(sanPham, true);
-        
+        validateSanPhamPayload(sanPham, true, true);
+        return luuSanPhamMoi(sanPham, nguoiDungHienTai);
+    }
+
+    public SanPham themSanPhamCoAnh(SanPham sanPham, MultipartFile anh) {
+        NguoiDung nguoiDungHienTai = userService.getAuthenticatedUser();
+
+        validateSanPhamPayload(sanPham, true, false);
+        String anhUrl = cloudinaryService.uploadAnh(anh);
+        sanPham.setHinhAnh(anhUrl);
+
+        return luuSanPhamMoi(sanPham, nguoiDungHienTai);
+    }
+
+    private SanPham luuSanPhamMoi(SanPham sanPham, NguoiDung nguoiDungHienTai) {
         sanPham.setId(null);
         sanPham.setNguoiDung(nguoiDungHienTai);
         sanPham.setTrangThai(TRANG_THAI_AVAILABLE);
         
         return sanPhamRepository.save(sanPham);
+    }
+
+    public SanPham capNhatSanPhamCoAnh(Long id, SanPham sanPhamMoi, MultipartFile anh) {
+        if (anh != null && !anh.isEmpty()) {
+            String anhUrl = cloudinaryService.uploadAnh(anh);
+            sanPhamMoi.setHinhAnh(anhUrl);
+        } else {
+            SanPham sanPhamCu = getById(id);
+            sanPhamMoi.setHinhAnh(sanPhamCu.getHinhAnh());
+        }
+
+        return capNhatSanPham(id, sanPhamMoi);
     }
 
     public SanPham capNhatSanPham(Long id, SanPham sanPhamMoi) {
@@ -166,6 +193,10 @@ public class SanPhamService {
     }
 
     private void validateSanPhamPayload(SanPham payload, boolean isCreate) {
+        validateSanPhamPayload(payload, isCreate, true);
+    }
+
+    private void validateSanPhamPayload(SanPham payload, boolean isCreate, boolean yeuCauHinhAnh) {
         if (payload == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dữ liệu sản phẩm không hợp lệ");
         }
@@ -191,7 +222,7 @@ public class SanPhamService {
         }
         payload.setLoai(loai);
 
-        if (isCreate) {
+        if (isCreate && yeuCauHinhAnh) {
             String hinhAnh = payload.getHinhAnh() != null ? payload.getHinhAnh().trim() : "";
             if (hinhAnh.isBlank()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập URL hình ảnh");

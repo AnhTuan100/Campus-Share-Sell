@@ -36,6 +36,7 @@ export class SanPhamDetail implements OnInit, OnDestroy {
   danhSachDanhMuc: DanhMucSanPham[] = [];
   danhSachPhongChatNguoiMua: PhongChatNguoiMua[] = [];
   danhMucId: number | null = null;
+  anhMoi: File | null = null;
 
   editPayload: SanPhamPayload = {
     tieuDe: '',
@@ -165,6 +166,7 @@ export class SanPhamDetail implements OnInit, OnDestroy {
       hinhAnh: this.sanPham.hinhAnh,
       danhMuc: this.sanPham.danhMuc,
     };
+    this.anhMoi = null;
     this.isEditMode = true;
     this.dongBoTrangThaiTheoLoai();
     this.actionError = '';
@@ -173,7 +175,13 @@ export class SanPhamDetail implements OnInit, OnDestroy {
 
   huyChinhSua(): void {
     this.isEditMode = false;
+    this.anhMoi = null;
     this.xoaQueryParamEdit();
+  }
+
+  chonAnhMoi(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.anhMoi = input.files && input.files.length > 0 ? input.files[0] : null;
   }
 
   luuChinhSua(): void {
@@ -187,11 +195,16 @@ export class SanPhamDetail implements OnInit, OnDestroy {
 
     this.editPayload.danhMuc = this.danhMucId ? { id: this.danhMucId } : null;
 
-    this.spService.update(this.sanPham.id, this.editPayload).subscribe({
+    const request = this.anhMoi
+      ? this.spService.updateWithImage(this.sanPham.id, this.editPayload, this.anhMoi)
+      : this.spService.update(this.sanPham.id, this.editPayload);
+
+    request.subscribe({
       next: (updatedSanPham) => {
         this.sanPham = updatedSanPham;
         this.isEditMode = false;
         this.isSubmitting = false;
+        this.anhMoi = null;
         this.actionMessage = 'Đã cập nhật bài đăng thành công';
         this.xoaQueryParamEdit();
       },

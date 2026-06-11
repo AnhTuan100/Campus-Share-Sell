@@ -22,6 +22,7 @@ export class TrangChu implements OnInit {
 
   postMessage = '';
   postError = '';
+  anhDaChon: File | null = null;
 
   createForm: SanPhamPayload = {
     tieuDe: '',
@@ -92,9 +93,19 @@ export class TrangChu implements OnInit {
       this.createForm.loai === 'RENT' ? 'RENTED' : 'SOLD';
   }
 
+  chonAnh(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.anhDaChon = input.files && input.files.length > 0 ? input.files[0] : null;
+  }
+
   taoBaiDang(): void {
     if (!this.isLoggedIn()) {
       this.postError = 'Bạn cần đăng nhập để đăng bài';
+      return;
+    }
+
+    if (!this.anhDaChon) {
+      this.postError = 'Vui long chon anh san pham';
       return;
     }
 
@@ -105,7 +116,7 @@ export class TrangChu implements OnInit {
     this.createForm.danhMuc = this.danhMucId ? { id: this.danhMucId } : null;
 
 
-    this.sanPhamService.create(this.createForm).subscribe({
+    this.sanPhamService.createWithImage(this.createForm, this.anhDaChon).subscribe({
       next: (res) => {
         this.isCreating = false;
         this.postMessage = 'Đăng bài thành công!';
@@ -118,6 +129,7 @@ export class TrangChu implements OnInit {
           hinhAnh: '',
           danhMuc: null,
         };
+        this.anhDaChon = null;
         this.danhMucId = null;
         this.reloadListKey++;
         this.cdr.detectChanges();

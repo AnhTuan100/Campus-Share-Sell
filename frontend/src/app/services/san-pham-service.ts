@@ -39,8 +39,16 @@ export class SanPhamService {
     return this.httpService.post<SanPham>('san-pham', payload);
   }
 
+  createWithImage(payload: SanPhamPayload, anh: File): Observable<SanPham> {
+    return this.httpService.postFormData<SanPham>('san-pham', this.toFormData(payload, anh));
+  }
+
   update(id: number, payload: SanPhamPayload): Observable<SanPham> {
     return this.httpService.put<SanPham>(`san-pham/${id}`, payload);
+  }
+
+  updateWithImage(id: number, payload: SanPhamPayload, anh?: File | null): Observable<SanPham> {
+    return this.httpService.putFormData<SanPham>(`san-pham/${id}`, this.toFormData(payload, anh));
   }
 
   delete(id: number): Observable<void> {
@@ -49,5 +57,19 @@ export class SanPhamService {
 
   getMyPosts(): Observable<SanPham[]> {
     return this.httpService.get<SanPham[]>('san-pham/my-posts');
+  }
+
+  private toFormData(payload: SanPhamPayload, anh?: File | null): FormData {
+    const formData = new FormData();
+    formData.append(
+      'sanPham',
+      new Blob([JSON.stringify(payload)], { type: 'application/json' })
+    );
+
+    if (anh) {
+      formData.append('anh', anh);
+    }
+
+    return formData;
   }
 }

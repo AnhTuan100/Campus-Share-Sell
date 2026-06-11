@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { vi } from 'vitest';
 import { AuthService } from '../services/auth-service';
 import { DanhMucService } from '../services/danh-muc-service';
@@ -20,6 +20,7 @@ describe('SanPhamDetail', () => {
   let sanPhamService: {
     getById: ReturnType<typeof vi.fn>;
     update: ReturnType<typeof vi.fn>;
+    updateWithImage: ReturnType<typeof vi.fn>;
     delete: ReturnType<typeof vi.fn>;
   };
   let router: { navigate: ReturnType<typeof vi.fn>; navigateByUrl: ReturnType<typeof vi.fn> };
@@ -60,6 +61,7 @@ describe('SanPhamDetail', () => {
         })
       ),
       update: vi.fn(),
+      updateWithImage: vi.fn(),
       delete: vi.fn(),
     };
 
@@ -193,5 +195,30 @@ describe('SanPhamDetail', () => {
     component.moPhongChat(88);
 
     expect(router.navigate).toHaveBeenCalledWith(['/chat', 88]);
+  });
+
+  it('updates the product with a new image file when one is selected', () => {
+    const updateSubject = new Subject<any>();
+    sanPhamService.updateWithImage.mockReturnValue(updateSubject.asObservable());
+    component.sanPham = {
+      id: 12,
+      tieuDe: 'Sach cu',
+      moTa: 'Con tot',
+      gia: 10000,
+      loai: 'SALE',
+      trangThai: 'AVAILABLE',
+      hinhAnh: 'https://example.com/cu.jpg',
+      danhMuc: { id: 1 },
+      nguoiDung: { id: 44, taiKhoan: 'seller', tenNguoiDung: 'Người bán', sdt: '', email: '', role: 'USER' },
+    };
+    component.batDauChinhSua();
+    const anhMoi = new File(['du-lieu-anh-moi'], 'anh-moi.jpg', { type: 'image/jpeg' });
+
+    component.chonAnhMoi({ target: { files: [anhMoi] } } as unknown as Event);
+    component.luuChinhSua();
+    updateSubject.next(component.sanPham);
+
+    expect(sanPhamService.updateWithImage).toHaveBeenCalledWith(12, component.editPayload, anhMoi);
+    expect(sanPhamService.update).not.toHaveBeenCalled();
   });
 });

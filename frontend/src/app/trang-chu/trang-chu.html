@@ -90,18 +90,16 @@
           </div>
                   
           <div class="col-md-4">
-            <label class="form-label fw-semibold">URL Hình ảnh</label>
-            <input 
-              type="text"
-              class="form-control" 
-              placeholder="Link ảnh minh họa" 
-              name="hinhAnh"
-              #hinhAnh="ngModel"
-              required
-              [(ngModel)]="createForm.hinhAnh" 
+            <label class="form-label fw-semibold">Ảnh sản phẩm</label>
+            <input
+              type="file"
+              class="form-control"
+              name="anhSanPham"
+              accept="image/*"
+              (change)="chonAnh($event)"
             />
-            <div *ngIf="hinhAnh.invalid && (hinhAnh.dirty || hinhAnh.touched)" class="text-danger small mt-1">
-              Hình ảnh không được để trống
+            <div *ngIf="anhDaChon" class="text-success small mt-1">
+              Đã chọn: {{ anhDaChon.name }}
             </div>
           </div>
           
@@ -117,7 +115,7 @@
           </div>
           
           <div class="col-12 d-grid d-md-flex justify-content-md-end mt-4">
-            <button type="submit" class="btn btn-success px-5 py-2" [disabled]="isCreating || !postForm.valid">
+            <button type="submit" class="btn btn-success px-5 py-2" [disabled]="isCreating || !postForm.valid || !anhDaChon">
               <span *ngIf="isCreating" class="spinner-border spinner-border-sm me-2"></span>
               Đăng bài ngay
             </button>

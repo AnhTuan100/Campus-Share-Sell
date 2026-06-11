@@ -162,10 +162,6 @@ export class Profile implements OnInit {
     });
   }
 
-  coTheKetThucBenMua(gd: GiaoDich): boolean {
-    return false;
-  }
-
   coTheKetThucBenBan(gd: GiaoDich): boolean {
     const trangThai = gd.trangThai ?? 'DANG_THUE';
     return trangThai === 'DANG_THUE' && gd.sanPham?.loai === 'RENT';

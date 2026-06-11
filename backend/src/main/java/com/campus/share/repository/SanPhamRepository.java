@@ -13,13 +13,9 @@ import java.util.Optional;
 
 @Repository
 public interface SanPhamRepository extends JpaRepository<SanPham, Long> {
-    List<SanPham> findByDanhMucId(Long danh_muc_id);
-
     List<SanPham> findByDanhMucIdAndTrangThaiOrderByIdDesc(Long danhMucId, String trangThai);
 
     List<SanPham> findByTrangThaiOrderByIdDesc(String trangThai);
-
-    List<SanPham> findByTieuDeContainingIgnoreCase(String keyword);
 
     List<SanPham> findByTieuDeContainingIgnoreCaseAndTrangThaiOrderByIdDesc(String keyword, String trangThai);
 

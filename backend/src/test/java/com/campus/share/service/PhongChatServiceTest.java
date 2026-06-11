@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.lang.reflect.Field;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,6 +24,13 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class PhongChatServiceTest {
+
+    @Test
+    void taoPhongChatRequestKhongNhanNguoiMuaIdTuClient() {
+        assertThat(Arrays.stream(TaoPhongChatRequest.class.getDeclaredFields())
+                .map(Field::getName))
+                .doesNotContain("nguoiMuaId");
+    }
 
     @Test
     void taoPhongChatLayNguoiMuaTuTaiKhoanDangNhapThayViRequest() {
@@ -45,7 +54,6 @@ class PhongChatServiceTest {
 
         TaoPhongChatRequest request = new TaoPhongChatRequest();
         request.setSanPhamId(10L);
-        request.setNguoiMuaId(999L);
 
         when(sanPhamRepository.findById(10L)).thenReturn(Optional.of(sanPham));
         when(phongChatRepository.findBySanPhamIdAndNguoiMuaIdAndNguoiBanId(10L, 30L, 20L))

@@ -8,7 +8,6 @@ import lombok.Setter;
 public class GuiTinNhanRequest {
 
     private Long phongChatId;
-    private Long nguoiGuiId;
     private LoaiTinNhan loaiTinNhan;
     private String noiDung;
     private Double viDo;

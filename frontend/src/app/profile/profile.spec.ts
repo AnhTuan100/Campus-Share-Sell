@@ -84,13 +84,8 @@ describe('Profile', () => {
     expect(compiled.textContent).toContain('Sinh vien');
   });
 
-  it('does not allow the renter to finish a rental from the purchase tab', () => {
-    const giaoDich = {
-      trangThai: 'DANG_THUE',
-      sanPham: { loai: 'RENT' },
-    } as any;
-
-    expect(component.coTheKetThucBenMua(giaoDich)).toBe(false);
+  it('does not expose a renter finish action from the purchase tab', () => {
+    expect('coTheKetThucBenMua' in component).toBe(false);
   });
 
   it('allows the owner to finish a rental from the sales tab', () => {

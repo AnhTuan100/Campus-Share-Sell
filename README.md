@@ -14,16 +14,16 @@ Campus Share & Sell là project web giúp sinh viên trong trường đăng bài
 
 ## Chức năng Frontend
 
-| Màn hình / Component | Chức năng | API liên quan | Ghi chú demo |
+| Màn hình / Component | Chức năng | API liên quan |
 | --- | --- | --- | --- |
-| `TrangChu` | Hiển thị giới thiệu ngắn, form đăng bài khi đã đăng nhập, nhúng danh sách sản phẩm | `GET /api/danh-muc`, `POST /api/san-pham` | Nên demo đăng bài mới |
-| `SanPhamList` | Hiển thị danh sách sản phẩm, tìm kiếm, chuyển sang chi tiết, sửa/xóa nếu là chủ bài hoặc admin | `GET /api/san-pham`, `GET /api/san-pham/search`, `DELETE /api/san-pham/{id}` | Danh sách chỉ hiện sản phẩm `AVAILABLE` |
-| `SanPhamDetail` | Xem chi tiết, sửa bài, xóa bài, đặt mua/thuê, mở chat, xem người mua đang trao đổi nếu là chủ bài | `GET/PUT/DELETE /api/san-pham/{id}`, `POST /api/giao-dich/dat-hang/{id}`, `POST /api/phong-chat` | Đây là màn hình nhiều logic nhất |
-| `Login` | Đăng nhập, lưu token và thông tin user vào `localStorage` | `POST /api/auth/login` | Sau login quay về trang chủ |
-| `Register` | Đăng ký tài khoản sinh viên | `POST /api/auth/register` | Có validate form cơ bản |
-| `Profile` | Xem/sửa thông tin cá nhân, xem lịch sử mua/thuê, lịch sử bán/cho thuê, bài đăng của tôi | `GET/PUT /api/user/profile`, `GET /api/giao-dich/cua-toi`, `GET /api/giao-dich/ban-ra`, `POST /api/giao-dich/ket-thuc/{id}` | Chỉ người bán xác nhận trả đồ |
-| `Chat` | Gửi/nhận tin nhắn text, gửi vị trí, tự tải lại tin nhắn theo chu kỳ | `GET /api/tin-nhan/phong-chat/{id}`, `POST /api/tin-nhan` | Gửi vị trí phụ thuộc quyền trình duyệt và mạng |
-| `AdminDashboard` | Xem thống kê tổng người dùng, sản phẩm, danh mục, giao dịch | `GET /api/admin/dashboard` | Cần tài khoản role `ADMIN` |
+| `TrangChu` | Hiển thị giới thiệu ngắn, form đăng bài khi đã đăng nhập, nhúng danh sách sản phẩm | `GET /api/danh-muc`, `POST /api/san-pham` | 
+| `SanPhamList` | Hiển thị danh sách sản phẩm, tìm kiếm, chuyển sang chi tiết, sửa/xóa nếu là chủ bài hoặc admin | `GET /api/san-pham`, `GET /api/san-pham/search`, `DELETE /api/san-pham/{id}` | 
+| `SanPhamDetail` | Xem chi tiết, sửa bài, xóa bài, đặt mua/thuê, mở chat, xem người mua đang trao đổi nếu là chủ bài | `GET/PUT/DELETE /api/san-pham/{id}`, `POST /api/giao-dich/dat-hang/{id}`, `POST /api/phong-chat` | 
+| `Login` | Đăng nhập, lưu token và thông tin user vào `localStorage` | `POST /api/auth/login` | 
+| `Register` | Đăng ký tài khoản sinh viên | `POST /api/auth/register` | 
+| `Profile` | Xem/sửa thông tin cá nhân, xem lịch sử mua/thuê, lịch sử bán/cho thuê, bài đăng của tôi | `GET/PUT /api/user/profile`, `GET /api/giao-dich/cua-toi`, `GET /api/giao-dich/ban-ra`, `POST /api/giao-dich/ket-thuc/{id}` | 
+| `Chat` | Gửi/nhận tin nhắn text, gửi vị trí, tự tải lại tin nhắn theo chu kỳ | `GET /api/tin-nhan/phong-chat/{id}`, `POST /api/tin-nhan` |
+| `AdminDashboard` | Xem thống kê tổng người dùng, sản phẩm, danh mục, giao dịch | `GET /api/admin/dashboard` | 
 
 ## Chức năng Backend
 

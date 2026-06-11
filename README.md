@@ -15,7 +15,7 @@ Campus Share & Sell là project web giúp sinh viên trong trường đăng bài
 ## Chức năng Frontend
 
 | Màn hình / Component | Chức năng | API liên quan |
-| --- | --- | --- | --- |
+| --- | --- | --- | 
 | `TrangChu` | Hiển thị giới thiệu ngắn, form đăng bài khi đã đăng nhập, nhúng danh sách sản phẩm | `GET /api/danh-muc`, `POST /api/san-pham` | 
 | `SanPhamList` | Hiển thị danh sách sản phẩm, tìm kiếm, chuyển sang chi tiết, sửa/xóa nếu là chủ bài hoặc admin | `GET /api/san-pham`, `GET /api/san-pham/search`, `DELETE /api/san-pham/{id}` | 
 | `SanPhamDetail` | Xem chi tiết, sửa bài, xóa bài, đặt mua/thuê, mở chat, xem người mua đang trao đổi nếu là chủ bài | `GET/PUT/DELETE /api/san-pham/{id}`, `POST /api/giao-dich/dat-hang/{id}`, `POST /api/phong-chat` | 

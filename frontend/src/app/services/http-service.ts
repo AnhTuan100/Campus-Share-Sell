@@ -24,9 +24,21 @@ export class HttpService {
       .pipe(catchError(this.handleError));
   }
 
+  postFormData<T>(path: string, formData: FormData): Observable<T> {
+    return this.http
+      .post<T>(`${this.baseURL}/${path}`, formData, { headers: this.getAuthHeaders() })
+      .pipe(catchError(this.handleError));
+  }
+
   put<T>(path: string, payload: unknown): Observable<T> {
     return this.http
       .put<T>(`${this.baseURL}/${path}`, payload, this.getHttpOptions())
+      .pipe(catchError(this.handleError));
+  }
+
+  putFormData<T>(path: string, formData: FormData): Observable<T> {
+    return this.http
+      .put<T>(`${this.baseURL}/${path}`, formData, { headers: this.getAuthHeaders() })
       .pipe(catchError(this.handleError));
   }
 
@@ -37,16 +49,18 @@ export class HttpService {
   }
 
   private getHttpOptions(): { headers: HttpHeaders } {
-    let headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-    });
+    const headers = this.getAuthHeaders().set('Content-Type', 'application/json');
 
+    return { headers };
+  }
+
+  private getAuthHeaders(): HttpHeaders {
+    let headers = new HttpHeaders();
     const token = this.authService.getToken();
     if (token) {
       headers = headers.set('Authorization', `Bearer ${token}`);
     }
-
-    return { headers };
+    return headers;
   }
 
   private handleError = (error: any) => {

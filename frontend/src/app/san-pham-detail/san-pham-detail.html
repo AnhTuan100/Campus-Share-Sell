@@ -162,8 +162,19 @@
           </select>
         </div>
         <div class="mb-4">
-          <label class="form-label">Hình ảnh URL</label>
-          <input class="form-control" [(ngModel)]="editPayload.hinhAnh" />
+          <label class="form-label">Ảnh sản phẩm mới</label>
+          <input
+            type="file"
+            class="form-control"
+            accept="image/*"
+            (change)="chonAnhMoi($event)"
+          />
+          <div class="form-text" *ngIf="!anhMoi">
+            Không chọn ảnh mới thì hệ thống giữ ảnh hiện tại.
+          </div>
+          <div class="text-success small mt-1" *ngIf="anhMoi">
+            Đã chọn: {{ anhMoi.name }}
+          </div>
         </div>
 
         <div class="d-flex gap-2">

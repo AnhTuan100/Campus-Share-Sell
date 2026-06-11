@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { of, Subject } from 'rxjs';
+import { vi } from 'vitest';
 import { AuthService } from '../services/auth-service';
 import { DanhMucService } from '../services/danh-muc-service';
 import { SanPhamService } from '../services/san-pham-service';
@@ -13,11 +14,13 @@ describe('TrangChu', () => {
   let component: TrangChu;
   let fixture: ComponentFixture<TrangChu>;
   let isLoggedIn: boolean;
-  let createSubject: Subject<any>;
+  let createWithImageSubject: Subject<any>;
+  let createWithImage: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     isLoggedIn = true;
-    createSubject = new Subject<any>();
+    createWithImageSubject = new Subject<any>();
+    createWithImage = vi.fn().mockReturnValue(createWithImageSubject.asObservable());
 
     await TestBed.configureTestingModule({
       imports: [TrangChu],
@@ -47,7 +50,8 @@ describe('TrangChu', () => {
             getMyPosts: () => of([]),
             search: () => of([]),
             delete: () => of(undefined),
-            create: () => createSubject.asObservable(),
+            create: () => of({}),
+            createWithImage,
           },
         },
       ],
@@ -64,23 +68,32 @@ describe('TrangChu', () => {
   });
 
   it('refreshes the product list after a post is created asynchronously', () => {
+    const anh = new File(['du-lieu-anh'], 'casio.jpg', { type: 'image/jpeg' });
     component.createForm = {
       tieuDe: 'May tinh casio',
       moTa: 'Con dung tot',
       gia: 50000,
       loai: 'SALE',
       trangThai: 'AVAILABLE',
-      hinhAnh: 'https://example.com/casio.jpg',
+      hinhAnh: '',
       danhMuc: null,
     };
     component.danhMucId = 1;
+    component.chonAnh({ target: { files: [anh] } } as unknown as Event);
 
     component.taoBaiDang();
-    createSubject.next({});
+    createWithImageSubject.next({});
 
     const sanPhamList = fixture.debugElement.query(By.directive(SanPhamList))
       .componentInstance as SanPhamList;
 
+    expect(createWithImage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tieuDe: 'May tinh casio',
+        danhMuc: { id: 1 },
+      }),
+      anh
+    );
     expect(sanPhamList.reloadTrigger).toBe(1);
   });
 });

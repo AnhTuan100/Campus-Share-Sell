@@ -39,7 +39,7 @@ export class Register {
       next: () => {
         this.isLoading = false;
         this.authMessage = 'Đăng ký thành công! Đang chuyển hướng...';
-        setTimeout(() => this.router.navigate(['/login']), 1500);
+        this.router.navigate(['/login']);
       },
       error: (err: any) => {
         this.isLoading = false;

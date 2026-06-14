@@ -182,6 +182,7 @@ export class Profile implements OnInit {
         if (typeof window !== 'undefined') {
           localStorage.setItem('tenNguoiDung', updatedProfile.tenNguoiDung);
         }
+        this.cdr.detectChanges();
       },
       error: (err) => {
         this.isSubmitting = false;

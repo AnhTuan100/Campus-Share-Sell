@@ -12,11 +12,19 @@ describe('Profile', () => {
   let component: Profile;
   let fixture: ComponentFixture<Profile>;
   let profileSubject: Subject<any>;
+  let updateProfileSubject: Subject<any>;
   let profileRequest$: Observable<any>;
+  let updateProfileRequest$: Observable<any>;
+  let lastUpdatePath = '';
+  let lastUpdatePayload: any;
 
   beforeEach(async () => {
     profileSubject = new Subject<any>();
+    updateProfileSubject = new Subject<any>();
     profileRequest$ = profileSubject.asObservable();
+    updateProfileRequest$ = updateProfileSubject.asObservable();
+    lastUpdatePath = '';
+    lastUpdatePayload = undefined;
 
     await TestBed.configureTestingModule({
       imports: [Profile],
@@ -36,7 +44,11 @@ describe('Profile', () => {
           provide: HttpService,
           useValue: {
             get: (path: string) => path === 'user/profile' ? profileRequest$ : of([]),
-            put: () => of({}),
+            put: (path: string, payload: any) => {
+              lastUpdatePath = path;
+              lastUpdatePayload = payload;
+              return updateProfileRequest$;
+            },
           },
         },
         {
@@ -110,5 +122,45 @@ describe('Profile', () => {
     expect(component.profileLoading).toBe(false);
     expect(component.error).toBeTruthy();
     vi.useRealTimers();
+  });
+
+  it('updates contact details in the view as soon as profile save succeeds', () => {
+    profileSubject.next({
+      id: 1,
+      taiKhoan: 'sv01',
+      tenNguoiDung: 'Sinh vien cu',
+      sdt: '0900000000',
+      email: 'old@example.com',
+      role: 'USER',
+    });
+
+    component.startEdit();
+    component.editForm = {
+      tenNguoiDung: 'Sinh vien moi',
+      sdt: '0911111111',
+      email: 'new@example.com',
+    };
+
+    component.saveProfile();
+    updateProfileSubject.next({
+      id: 1,
+      taiKhoan: 'sv01',
+      tenNguoiDung: 'Sinh vien moi',
+      sdt: '0911111111',
+      email: 'new@example.com',
+      role: 'USER',
+    });
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(lastUpdatePath).toBe('user/profile');
+    expect(lastUpdatePayload).toEqual({
+      tenNguoiDung: 'Sinh vien moi',
+      sdt: '0911111111',
+      email: 'new@example.com',
+    });
+    expect(compiled.textContent).toContain('Sinh vien moi');
+    expect(compiled.textContent).toContain('0911111111');
+    expect(compiled.textContent).toContain('new@example.com');
+    expect(compiled.textContent).not.toContain('Sinh vien cu');
   });
 });

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { DanhMucSanPham, SanPham } from '../models/san-pham-model';
+import { DanhMucSanPham, SanPham, SanPhamPage } from '../models/san-pham-model';
 import { HttpService } from './http-service';
 
 export interface SanPhamPayload {
@@ -21,6 +21,16 @@ export class SanPhamService {
 
   getAllSanPham(): Observable<SanPham[]> {
     return this.httpService.get<SanPham[]>('san-pham');
+  }
+
+  getPage(page = 0, size = 12, keyword = ''): Observable<SanPhamPage> {
+    const search = keyword.trim();
+    const query = search ? `&keyword=${encodeURIComponent(search)}` : '';
+    return this.httpService.get<SanPhamPage>(`san-pham/page?page=${page}&size=${size}${query}`);
+  }
+
+  getMyPostsPage(page = 0, size = 12): Observable<SanPhamPage> {
+    return this.httpService.get<SanPhamPage>(`san-pham/my-posts/page?page=${page}&size=${size}`);
   }
 
   getByDanhMuc(catId: number): Observable<SanPham[]> {

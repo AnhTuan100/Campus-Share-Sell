@@ -17,50 +17,59 @@
       <h4 class="card-title mb-0 text-success">Đăng Bài Sản Phẩm Mới</h4>
     </div>
     <div class="card-body p-4">
-      <div *ngIf="postMessage" class="alert alert-success">{{ postMessage }}</div>
-      <div *ngIf="postError" class="alert alert-danger">{{ postError }}</div>
+      <div *ngIf="postMessage" class="alert alert-success" role="status">{{ postMessage }}</div>
+      <div *ngIf="postError" class="alert alert-danger" role="alert">{{ postError }}</div>
 
       <form #postForm="ngForm" (ngSubmit)="postForm.valid && taoBaiDang()">
         <div class="row g-3">
           <div class="col-md-6">
-            <label class="form-label fw-semibold">Tiêu đề bài viết</label>
+            <label for="post-title" class="form-label fw-semibold">Tiêu đề bài viết</label>
             <input 
               type="text"
               class="form-control" 
               placeholder="VD: Bán giáo trình Đại số tuyến tính"
               name="tieuDe"
+              id="post-title"
+              [attr.aria-invalid]="tieuDe.invalid && (tieuDe.dirty || tieuDe.touched) ? true : null"
+              [attr.aria-describedby]="tieuDe.invalid && (tieuDe.dirty || tieuDe.touched) ? 'post-title-error' : null"
               #tieuDe="ngModel"
               required
               [(ngModel)]="createForm.tieuDe" 
             />
-            <div *ngIf="tieuDe.invalid && (tieuDe.dirty || tieuDe.touched)" class="text-danger small mt-1">
+            <div id="post-title-error" *ngIf="tieuDe.invalid && (tieuDe.dirty || tieuDe.touched)" class="text-danger small mt-1">
               Tiêu đề không được để trống
             </div>
           </div>
           
           <div class="col-md-3">
-            <label class="form-label fw-semibold">Giá (VNĐ)</label>
+            <label for="post-price" class="form-label fw-semibold">Giá (VNĐ)</label>
             <input 
               type="number" 
               class="form-control" 
               placeholder="VD: 50000" 
               name="gia"
+              id="post-price"
+              [attr.aria-invalid]="gia.invalid && (gia.dirty || gia.touched) ? true : null"
+              [attr.aria-describedby]="gia.invalid && (gia.dirty || gia.touched) ? 'post-price-error' : null"
               #gia="ngModel"
               required
               min="1"
               [(ngModel)]="createForm.gia" 
             />
-            <div *ngIf="gia.invalid && (gia.dirty || gia.touched)" class="text-danger small mt-1">
+            <div id="post-price-error" *ngIf="gia.invalid && (gia.dirty || gia.touched)" class="text-danger small mt-1">
               <span *ngIf="gia.errors?.['required']">Giá không được để trống</span>
               <span *ngIf="gia.errors?.['min']">Giá phải lớn hơn 0</span>
             </div>
           </div>
           
           <div class="col-md-3">
-            <label class="form-label fw-semibold">Danh mục</label>
+            <label for="post-category" class="form-label fw-semibold">Danh mục</label>
             <select 
               class="form-select" 
               name="danhMuc"
+              id="post-category"
+              [attr.aria-invalid]="danhMuc.invalid && (danhMuc.dirty || danhMuc.touched) ? true : null"
+              [attr.aria-describedby]="danhMuc.invalid && (danhMuc.dirty || danhMuc.touched) ? 'post-category-error' : null"
               #danhMuc="ngModel"
               required
               [(ngModel)]="danhMucId"
@@ -70,16 +79,17 @@
                 {{ dm.tenDanhMuc }}
               </option>
             </select>
-            <div *ngIf="danhMuc.invalid && (danhMuc.dirty || danhMuc.touched)" class="text-danger small mt-1">
+            <div id="post-category-error" *ngIf="danhMuc.invalid && (danhMuc.dirty || danhMuc.touched)" class="text-danger small mt-1">
               Vui lòng chọn danh mục
             </div>
           </div>
           
           <div class="col-md-4">
-            <label class="form-label fw-semibold">Loại hình</label>
+            <label for="post-type" class="form-label fw-semibold">Loại hình</label>
             <select 
               class="form-select" 
               name="loai"
+              id="post-type"
               required
               [(ngModel)]="createForm.loai" 
               (ngModelChange)="dongBoTrangThaiTheoLoai()"
@@ -90,26 +100,33 @@
           </div>
                   
           <div class="col-md-4">
-            <label class="form-label fw-semibold">Ảnh sản phẩm</label>
+            <label for="post-image" class="form-label fw-semibold">Ảnh sản phẩm</label>
             <input
               type="file"
+              [disabled]="isCreating"
               class="form-control"
               name="anhSanPham"
-              accept="image/*"
+              id="post-image"
+              accept="image/jpeg,image/png"
+              [attr.aria-describedby]="postImageError ? 'post-image-hint post-image-error' : 'post-image-hint'"
+              [attr.aria-invalid]="postImageError ? true : null"
               (change)="chonAnh($event)"
             />
+            <div id="post-image-hint" class="form-text">JPEG hoặc PNG tĩnh, tối đa 5 MB; 8192 px mỗi chiều và 16 triệu pixel.</div>
+            <div *ngIf="postImageError" id="post-image-error" class="text-danger small mt-1">{{ postImageError }}</div>
             <div *ngIf="anhDaChon" class="text-success small mt-1">
               Đã chọn: {{ anhDaChon.name }}
             </div>
           </div>
           
           <div class="col-12">
-            <label class="form-label fw-semibold">Mô tả chi tiết</label>
+            <label for="post-description" class="form-label fw-semibold">Mô tả chi tiết</label>
             <textarea 
               rows="4" 
               class="form-control" 
               placeholder="Mô tả tình trạng, thông tin liên hệ chi tiết..."
               name="moTa"
+              id="post-description"
               [(ngModel)]="createForm.moTa"
             ></textarea>
           </div>

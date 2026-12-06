@@ -38,6 +38,7 @@ describe('Profile', () => {
             isLoggedIn: () => true,
             isAdmin: () => false,
             getUserId: () => 1,
+            updateDisplayName: () => undefined,
           },
         },
         {
@@ -63,6 +64,8 @@ describe('Profile', () => {
           provide: SanPhamService,
           useValue: {
             getMyPosts: () => of([]),
+            getPage: () => of({ items: [], page: 0, size: 12, totalItems: 0, totalPages: 0 }),
+            getMyPostsPage: () => of({ items: [], page: 0, size: 12, totalItems: 0, totalPages: 0 }),
             getAllSanPham: () => of([]),
             search: () => of([]),
             delete: () => of(undefined),

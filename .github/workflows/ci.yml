@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Use the project's npm version
+        run: npm install --global npm@11.9.0 --ignore-scripts --no-audit --no-fund
+      - name: Install locked dependencies without lifecycle scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check CI configuration formatting
+        run: npm run format:ci
+      - name: Check application and test types
+        run: npm run typecheck
+      - name: Check browser test types
+        run: npm run typecheck:e2e
+      - name: Run unit tests
+        run: npm run test:ci
+      - name: Build production bundles and enforce size budgets
+        run: npm run build:ci
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+
+  backend:
+    name: Backend checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Start an isolated test database
+        run: |
+          set -euo pipefail
+          ci_db_password="$(openssl rand -hex 24)"
+          printf '::add-mask::%s\n' "$ci_db_password"
+          printf 'SPRING_DATASOURCE_PASSWORD=%s\n' "$ci_db_password" >> "$GITHUB_ENV"
+          docker run --detach --name campus-share-ci-db \
+            --publish 127.0.0.1:5432:5432 \
+            --env POSTGRES_DB=campus_share_ci \
+            --env POSTGRES_USER=campus_share_ci \
+            --env POSTGRES_PASSWORD="$ci_db_password" \
+            postgres:16
+          for attempt in {1..30}; do
+            if docker exec campus-share-ci-db \
+              pg_isready --host=127.0.0.1 --username=campus_share_ci --dbname=campus_share_ci; then
+              exit 0
+            fi
+            sleep 2
+          done
+          printf '%s\n' 'Test database did not become ready' >&2
+          exit 1
+      - name: Run all tests and package the application
+        env:
+          RUN_EPHEMERAL_DB_TESTS: "true"
+          SPRING_CONFIG_IMPORT: ""
+          SPRING_DATASOURCE_URL: jdbc:postgresql://127.0.0.1:5432/campus_share_ci
+          SPRING_DATASOURCE_USERNAME: campus_share_ci
+          SPRING_JPA_HIBERNATE_DDL_AUTO: create-drop
+          CLOUDINARY_CLOUD_NAME: ""
+          CLOUDINARY_API_KEY: ""
+          CLOUDINARY_API_SECRET: ""
+        run: bash ./mvnw --batch-mode --no-transfer-progress verify
+      - name: Check staging load and dependency audit tools
+        run: python3 -m unittest discover -s ../scripts/nfr -p 'test_*.py' -v
+      - name: Audit packaged runtime dependencies
+        run: >-
+          python3 ../scripts/nfr/audit_backend.py
+          --jar target/backend-0.0.1-SNAPSHOT.jar
+          --output target/runtime-dependency-audit.json
+          --allow-network
+      - name: Remove the test database
+        if: always()
+        run: |
+          if docker container inspect campus-share-ci-db >/dev/null 2>&1; then
+            docker rm --force campus-share-ci-db
+          fi

@@ -23,3 +23,16 @@ export interface SanPham {
     danhMuc: DanhMucSanPham | null;
     hinhAnh: string;
 }
+
+export interface SanPhamListItem extends Omit<SanPham, 'nguoiDung' | 'moTa'> {
+    moTa: string | null;
+    nguoiDung: Pick<NguoiDungSanPham, 'id' | 'tenNguoiDung'> | null;
+}
+
+export interface SanPhamPage {
+    items: SanPhamListItem[];
+    page: number;
+    size: number;
+    totalItems: number;
+    totalPages: number;
+}

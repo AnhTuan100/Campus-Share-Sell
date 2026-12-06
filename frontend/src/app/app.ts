@@ -12,6 +12,8 @@ import { AuthService } from './services/auth-service';
 })
 export class App {
   protected readonly title = signal('frontend');
+  readonly menuOpen = signal(false);
+  readonly logoutError = signal('');
   isBrowser = false;
 
   constructor(
@@ -35,7 +37,10 @@ export class App {
   }
 
   logout(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
+    this.logoutError.set('');
+    this.authService.logout().subscribe({
+      next: () => { void this.router.navigate(['/login']); },
+      error: () => this.logoutError.set('Chưa đăng xuất được khỏi máy chủ. Vui lòng thử lại.'),
+    });
   }
 }

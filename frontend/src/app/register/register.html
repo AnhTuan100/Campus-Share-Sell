@@ -5,94 +5,114 @@
         <div class="card-body p-4">
           <h3 class="card-title mb-4 text-center text-success fw-bold">Đăng Ký Tài Khoản</h3>
           
-          <div *ngIf="authMessage" class="alert alert-success shadow-sm">{{ authMessage }}</div>
-          <div *ngIf="authError" class="alert alert-danger shadow-sm">{{ authError }}</div>
+          <div *ngIf="authMessage" class="alert alert-success shadow-sm" role="status">{{ authMessage }}</div>
+          <div *ngIf="authError" class="alert alert-danger shadow-sm" role="alert">{{ authError }}</div>
 
           <form #regForm="ngForm" (ngSubmit)="regForm.valid && register()">
             <div class="row g-3">
               <div class="col-md-6">
-                <label class="form-label fw-semibold">Tài khoản</label>
+                <label for="register-account" class="form-label fw-semibold">Tài khoản</label>
                 <input 
                   type="text" 
                   class="form-control" 
                   placeholder="Tên đăng nhập" 
                   name="taiKhoan"
+                  id="register-account"
+                  autocomplete="username"
+                  [attr.aria-invalid]="taiKhoan.invalid && (taiKhoan.dirty || taiKhoan.touched) ? true : null"
+                  [attr.aria-describedby]="taiKhoan.invalid && (taiKhoan.dirty || taiKhoan.touched) ? 'register-account-error' : null"
                   #taiKhoan="ngModel"
                   required
                   minlength="3"
                   [(ngModel)]="registerForm.taiKhoan" 
                 />
-                <div *ngIf="taiKhoan.invalid && (taiKhoan.dirty || taiKhoan.touched)" class="text-danger small mt-1">
+                <div id="register-account-error" *ngIf="taiKhoan.invalid && (taiKhoan.dirty || taiKhoan.touched)" class="text-danger small mt-1">
                   <span *ngIf="taiKhoan.errors?.['required']">Tài khoản không được để trống</span>
                   <span *ngIf="taiKhoan.errors?.['minlength']">Tài khoản phải từ 3 ký tự trở lên</span>
                 </div>
               </div>
               
               <div class="col-md-6">
-                <label class="form-label fw-semibold">Mật khẩu</label>
+                <label for="register-password" class="form-label fw-semibold">Mật khẩu</label>
                 <input 
                   type="password" 
                   class="form-control" 
                   placeholder="Mật khẩu" 
                   name="matKhau"
+                  id="register-password"
+                  autocomplete="new-password"
+                  [attr.aria-invalid]="matKhau.invalid && (matKhau.dirty || matKhau.touched) ? true : null"
+                  [attr.aria-describedby]="matKhau.invalid && (matKhau.dirty || matKhau.touched) ? 'register-password-error' : null"
                   #matKhau="ngModel"
                   required
                   minlength="6"
                   [(ngModel)]="registerForm.matKhau" 
                 />
-                <div *ngIf="matKhau.invalid && (matKhau.dirty || matKhau.touched)" class="text-danger small mt-1">
+                <div id="register-password-error" *ngIf="matKhau.invalid && (matKhau.dirty || matKhau.touched)" class="text-danger small mt-1">
                   <span *ngIf="matKhau.errors?.['required']">Mật khẩu không được để trống</span>
                   <span *ngIf="matKhau.errors?.['minlength']">Mật khẩu phải có ít nhất 6 ký tự</span>
                 </div>
               </div>
               
               <div class="col-12">
-                <label class="form-label fw-semibold">Họ và tên</label>
+                <label for="register-name" class="form-label fw-semibold">Họ và tên</label>
                 <input 
                   type="text" 
                   class="form-control" 
                   placeholder="Ví dụ: Nguyễn Văn A" 
                   name="tenNguoiDung"
+                  id="register-name"
+                  autocomplete="name"
+                  [attr.aria-invalid]="tenNguoiDung.invalid && (tenNguoiDung.dirty || tenNguoiDung.touched) ? true : null"
+                  [attr.aria-describedby]="tenNguoiDung.invalid && (tenNguoiDung.dirty || tenNguoiDung.touched) ? 'register-name-error' : null"
                   #tenNguoiDung="ngModel"
                   required
                   [(ngModel)]="registerForm.tenNguoiDung" 
                 />
-                <div *ngIf="tenNguoiDung.invalid && (tenNguoiDung.dirty || tenNguoiDung.touched)" class="text-danger small mt-1">
+                <div id="register-name-error" *ngIf="tenNguoiDung.invalid && (tenNguoiDung.dirty || tenNguoiDung.touched)" class="text-danger small mt-1">
                   Họ và tên không được để trống
                 </div>
               </div>
               
               <div class="col-md-6">
-                <label class="form-label fw-semibold">Số điện thoại</label>
+                <label for="register-phone" class="form-label fw-semibold">Số điện thoại</label>
                 <input 
-                  type="text" 
+                  type="tel"
                   class="form-control" 
                   placeholder="Số điện thoại liên lạc" 
                   name="sdt"
+                  id="register-phone"
+                  autocomplete="tel"
+                  [attr.aria-invalid]="sdt.invalid && (sdt.dirty || sdt.touched) ? true : null"
+                  [attr.aria-describedby]="sdt.invalid && (sdt.dirty || sdt.touched) ? 'register-phone-error' : null"
                   #sdt="ngModel"
                   required
                   pattern="^[0-9+]{9,15}$"
                   [(ngModel)]="registerForm.sdt" 
                 />
-                <div *ngIf="sdt.invalid && (sdt.dirty || sdt.touched)" class="text-danger small mt-1">
+                <div id="register-phone-error" *ngIf="sdt.invalid && (sdt.dirty || sdt.touched)" class="text-danger small mt-1">
                   <span *ngIf="sdt.errors?.['required']">Số điện thoại không được để trống</span>
                   <span *ngIf="sdt.errors?.['pattern']">Số điện thoại phải từ 9 đến 15 chữ số</span>
                 </div>
               </div>
               
               <div class="col-md-6">
-                <label class="form-label fw-semibold">Email</label>
+                <label for="register-email" class="form-label fw-semibold">Email</label>
                 <input 
                   type="email" 
                   class="form-control" 
                   placeholder="Địa chỉ email" 
                   name="email"
+                  id="register-email"
+                  autocomplete="email"
+                  [attr.aria-invalid]="email.invalid && (email.dirty || email.touched) ? true : null"
+                  [attr.aria-describedby]="email.invalid && (email.dirty || email.touched) ? 'register-email-error' : null"
                   #email="ngModel"
                   required
                   email
                   [(ngModel)]="registerForm.email" 
                 />
-                <div *ngIf="email.invalid && (email.dirty || email.touched)" class="text-danger small mt-1">
+                <div id="register-email-error" *ngIf="email.invalid && (email.dirty || email.touched)" class="text-danger small mt-1">
                   <span *ngIf="email.errors?.['required']">Email không được để trống</span>
                   <span *ngIf="email.errors?.['email']">Email không đúng định dạng</span>
                 </div>

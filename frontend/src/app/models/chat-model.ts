@@ -28,3 +28,12 @@ export interface TinNhan {
   kinhDo?: number | null;
   thoiGianGui?: string;
 }
+
+export interface TinNhanPage {
+  items: TinNhan[];
+  hasMore: boolean;
+  oldestId: number | null;
+  newestId: number | null;
+}
+
+export interface TinNhanCursor { beforeId?: number; afterId?: number; size?: number; }

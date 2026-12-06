@@ -1,7 +1,6 @@
 spring.datasource.url=jdbc:postgresql://YOUR_HOST:5432/YOUR_DB
 spring.datasource.username=YOUR_USERNAME
 spring.datasource.password=YOUR_PASSWORD
-jwt.secret=your-secret-key-at-least-32-characters-long
 cloudinary.cloud-name=YOUR_CLOUD_NAME
 cloudinary.api-key=YOUR_API_KEY
 cloudinary.api-secret=YOUR_API_SECRET

@@ -1,0 +1,23 @@
+Quét: backend/src/main/java
+
+[không] FORM
+[không] TRACKING
+[không] COMMERCE
+[có]    AUTH
+          com/campus/share/config/SecurityConfig.java:56:đăng nhập
+          com/campus/share/config/SecurityConfig.java:64:/login
+          com/campus/share/config/SecurityConfig.java:64:/register
+[có]    MARKETPLACE
+          com/campus/share/entity/PhongChat.java:26:Người bán
+[không] AI
+[không] AD_CLAIM
+[không] HEALTH_SUPPLEMENT
+[không] PERMISSIONS   (chỉ xét với mobile app)
+[không] SDK_TRACKING   (chỉ xét với mobile app)
+[không] ADS_SDK   (chỉ xét với mobile app)
+[không] FOREIGN_HOST
+[không] MOBILE_APP
+
+Gợi ý: mức 3, nền tảng/SaaS quy mô. Áp dụng toàn bộ 01-08
+
+LEVEL=3 AI=no FOREIGN_HOST=no APP=no TRACKING_CONSENT=none

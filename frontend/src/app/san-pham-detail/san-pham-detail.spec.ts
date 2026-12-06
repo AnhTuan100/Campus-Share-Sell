@@ -109,6 +109,22 @@ describe('SanPhamDetail', () => {
     expect(component).toBeTruthy();
   });
 
+  it('does not silently save an edit after rejecting the selected replacement image', () => {
+    component.sanPham!.nguoiDung!.id = 44;
+    component.batDauChinhSua();
+    const invalid = new File(['<svg/>'], 'image.svg', { type: 'image/svg+xml' });
+    component.chonAnhMoi({ target: { files: [invalid], value: invalid.name } } as unknown as Event);
+    expect(component.anhMoi).toBeNull();
+    expect(component.actionError).toContain('JPEG');
+    component.luuChinhSua();
+    expect(sanPhamService.updateWithImage).not.toHaveBeenCalled();
+    expect(sanPhamService.update).not.toHaveBeenCalled();
+    component.boAnhMoi();
+    sanPhamService.update.mockReturnValue(of(component.sanPham));
+    component.luuChinhSua();
+    expect(sanPhamService.update).toHaveBeenCalled();
+  });
+
   it('creates or fetches a room before navigating to chat', () => {
     component.sanPham = {
       id: 12,

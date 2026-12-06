@@ -11,9 +11,14 @@ import com.campus.share.repository.SanPhamRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -24,10 +29,14 @@ public class PhongChatService {
     private final NguoiDungRepository nguoiDungRepository;
     private final UserService userService;
 
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public PhongChat taoHoacLayPhongChat(TaoPhongChatRequest request) {
+        if (request == null || request.getSanPhamId() == null || request.getSanPhamId() <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mã sản phẩm không hợp lệ");
+        }
         NguoiDung nguoiMua = userService.getAuthenticatedUser();
 
-        SanPham sanPham = sanPhamRepository.findById(request.getSanPhamId())
+        SanPham sanPham = sanPhamRepository.findByIdForUpdate(request.getSanPhamId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Không tìm thấy sản phẩm"
@@ -71,18 +80,24 @@ public class PhongChatService {
             );
         }
 
-        return phongChatRepository.findBySanPhamId(sanPhamId)
-                .stream()
-                .map(this::mapToNguoiMuaResponse)
+        List<PhongChat> phongChats = phongChatRepository.findBySanPhamId(sanPhamId);
+        if (phongChats.isEmpty()) {
+            return List.of();
+        }
+        List<Long> nguoiMuaIds = phongChats.stream().map(PhongChat::getNguoiMuaId).distinct().toList();
+        Map<Long, NguoiDung> nguoiMuaTheoId = nguoiDungRepository.findAllById(nguoiMuaIds).stream()
+                .collect(Collectors.toMap(NguoiDung::getId, Function.identity()));
+
+        return phongChats.stream()
+                .map(phongChat -> mapToNguoiMuaResponse(phongChat, nguoiMuaTheoId))
                 .toList();
     }
 
-    private PhongChatNguoiMuaResponse mapToNguoiMuaResponse(PhongChat phongChat) {
-        NguoiDung nguoiMua = nguoiDungRepository.findById(phongChat.getNguoiMuaId())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Không tìm thấy người mua"
-                ));
+    private PhongChatNguoiMuaResponse mapToNguoiMuaResponse(PhongChat phongChat, Map<Long, NguoiDung> nguoiMuaTheoId) {
+        NguoiDung nguoiMua = nguoiMuaTheoId.get(phongChat.getNguoiMuaId());
+        if (nguoiMua == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy người mua");
+        }
 
         return new PhongChatNguoiMuaResponse(
                 phongChat.getId(),

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Router } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { vi } from 'vitest';
 import { AuthService } from '../services/auth-service';
 
@@ -37,6 +37,19 @@ describe('Register', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('renders a delayed throttling error and leaves the form ready for retry', async () => {
+    const response = new Subject<never>();
+    registerSpy.mockReturnValue(response);
+    component.register();
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    response.error({ status: 429, error: { message: 'Quá nhiều yêu cầu. Vui lòng thử lại sau.' } });
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent)
+      .toContain('Quá nhiều yêu cầu. Vui lòng thử lại sau.');
+    expect(component.isLoading).toBe(false);
   });
 
   it('navigates to login after successful registration', () => {

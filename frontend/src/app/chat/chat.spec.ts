@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { NEVER, of, Subject, throwError } from 'rxjs';
+import { BehaviorSubject, NEVER, of, Subject, throwError, map, Observable } from 'rxjs';
 import { vi } from 'vitest';
 import { AuthService } from '../services/auth-service';
 import { LocationLookupService } from '../services/location-lookup-service';
@@ -10,8 +10,10 @@ import { Chat } from './chat';
 describe('Chat', () => {
   let fixture: ComponentFixture<Chat>;
   let component: Chat;
+  let routeParams: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   let tinNhanService: {
     layTheoPhongChat: ReturnType<typeof vi.fn>;
+    layTrang: ReturnType<typeof vi.fn>;
     guiTinNhanText: ReturnType<typeof vi.fn>;
     guiTinNhanViTri: ReturnType<typeof vi.fn>;
   };
@@ -20,8 +22,14 @@ describe('Chat', () => {
   };
 
   beforeEach(async () => {
+    routeParams = new BehaviorSubject(convertToParamMap({ phongChatId: '7' }));
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    const legacyRead = vi.fn<(id: number) => Observable<{ id: number }[]>>().mockReturnValue(of([]));
     tinNhanService = {
-      layTheoPhongChat: vi.fn().mockReturnValue(of([])),
+      layTrang: vi.fn((id: number) => legacyRead(id).pipe(map((items: { id: number }[]) => ({
+        items, hasMore: false, oldestId: items[0]?.id ?? null, newestId: items[items.length - 1]?.id ?? null,
+      })))),
+      layTheoPhongChat: legacyRead,
       guiTinNhanText: vi.fn().mockReturnValue(
         of({
           id: 2,
@@ -45,7 +53,7 @@ describe('Chat', () => {
         { provide: AuthService, useValue: { getUserId: () => 4 } },
         {
           provide: ActivatedRoute,
-          useValue: { paramMap: of(convertToParamMap({ phongChatId: '7' })) },
+          useValue: { paramMap: routeParams.asObservable() },
         },
       ],
     }).compileComponents();
@@ -66,6 +74,8 @@ describe('Chat', () => {
 
   afterEach(() => {
     fixture.destroy();
+    routeParams.complete();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
     vi.useRealTimers();
   });
@@ -76,6 +86,200 @@ describe('Chat', () => {
     component.guiTinNhan();
 
     expect(tinNhanService.guiTinNhanText).not.toHaveBeenCalled();
+  });
+
+  it('polls after the confirmed read cursor and never skips peers because of a send acknowledgement', () => {
+    const message = (id: number) => ({ id, phongChatId: 7, nguoiGuiId: 4, loaiTinNhan: 'TEXT', noiDung: `Message ${id}` });
+    tinNhanService.layTrang.mockReturnValueOnce(of({ items: [message(10)], hasMore: false, oldestId: 10, newestId: 10 }));
+    component.taiTinNhan();
+    tinNhanService.guiTinNhanText.mockReturnValue(of(message(13)));
+    tinNhanService.layTrang.mockReturnValueOnce(of({ items: [message(11), message(12), message(13)], hasMore: false, oldestId: 11, newestId: 13 }));
+    component.noiDungMoi.set('Message 13'); component.guiTinNhan();
+    expect(tinNhanService.layTrang).toHaveBeenLastCalledWith(7, { afterId: 10, size: 50 });
+    expect(component.danhSachTinNhan().map(message => message.id)).toEqual([10, 11, 12, 13]);
+  });
+
+  it('uses a bounded rendering window while preserving stable message identity', () => {
+    const messages = Array.from({ length: 600 }, (_, index) => ({ id: index + 1, phongChatId: 7, nguoiGuiId: 5, loaiTinNhan: 'TEXT', noiDung: 'Synthetic' }));
+    tinNhanService.layTrang.mockReturnValueOnce(of({ items: messages, hasMore: true, oldestId: 1, newestId: 600 }));
+    component.taiTinNhan();
+    expect(component.danhSachTinNhan()).toHaveLength(500);
+    expect(component.danhSachTinNhan()[0].id).toBe(101);
+  });
+
+  it('keeps the draft on a send failure without overwriting a newer draft', () => {
+    const pending = new Subject<never>(); tinNhanService.guiTinNhanText.mockReturnValue(pending);
+    component.noiDungMoi.set('Original'); component.guiTinNhan();
+    pending.error({ message: 'Offline' }); expect(component.noiDungMoi()).toBe('Original');
+    const second = new Subject<never>(); tinNhanService.guiTinNhanText.mockReturnValue(second);
+    component.guiTinNhan(); component.noiDungMoi.set('New draft'); second.error({ message: 'Offline' });
+    expect(component.noiDungMoi()).toBe('New draft');
+  });
+
+  it('loads older IDs without polling or sending until returning to latest and keeps the draft', () => {
+    const message = (id: number) => ({ id, phongChatId: 7, nguoiGuiId: 5, loaiTinNhan: 'TEXT', noiDung: `Message ${id}` });
+    tinNhanService.layTrang.mockReturnValueOnce(of({ items: [message(50), message(51)], hasMore: true, oldestId: 50, newestId: 51 }));
+    component.taiTinNhan(); component.noiDungMoi.set('Draft stays');
+    tinNhanService.layTrang.mockReturnValueOnce(of({ items: [message(48), message(49)], hasMore: true, oldestId: 48, newestId: 49 }));
+    component.taiTinCu();
+    expect(tinNhanService.layTrang).toHaveBeenLastCalledWith(7, { size: 50, beforeId: 50 });
+    expect(component.danhSachTinNhan().map(item => item.id)).toEqual([48, 49, 50, 51]);
+    tinNhanService.layTrang.mockClear(); component.taiTinNhan(true); component.guiTinNhan();
+    expect(tinNhanService.layTrang).not.toHaveBeenCalled(); expect(tinNhanService.guiTinNhanText).not.toHaveBeenCalled();
+    tinNhanService.layTrang.mockReturnValueOnce(of({ items: [message(52)], hasMore: true, oldestId: 52, newestId: 52 }));
+    component.veTinMoiNhat(); expect(component.historyMode()).toBe(false); expect(component.noiDungMoi()).toBe('Draft stays');
+    expect(component.danhSachTinNhan().map(item => item.id)).toEqual([52]);
+  });
+
+  it('keeps the acknowledged message if the subsequent poll fails and removes its optimistic duplicate', () => {
+    tinNhanService.layTrang.mockReturnValueOnce(throwError(() => ({ message: 'Read unavailable' })));
+    component.noiDungMoi.set('Xin chao'); component.guiTinNhan();
+    expect(component.danhSachTinNhan()).toHaveLength(1);
+    expect(component.danhSachTinNhan()[0].id).toBe(2);
+  });
+
+  it('cancels pending text responses when the route changes', () => {
+    const pending = new Subject<unknown>(); tinNhanService.guiTinNhanText.mockReturnValue(pending);
+    component.noiDungMoi.set('Room seven'); component.guiTinNhan();
+    routeParams.next(convertToParamMap({ phongChatId: '8' }));
+    pending.next({ id: 200, phongChatId: 7, nguoiGuiId: 4, loaiTinNhan: 'TEXT', noiDung: 'Wrong room' });
+    expect(pending.observed).toBe(false); expect(component.isSendingText()).toBe(false);
+    expect(component.danhSachTinNhan()).toEqual([]); expect(component.noiDungMoi()).toBe('');
+  });
+
+  it('ignores a late geolocation permission result after changing rooms', () => {
+    let complete!: PositionCallback;
+    vi.stubGlobal('navigator', { userAgent: navigator.userAgent, geolocation: {
+      getCurrentPosition: (success: PositionCallback) => { complete = success; },
+    } });
+    component.guiViTri(); routeParams.next(convertToParamMap({ phongChatId: '8' }));
+    complete({ coords: { latitude: 10, longitude: 106 } } as GeolocationPosition);
+    expect(locationLookupService.layDiaChiGanDung).not.toHaveBeenCalled();
+    expect(tinNhanService.guiTinNhanViTri).not.toHaveBeenCalled(); expect(component.isSendingLocation()).toBe(false);
+  });
+
+  it('bounds forward catch-up work per polling cycle and keeps overlapping IDs unique', async () => {
+    tinNhanService.layTrang.mockClear().mockImplementation((_room, cursor) => {
+      const id = (cursor.afterId ?? 0) + 1;
+      return of({ items: [{ id, phongChatId: 7, nguoiGuiId: 5, loaiTinNhan: 'TEXT', noiDung: 'Synthetic' }], hasMore: true, oldestId: id, newestId: id });
+    });
+    component.taiTinNhan(true); await Promise.resolve(); await Promise.resolve();
+    expect(tinNhanService.layTrang).toHaveBeenCalledTimes(3);
+    expect(component.danhSachTinNhan().map(item => item.id)).toEqual([1, 2, 3]);
+  });
+
+  it('keeps only one polling read in flight on a slow connection', () => {
+    component.ngOnDestroy();
+    vi.useFakeTimers();
+    const pending = new Subject<[]>();
+    tinNhanService.layTheoPhongChat.mockClear().mockReturnValue(pending.asObservable());
+    component.ngOnInit();
+    vi.advanceTimersByTime(15000);
+
+    console.log('Message requests over 15 seconds with a pending response:', tinNhanService.layTheoPhongChat.mock.calls.length);
+    expect(tinNhanService.layTheoPhongChat).toHaveBeenCalledTimes(1);
+  });
+
+  it('pauses automatic message reads while the tab is hidden', () => {
+    component.ngOnDestroy();
+    vi.useFakeTimers();
+    component.ngOnInit();
+    tinNhanService.layTheoPhongChat.mockClear();
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    vi.advanceTimersByTime(60000);
+
+    console.log('Automatic message requests during one hidden minute:', tinNhanService.layTheoPhongChat.mock.calls.length);
+    expect(tinNhanService.layTheoPhongChat).not.toHaveBeenCalled();
+
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    vi.advanceTimersByTime(5000);
+    expect(tinNhanService.layTheoPhongChat).toHaveBeenCalledTimes(1);
+  });
+
+  it('a send-triggered refresh supersedes an older pending message read', () => {
+    const pending = new Subject<unknown[]>();
+    const fresh = [{ id: 3, phongChatId: 7, nguoiGuiId: 5, loaiTinNhan: 'TEXT', noiDung: 'New' }];
+    tinNhanService.layTheoPhongChat.mockReturnValueOnce(pending.asObservable()).mockReturnValueOnce(of(fresh));
+    component.taiTinNhan();
+    component.taiTinNhan(true, true);
+    pending.next([{ id: 1, phongChatId: 7, nguoiGuiId: 5, loaiTinNhan: 'TEXT', noiDung: 'Old' }]);
+    expect(component.danhSachTinNhan()).toEqual(fresh);
+  });
+
+  it('a failed read releases the polling slot so it can retry', () => {
+    tinNhanService.layTheoPhongChat.mockReturnValueOnce(throwError(() => ({ message: 'Network error' })))
+      .mockReturnValueOnce(of([]));
+    tinNhanService.layTheoPhongChat.mockClear();
+    component.taiTinNhan(true);
+    component.taiTinNhan(true);
+    expect(tinNhanService.layTheoPhongChat).toHaveBeenCalledTimes(2);
+    expect(component.errorMessage()).toBe('');
+  });
+
+  it('losing room access cancels pending sends so a late acknowledgement cannot repopulate private content', () => {
+    const pending = new Subject<unknown>(); tinNhanService.guiTinNhanText.mockReturnValue(pending);
+    component.noiDungMoi.set('Private pending text'); component.guiTinNhan();
+    tinNhanService.layTrang.mockReturnValueOnce(throwError(() => ({ status: 403, message: 'Forbidden' })));
+    component.taiTinNhan(true, true);
+    expect(pending.observed).toBe(false);
+    pending.next({ id: 10, phongChatId: 7, nguoiGuiId: 4, loaiTinNhan: 'TEXT', noiDung: 'Private pending text' });
+    expect(component.danhSachTinNhan()).toEqual([]); expect(component.ready()).toBe(false);
+  });
+
+  it('switching rooms cancels the read for the old conversation', () => {
+    const pending = new Subject<unknown[]>();
+    const fresh = [{ id: 4, phongChatId: 8, nguoiGuiId: 6, loaiTinNhan: 'TEXT', noiDung: 'Room 8' }];
+    tinNhanService.layTheoPhongChat.mockReturnValueOnce(pending.asObservable()).mockReturnValueOnce(of(fresh));
+    component.taiTinNhan();
+    routeParams.next(convertToParamMap({ phongChatId: '8' }));
+    pending.next([{ id: 1, phongChatId: 7, nguoiGuiId: 5, loaiTinNhan: 'TEXT', noiDung: 'Room 7' }]);
+    expect(component.phongChatId).toBe(8);
+    expect(component.danhSachTinNhan()).toEqual(fresh);
+  });
+
+  it('unsubscribes pending message reads and route changes on destruction', () => {
+    const pending = new Subject<[]>();
+    tinNhanService.layTheoPhongChat.mockReturnValue(pending.asObservable());
+    component.taiTinNhan();
+    component.ngOnDestroy();
+    tinNhanService.layTheoPhongChat.mockClear();
+    routeParams.next(convertToParamMap({ phongChatId: '8' }));
+    expect(pending.observed).toBe(false);
+    expect(tinNhanService.layTheoPhongChat).not.toHaveBeenCalled();
+  });
+
+  it('retains message DOM nodes when polling returns new objects for the same IDs', () => {
+    const messages = Array.from({ length: 50 }, (_, index) => ({
+      id: index + 1, phongChatId: 7, nguoiGuiId: 5,
+      loaiTinNhan: 'TEXT', noiDung: `Message ${index}`,
+    }));
+    tinNhanService.layTheoPhongChat.mockReturnValueOnce(of(messages));
+    component.taiTinNhan();
+    const before = [...fixture.nativeElement.querySelectorAll('.message-row')];
+    tinNhanService.layTheoPhongChat.mockReturnValueOnce(of(messages.map(message => ({ ...message }))));
+    component.taiTinNhan(true);
+    const after = [...fixture.nativeElement.querySelectorAll('.message-row')];
+    const retained = after.filter((node, index) => node === before[index]).length;
+    console.log('Message rows retained after a 50-message poll:', retained);
+    expect(retained).toBe(50);
+  });
+
+  it('rejects oversized text without clearing the draft or sending a request', () => {
+    const draft = 'a'.repeat(5001);
+    component.noiDungMoi.set(draft);
+    component.guiTinNhan();
+    fixture.detectChanges();
+
+    expect(tinNhanService.guiTinNhanText).not.toHaveBeenCalled();
+    expect(component.noiDungMoi()).toBe(draft);
+    expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain('5.000');
+  });
+
+  it('allows a text message exactly at the backend limit', () => {
+    const draft = 'a'.repeat(5000);
+    component.noiDungMoi.set(draft);
+    component.guiTinNhan();
+    expect(tinNhanService.guiTinNhanText).toHaveBeenCalledWith(7, draft);
   });
 
   it('sends text without trusting the sender id from the client payload', () => {

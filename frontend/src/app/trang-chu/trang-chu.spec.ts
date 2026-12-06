@@ -47,6 +47,8 @@ describe('TrangChu', () => {
           provide: SanPhamService,
           useValue: {
             getAllSanPham: () => of([]),
+            getPage: () => of({ items: [], page: 0, size: 12, totalItems: 0, totalPages: 0 }),
+            getMyPostsPage: () => of({ items: [], page: 0, size: 12, totalItems: 0, totalPages: 0 }),
             getMyPosts: () => of([]),
             search: () => of([]),
             delete: () => of(undefined),
@@ -65,6 +67,18 @@ describe('TrangChu', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it.each([
+    new File(['<svg/>'], 'image.svg', { type: 'image/svg+xml' }),
+    new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'large.jpg', { type: 'image/jpeg' }),
+    new File([], 'empty.png', { type: 'image/png' }),
+  ])('rejects an unsupported, oversized or empty selected image before posting: $name', file => {
+    component.chonAnh({ target: { files: [file], value: file.name } } as unknown as Event);
+    expect(component.anhDaChon).toBeNull();
+    expect(component.postError).not.toBe('');
+    component.taoBaiDang();
+    expect(createWithImage).not.toHaveBeenCalled();
   });
 
   it('refreshes the product list after a post is created asynchronously', () => {

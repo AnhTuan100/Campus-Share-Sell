@@ -1,0 +1,30 @@
+Quét: frontend/src
+
+[có]    FORM
+          app/login/login.html:11:<form 
+          app/profile/profile.html:125:type="email"
+          app/register/register.html:11:<form 
+[không] TRACKING
+[có]    COMMERCE
+          app/san-pham-detail/san-pham-detail.html:71:Mua ngay
+          app/san-pham-detail/san-pham-detail.ts:272:'Đặt hàng
+[có]    AUTH
+          app/app.html:28:/login
+          app/app.html:28:Đăng nhập
+          app/app.html:29:/register
+[có]    MARKETPLACE
+          app/san-pham-detail/san-pham-detail.html:77:người bán
+          app/san-pham-detail/san-pham-detail.spec.ts:60:Người bán
+          app/san-pham-detail/san-pham-detail.spec.ts:122:Người bán
+[không] AI
+[không] AD_CLAIM
+[không] HEALTH_SUPPLEMENT
+[không] PERMISSIONS   (chỉ xét với mobile app)
+[không] SDK_TRACKING   (chỉ xét với mobile app)
+[không] ADS_SDK   (chỉ xét với mobile app)
+[không] FOREIGN_HOST
+[không] MOBILE_APP
+
+Gợi ý: mức 3, nền tảng/SaaS quy mô. Áp dụng toàn bộ 01-08
+
+LEVEL=3 AI=no FOREIGN_HOST=no APP=no TRACKING_CONSENT=none

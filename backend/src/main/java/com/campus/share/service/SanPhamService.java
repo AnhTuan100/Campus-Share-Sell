@@ -2,10 +2,16 @@ package com.campus.share.service;
 
 import com.campus.share.entity.NguoiDung;
 import com.campus.share.entity.SanPham;
+import com.campus.share.dto.SanPhamPageResponse;
 import com.campus.share.repository.GiaoDichRepository;
 import com.campus.share.repository.SanPhamRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
@@ -30,6 +36,33 @@ public class SanPhamService {
 
     public List<SanPham> getAllSanPham() {
         return sanPhamRepository.findByTrangThaiOrderByIdDesc(TRANG_THAI_AVAILABLE);
+    }
+
+    @Transactional(readOnly = true)
+    public SanPhamPageResponse getPage(int page, int size, String keyword) {
+        Pageable pageable = productPageable(page, size);
+        String search = keyword == null ? "" : keyword.trim();
+        if (search.length() > 255) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Từ khóa tìm kiếm tối đa 255 ký tự");
+        }
+        Page<SanPham> result = search.isEmpty()
+                ? sanPhamRepository.findByTrangThai(TRANG_THAI_AVAILABLE, pageable)
+                : sanPhamRepository.findByTieuDeContainingIgnoreCaseAndTrangThai(search, TRANG_THAI_AVAILABLE, pageable);
+        return SanPhamPageResponse.from(result);
+    }
+
+    @Transactional(readOnly = true)
+    public SanPhamPageResponse getMyPostsPage(int page, int size) {
+        NguoiDung user = userService.getAuthenticatedUser();
+        Pageable pageable = productPageable(page, size);
+        return SanPhamPageResponse.from(sanPhamRepository.findByNguoiDungId(user.getId(), pageable));
+    }
+
+    private Pageable productPageable(int page, int size) {
+        if (page < 0 || size < 1 || size > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Trang phải từ 0 và số sản phẩm mỗi trang từ 1 đến 100");
+        }
+        return PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"));
     }
 
     public SanPham themSanPham(SanPham sanPham) {
@@ -58,22 +91,27 @@ public class SanPhamService {
     }
 
     public SanPham capNhatSanPhamCoAnh(Long id, SanPham sanPhamMoi, MultipartFile anh) {
+        SanPham sanPhamCu = laySanPhamCoQuyenSua(id);
+        validateSanPhamPayload(sanPhamMoi, false);
+
         if (anh != null && !anh.isEmpty()) {
             String anhUrl = cloudinaryService.uploadAnh(anh);
             sanPhamMoi.setHinhAnh(anhUrl);
         } else {
-            SanPham sanPhamCu = getById(id);
             sanPhamMoi.setHinhAnh(sanPhamCu.getHinhAnh());
         }
 
-        return capNhatSanPham(id, sanPhamMoi);
+        return luuCapNhatSanPham(sanPhamCu, sanPhamMoi);
     }
 
     public SanPham capNhatSanPham(Long id, SanPham sanPhamMoi) {
-        NguoiDung nguoiDungHienTai = userService.getAuthenticatedUser();
-
+        SanPham sanPhamCu = laySanPhamCoQuyenSua(id);
         validateSanPhamPayload(sanPhamMoi, false);
+        return luuCapNhatSanPham(sanPhamCu, sanPhamMoi);
+    }
 
+    private SanPham laySanPhamCoQuyenSua(Long id) {
+        NguoiDung nguoiDungHienTai = userService.getAuthenticatedUser();
         SanPham sanPhamCu = sanPhamRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
@@ -87,6 +125,11 @@ public class SanPhamService {
             );
         }
 
+        return sanPhamCu;
+    }
+
+    private SanPham luuCapNhatSanPham(SanPham sanPhamCu, SanPham sanPhamMoi) {
+        Long id = sanPhamCu.getId();
         boolean dangDuocThue = giaoDichRepository.existsBySanPham_IdAndTrangThai(
                 id,
                 GiaoDichService.TRANG_THAI_DANG_THUE

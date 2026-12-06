@@ -7,6 +7,7 @@ import { SanPhamPayload, SanPhamService } from '../services/san-pham-service';
 import { SanPhamList } from '../san-pham-list/san-pham-list';
 import { DanhMucService } from '../services/danh-muc-service';
 import { DanhMucSanPham } from '../models/san-pham-model';
+import { productImageSelectionError } from '../models/product-image-upload';
 
 @Component({
   selector: 'app-trang-chu',
@@ -23,6 +24,7 @@ export class TrangChu implements OnInit {
   postMessage = '';
   postError = '';
   anhDaChon: File | null = null;
+  postImageError = '';
 
   createForm: SanPhamPayload = {
     tieuDe: '',
@@ -95,7 +97,11 @@ export class TrangChu implements OnInit {
 
   chonAnh(event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.anhDaChon = input.files && input.files.length > 0 ? input.files[0] : null;
+    const file = input.files?.[0] ?? null;
+    this.postImageError = productImageSelectionError(file);
+    this.postError = this.postImageError;
+    this.anhDaChon = this.postImageError ? null : file;
+    if (this.postImageError) input.value = '';
   }
 
   taoBaiDang(): void {
@@ -108,6 +114,8 @@ export class TrangChu implements OnInit {
       this.postError = 'Vui long chon anh san pham';
       return;
     }
+    const imageError = productImageSelectionError(this.anhDaChon);
+    if (imageError) { this.postError = imageError; return; }
 
     this.isCreating = true;
     this.postMessage = '';

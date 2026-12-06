@@ -1,0 +1,11 @@
+{
+  "routes": [
+    { "name": "products", "path": "/api/san-pham/page?page=0&size=12", "weight": 4 },
+    { "name": "search", "path": "/api/san-pham/page?page=0&size=12&keyword=synthetic", "weight": 2 },
+    { "name": "categories", "path": "/api/danh-muc", "weight": 1 },
+    { "name": "my-posts", "path": "/api/san-pham/my-posts/page?page=0&size=12", "authenticated": true, "weight": 1 },
+    { "name": "chat-read", "path": "/api/tin-nhan/phong-chat/{room_id}/page?size=50", "authenticated": true, "weight": 1 },
+    { "name": "chat-write", "path": "/api/tin-nhan", "method": "POST", "authenticated": true, "weight": 1,
+      "body": { "phongChatId": "{room_id}", "loaiTinNhan": "TEXT", "noiDung": "Synthetic staging load message" } }
+  ]
+}

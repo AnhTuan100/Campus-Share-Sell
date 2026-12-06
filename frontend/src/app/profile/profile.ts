@@ -179,9 +179,7 @@ export class Profile implements OnInit {
         this.isSubmitting = false;
         this.successMessage = 'Cập nhật thông tin thành công!';
         
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('tenNguoiDung', updatedProfile.tenNguoiDung);
-        }
+        this.authService.updateDisplayName(updatedProfile.tenNguoiDung);
         this.cdr.detectChanges();
       },
       error: (err) => {

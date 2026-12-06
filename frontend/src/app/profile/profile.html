@@ -11,7 +11,7 @@
     <p class="mt-3 text-muted fw-semibold">Đang tải thông tin cá nhân...</p>
   </div>
 
-  <div *ngIf="!profileLoading && !user && error" class="alert alert-danger custom-alert shadow-sm border-0 d-flex align-items-center gap-2 mb-4">
+  <div *ngIf="!profileLoading && !user && error" role="alert" class="alert alert-danger custom-alert shadow-sm border-0 d-flex align-items-center gap-2 mb-4">
     <i class="bi bi-exclamation-triangle-fill"></i>
     <div>{{ error }}</div>
     <button type="button" class="btn btn-outline-danger btn-sm ms-auto" (click)="loadProfile()">Tải lại</button>
@@ -37,11 +37,11 @@
       </div>
     </div>
 
-    <div *ngIf="error" class="alert alert-danger custom-alert shadow-sm border-0 d-flex align-items-center gap-2 mb-4">
+    <div *ngIf="error" role="alert" class="alert alert-danger custom-alert shadow-sm border-0 d-flex align-items-center gap-2 mb-4">
       <i class="bi bi-exclamation-triangle-fill"></i>
       <div>{{ error }}</div>
     </div>
-    <div *ngIf="successMessage" class="alert alert-success custom-alert shadow-sm border-0 d-flex align-items-center gap-2 mb-4">
+    <div *ngIf="successMessage" role="status" class="alert alert-success custom-alert shadow-sm border-0 d-flex align-items-center gap-2 mb-4">
       <i class="bi bi-check-circle-fill"></i>
       <div>{{ successMessage }}</div>
     </div>
@@ -116,19 +116,19 @@
               <div class="row g-4">
                 <div class="col-md-6">
                   <div class="form-floating">
-                    <input type="text" class="form-control rounded-3" id="editName" placeholder="Họ và tên" [(ngModel)]="editForm.tenNguoiDung" />
+                    <input type="text" class="form-control rounded-3" id="editName" autocomplete="name" placeholder="Họ và tên" [(ngModel)]="editForm.tenNguoiDung" />
                     <label for="editName"><i class="bi bi-person me-1"></i> Họ và tên</label>
                   </div>
                 </div>
                 <div class="col-md-6">
                   <div class="form-floating">
-                    <input type="email" class="form-control rounded-3" id="editEmail" placeholder="Email" [(ngModel)]="editForm.email" />
+                    <input type="email" class="form-control rounded-3" id="editEmail" autocomplete="email" placeholder="Email" [(ngModel)]="editForm.email" />
                     <label for="editEmail"><i class="bi bi-envelope me-1"></i> Email address</label>
                   </div>
                 </div>
                 <div class="col-md-6">
                   <div class="form-floating">
-                    <input type="text" class="form-control rounded-3" id="editPhone" placeholder="Số điện thoại" [(ngModel)]="editForm.sdt" />
+                    <input type="tel" class="form-control rounded-3" id="editPhone" autocomplete="tel" placeholder="Số điện thoại" [(ngModel)]="editForm.sdt" />
                     <label for="editPhone"><i class="bi bi-telephone me-1"></i> Số điện thoại</label>
                   </div>
                 </div>
@@ -154,11 +154,11 @@
       </div>
 
       <div *ngIf="activeTab === 'purchase'" class="tab-pane-content fade-in">
-        <div *ngIf="gdMessage" class="alert alert-success custom-alert border-0 shadow-sm d-flex align-items-center gap-2 mb-4">
+        <div *ngIf="gdMessage" role="status" class="alert alert-success custom-alert border-0 shadow-sm d-flex align-items-center gap-2 mb-4">
           <i class="bi bi-check-circle-fill"></i>
           <div>{{ gdMessage }}</div>
         </div>
-        <div *ngIf="gdError" class="alert alert-danger custom-alert border-0 shadow-sm d-flex align-items-center gap-2 mb-4">
+        <div *ngIf="gdError" role="alert" class="alert alert-danger custom-alert border-0 shadow-sm d-flex align-items-center gap-2 mb-4">
           <i class="bi bi-exclamation-octagon-fill"></i>
           <div>{{ gdError }}</div>
         </div>
@@ -218,11 +218,11 @@
       </div>
 
       <div *ngIf="activeTab === 'sales'" class="tab-pane-content fade-in">
-        <div *ngIf="gdMessage" class="alert alert-success custom-alert border-0 shadow-sm d-flex align-items-center gap-2 mb-4">
+        <div *ngIf="gdMessage" role="status" class="alert alert-success custom-alert border-0 shadow-sm d-flex align-items-center gap-2 mb-4">
           <i class="bi bi-check-circle-fill"></i>
           <div>{{ gdMessage }}</div>
         </div>
-        <div *ngIf="gdError" class="alert alert-danger custom-alert border-0 shadow-sm d-flex align-items-center gap-2 mb-4">
+        <div *ngIf="gdError" role="alert" class="alert alert-danger custom-alert border-0 shadow-sm d-flex align-items-center gap-2 mb-4">
           <i class="bi bi-exclamation-octagon-fill"></i>
           <div>{{ gdError }}</div>
         </div>

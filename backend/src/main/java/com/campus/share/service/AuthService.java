@@ -5,46 +5,52 @@ import com.campus.share.dto.LoginRequest;
 import com.campus.share.dto.LoginResponse;
 import com.campus.share.dto.RegisterRequest;
 import com.campus.share.repository.NguoiDungRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import java.util.UUID;
 
 @Service
-@RequiredArgsConstructor
 public class AuthService {
     private final NguoiDungRepository nguoiDungRepository;
     private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService;
+    private final AuthSessionService sessions;
+    private final String dummyPasswordHash;
+
+    public AuthService(NguoiDungRepository nguoiDungRepository, PasswordEncoder passwordEncoder,
+                       AuthSessionService sessions) {
+        this.nguoiDungRepository = nguoiDungRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.sessions = sessions;
+        // Also perform password verification when an account does not exist.
+        this.dummyPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
+    }
 
     public LoginResponse login(LoginRequest request) {
-        NguoiDung nguoiDung = nguoiDungRepository.findByTaiKhoan(request.getTaiKhoan())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED,
-                        "Tài khoản không tồn tại"
-                ));
-
+        var account = nguoiDungRepository.findByTaiKhoan(request.getTaiKhoan());
         boolean isPasswordCorrect = passwordEncoder.matches(
                 request.getMatKhau(),
-                nguoiDung.getMatKhau()
+                account.map(NguoiDung::getMatKhau).orElse(dummyPasswordHash)
         );
 
-        if (!isPasswordCorrect) {
+        if (account.isEmpty() || !isPasswordCorrect) {
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
-                    "Mật khẩu không đúng"
+                    "Thông tin đăng nhập không chính xác"
             );
         }
 
-        String token = jwtService.generateToken(nguoiDung);
+        NguoiDung nguoiDung = account.orElseThrow();
+        var session = sessions.create(nguoiDung);
 
         return new LoginResponse(
-                token,
+                session.secret(),
                 nguoiDung.getRole(),
                 nguoiDung.getId(),
                 nguoiDung.getTaiKhoan(),
-                nguoiDung.getTenNguoiDung()
+                nguoiDung.getTenNguoiDung(),
+                session.expiresAt().toEpochMilli()
         );
     }
 

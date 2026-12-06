@@ -1,0 +1,33 @@
+{
+  "tool": "https://github.com/mhfed/vn-law-check",
+  "retrieved_on": "2026-12-04",
+  "source_ref": "main (downloaded files, not pinned to a verified commit)",
+  "execution": "Git Bash --noprofile --norc; scan.sh text mode; local source directories only",
+  "targets": [
+    "frontend/src",
+    "backend/src/main/java"
+  ],
+  "script_sha256": "b1dae1a3580e0b53d7db9ef109fc77fc7763ae1d0b8c44b416858bee70e633a4",
+  "files": {
+    "DISCLAIMER.md": "84f243483c0beb3ae0cdb476b3fa1b9d5e8afbc2362093d329e8bfa5661a7d13",
+    "examples/sample-audit-report.md": "c9804b97b6d5c3f90deb70cd05c34c0e93d323ed3ec7d93c62822ac7595e181d",
+    "references/00-triage.md": "476cb63b67b80361919c050c82f436f5a730e725ebaafe9a1f11ab35ea9d06cd",
+    "references/01-personal-data-protection.md": "98067965579da727e5d483f182f45dcdd5ec1bf097e63c44910b7c6d6a9f5285",
+    "references/02-ecommerce.md": "75ad7f514f4a2b1e22edadc69754b43bc753c8b7427c1511817bc62ef4b5700b",
+    "references/03-cybersecurity.md": "6ad84a68dae76c14d0382068ebdc4f2e18260ef7010ad0573e5a20f9c3f3ff0a",
+    "references/04-consumer-protection.md": "59d441c33d9e65c2e5c013a86766eaf92171f36546f47b48fd8de50798a2584a",
+    "references/05-advertising.md": "6e635420871554c7c11a54acfe52aa2cf353deca510bb0b729fc04a732558c97",
+    "references/06-electronic-transactions.md": "52587745bd00149fa4b9f46a7fdd17c3ded1c5009f115c3ebdd0c53c1a9b106f",
+    "references/07-ai-transparency.md": "8da1c6ef9a4de7a67b0683d91686a412dd98054918205d440cd40b0b222eb7ec",
+    "scripts/scan.sh": "b1dae1a3580e0b53d7db9ef109fc77fc7763ae1d0b8c44b416858bee70e633a4",
+    "sources/legal-references.md": "f214ca48641f3ec11fc10b865aec2f44570dfe316bd67c75d76f958198a83190"
+  },
+  "safety_review": "Reviewed full scan.sh before execution. Directory mode uses local grep/find/awk/head/sed/cut; no URL target, no network branch, no JSON helper, no tracking awk branch because TRACKING=false. No installer, hooks, dependencies, credential files or external database used.",
+  "limitations": [
+    "Heuristic detection only",
+    "Tests are included by upstream scanner and were manually distinguished from application code",
+    "Config/build/deployment and runtime network not scanned",
+    "FOREIGN_HOST=false does not rule out third-party data processing",
+    "No code uploaded to external audit service"
+  ]
+}

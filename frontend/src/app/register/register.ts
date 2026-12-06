@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -27,7 +27,8 @@ export class Register {
 
   constructor(
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private readonly changeDetector: ChangeDetectorRef
   ) { }
 
   register(): void {
@@ -39,11 +40,13 @@ export class Register {
       next: () => {
         this.isLoading = false;
         this.authMessage = 'Đăng ký thành công! Đang chuyển hướng...';
+        this.changeDetector.markForCheck();
         this.router.navigate(['/login']);
       },
       error: (err: any) => {
         this.isLoading = false;
         this.authError = err?.error?.message ?? err?.message ?? 'Đăng ký thất bại. Vui lòng thử lại.';
+        this.changeDetector.markForCheck();
       },
     });
   }

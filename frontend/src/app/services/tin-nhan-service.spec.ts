@@ -32,6 +32,14 @@ describe('TinNhanService', () => {
 
     expect(httpService.get).toHaveBeenCalledWith('tin-nhan/phong-chat/7');
   });
+  it('uses the bounded cursor endpoint for latest and incremental pages', () => {
+    service.layTrang(7).subscribe();
+    expect(httpService.get).toHaveBeenLastCalledWith('tin-nhan/phong-chat/7/page?size=50');
+    service.layTrang(7, { afterId: 0, size: 25 }).subscribe();
+    expect(httpService.get).toHaveBeenLastCalledWith('tin-nhan/phong-chat/7/page?size=25&afterId=0');
+    service.layTrang(7, { beforeId: 99 }).subscribe();
+    expect(httpService.get).toHaveBeenLastCalledWith('tin-nhan/phong-chat/7/page?size=50&beforeId=99');
+  });
 
   it('sends a text message payload', () => {
     service.guiTinNhanText(7, 'Xin chào').subscribe();

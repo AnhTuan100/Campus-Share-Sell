@@ -9,3 +9,24 @@ h3 {
     font-weight: 700;
     color: #212529;
 }
+
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.navbar-toggler:focus-visible,
+a:focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .product-card,
+    .image-container img {
+        transition: none !important;
+    }
+
+    .product-card:hover,
+    .product-card:hover .image-container img {
+        transform: none !important;
+    }
+}

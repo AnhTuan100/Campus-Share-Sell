@@ -5,38 +5,46 @@
         <div class="card-body p-4">
           <h3 class="card-title mb-4 text-center text-primary fw-bold">Đăng Nhập</h3>
           
-          <div *ngIf="authMessage" class="alert alert-success shadow-sm">{{ authMessage }}</div>
-          <div *ngIf="authError" class="alert alert-danger shadow-sm">{{ authError }}</div>
+          <div *ngIf="authMessage" class="alert alert-success shadow-sm" role="status">{{ authMessage }}</div>
+          <div *ngIf="authError" class="alert alert-danger shadow-sm" role="alert">{{ authError }}</div>
 
           <form #loginF="ngForm" (ngSubmit)="loginF.valid && login()">
             <div class="mb-3">
-              <label class="form-label fw-semibold">Tài khoản</label>
+              <label for="login-account" class="form-label fw-semibold">Tài khoản</label>
               <input 
                 type="text" 
                 class="form-control" 
                 placeholder="Nhập tài khoản của bạn" 
                 name="taiKhoan"
+                id="login-account"
+                autocomplete="username"
+                [attr.aria-invalid]="taiKhoan.invalid && (taiKhoan.dirty || taiKhoan.touched) ? true : null"
+                [attr.aria-describedby]="taiKhoan.invalid && (taiKhoan.dirty || taiKhoan.touched) ? 'login-account-error' : null"
                 #taiKhoan="ngModel"
                 required
                 [(ngModel)]="loginForm.taiKhoan" 
               />
-              <div *ngIf="taiKhoan.invalid && (taiKhoan.dirty || taiKhoan.touched)" class="text-danger small mt-1">
+              <div id="login-account-error" *ngIf="taiKhoan.invalid && (taiKhoan.dirty || taiKhoan.touched)" class="text-danger small mt-1">
                 Tài khoản không được để trống
               </div>
             </div>
             
             <div class="mb-4">
-              <label class="form-label fw-semibold">Mật khẩu</label>
+              <label for="login-password" class="form-label fw-semibold">Mật khẩu</label>
               <input 
                 type="password" 
                 class="form-control" 
                 placeholder="Nhập mật khẩu" 
                 name="matKhau"
+                id="login-password"
+                autocomplete="current-password"
+                [attr.aria-invalid]="matKhau.invalid && (matKhau.dirty || matKhau.touched) ? true : null"
+                [attr.aria-describedby]="matKhau.invalid && (matKhau.dirty || matKhau.touched) ? 'login-password-error' : null"
                 #matKhau="ngModel"
                 required
                 [(ngModel)]="loginForm.matKhau" 
               />
-              <div *ngIf="matKhau.invalid && (matKhau.dirty || matKhau.touched)" class="text-danger small mt-1">
+              <div id="login-password-error" *ngIf="matKhau.invalid && (matKhau.dirty || matKhau.touched)" class="text-danger small mt-1">
                 Mật khẩu không được để trống
               </div>
             </div>

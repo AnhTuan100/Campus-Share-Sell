@@ -12,7 +12,7 @@ export interface RegisterRequest {
 }
 
 export interface LoginResponse {
-  token: string;
+  expiresAt: number;
   role: string;
   id: number;
   taiKhoan: string;

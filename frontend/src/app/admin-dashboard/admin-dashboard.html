@@ -9,8 +9,8 @@
     </button>
   </div>
 
-  <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
-  <div *ngIf="isLoading" class="alert alert-info">Đang tải thống kê...</div>
+  <div *ngIf="errorMessage" class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+  <div *ngIf="isLoading" class="alert alert-info" role="status">Đang tải thống kê...</div>
 
   <section *ngIf="thongKe" class="row g-3">
     <div class="col-12 col-md-6 col-xl-3">

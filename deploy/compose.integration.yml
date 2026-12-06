@@ -1,0 +1,17 @@
+name: campus-share-integration
+services:
+  database:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: campus_share_ci
+      POSTGRES_USER: campus_share_ci
+      POSTGRES_PASSWORD: ${POSTGRES_TEST_PASSWORD:?Set a temporary test-only password}
+    ports:
+      - "127.0.0.1:5432:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campus_share_ci -d campus_share_ci"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

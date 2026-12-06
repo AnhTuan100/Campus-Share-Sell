@@ -53,6 +53,7 @@ class TinNhanServiceTest {
         phongChat.setNguoiBanId(55L);
 
         when(phongChatRepository.findById(7L)).thenReturn(Optional.of(phongChat));
+        when(phongChatRepository.findLockedById(7L)).thenReturn(Optional.of(phongChat));
         when(tinNhanRepository.save(any(TinNhan.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         TinNhanService service = new TinNhanService(
@@ -77,7 +78,7 @@ class TinNhanServiceTest {
         TinNhan tinNhan = new TinNhan(7L, 44L, LoaiTinNhan.TEXT, "Xin chao");
 
         when(phongChatRepository.findById(7L)).thenReturn(Optional.of(phongChat));
-        when(tinNhanRepository.findByPhongChatIdOrderByThoiGianGuiAsc(7L))
+        when(tinNhanRepository.findByPhongChatIdOrderByIdDesc(7L, org.springframework.data.domain.PageRequest.of(0, 51)))
                 .thenReturn(List.of(tinNhan));
 
         TinNhanService service = new TinNhanService(
@@ -86,9 +87,9 @@ class TinNhanServiceTest {
                 userService
         );
 
-        List<TinNhan> ketQua = service.layTinNhanTheoPhongChat(7L);
+        var ketQua = service.layTinNhanTheoPhongChat(7L);
 
-        assertThat(ketQua).containsExactly(tinNhan);
+        assertThat(ketQua).extracting("noiDung").containsExactly("Xin chao");
     }
 
     @Test

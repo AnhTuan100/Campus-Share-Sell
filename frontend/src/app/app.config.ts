@@ -1,4 +1,5 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { AuthService } from './services/auth-service';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 
@@ -10,6 +11,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideClientHydration(withHttpTransferCacheOptions({ includePostRequests: false })),
-    provideHttpClient(withFetch())
+    provideHttpClient(withFetch()),
+    provideAppInitializer(() => inject(AuthService).restoreSession())
   ]
 };

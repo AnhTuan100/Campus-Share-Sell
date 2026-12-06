@@ -5,8 +5,8 @@
     </button>
   </div>
 
-  <div *ngIf="actionMessage" class="alert alert-success">{{ actionMessage }}</div>
-  <div *ngIf="actionError" class="alert alert-danger">{{ actionError }}</div>
+  <div *ngIf="actionMessage" class="alert alert-success" role="status">{{ actionMessage }}</div>
+  <div *ngIf="actionError" class="alert alert-danger" role="alert">{{ actionError }}</div>
 
   <div class="row g-5">
     <div class="col-md-6">
@@ -126,20 +126,20 @@
       <div *ngIf="isEditMode" class="card border-0 shadow-sm p-4">
         <h4 class="mb-3">Chỉnh sửa bài đăng</h4>
         <div class="mb-3">
-          <label class="form-label">Tiêu đề</label>
-          <input class="form-control" [(ngModel)]="editPayload.tieuDe" />
+          <label for="edit-product-title" class="form-label">Tiêu đề</label>
+          <input id="edit-product-title" class="form-control" [(ngModel)]="editPayload.tieuDe" />
         </div>
         <div class="mb-3">
-          <label class="form-label">Mô tả</label>
-          <textarea rows="4" class="form-control" [(ngModel)]="editPayload.moTa"></textarea>
+          <label for="edit-product-description" class="form-label">Mô tả</label>
+          <textarea id="edit-product-description" rows="4" class="form-control" [(ngModel)]="editPayload.moTa"></textarea>
         </div>
         <div class="mb-3">
-          <label class="form-label">Giá</label>
-          <input type="number" class="form-control" [(ngModel)]="editPayload.gia" />
+          <label for="edit-product-price" class="form-label">Giá</label>
+          <input id="edit-product-price" type="number" class="form-control" [(ngModel)]="editPayload.gia" />
         </div>
         <div class="mb-3">
-          <label class="form-label">Danh mục</label>
-          <select class="form-select" [(ngModel)]="danhMucId">
+          <label for="edit-product-category" class="form-label">Danh mục</label>
+          <select id="edit-product-category" class="form-select" [(ngModel)]="danhMucId">
             <option [ngValue]="null">-- Chọn danh mục --</option>
             <option *ngFor="let dm of danhSachDanhMuc" [ngValue]="dm.id">
               {{ dm.tenDanhMuc }}
@@ -147,32 +147,42 @@
           </select>
         </div>
         <div class="mb-3">
-          <label class="form-label">Loại</label>
-          <select class="form-select" [(ngModel)]="editPayload.loai" (ngModelChange)="dongBoTrangThaiTheoLoai()">
+          <label for="edit-product-type" class="form-label">Loại</label>
+          <select id="edit-product-type" class="form-select" [(ngModel)]="editPayload.loai" (ngModelChange)="dongBoTrangThaiTheoLoai()">
             <option value="SALE">Thanh lý</option>
             <option value="RENT">Cho thuê</option>
           </select>
         </div>
         <div class="mb-3">
-          <label class="form-label">Trạng thái</label>
-          <select class="form-select" [(ngModel)]="editPayload.trangThai">
+          <label for="edit-product-status" class="form-label">Trạng thái</label>
+          <select id="edit-product-status" class="form-select" [(ngModel)]="editPayload.trangThai">
             <option value="AVAILABLE">Còn hàng</option>
             <option value="RENTED" *ngIf="editPayload.loai === 'RENT'">Đã cho thuê</option>
             <option value="SOLD" *ngIf="editPayload.loai === 'SALE'">Đã bán</option>
           </select>
         </div>
         <div class="mb-4">
-          <label class="form-label">Ảnh sản phẩm mới</label>
+          <label for="edit-product-image" class="form-label">Ảnh sản phẩm mới</label>
           <input
+            id="edit-product-image"
+            #editImageInput
+            [attr.aria-describedby]="imageSelectionError ? 'edit-product-image-hint edit-product-image-limits edit-product-image-error' : 'edit-product-image-hint edit-product-image-limits'"
+            [attr.aria-invalid]="imageSelectionError ? true : null"
             type="file"
+            [disabled]="isSubmitting"
             class="form-control"
-            accept="image/*"
+            accept="image/jpeg,image/png"
             (change)="chonAnhMoi($event)"
           />
-          <div class="form-text" *ngIf="!anhMoi">
+          <div id="edit-product-image-limits" class="form-text">JPEG hoặc PNG tĩnh, tối đa 5 MB; 8192 px mỗi chiều và 16 triệu pixel.</div>
+          <div *ngIf="imageSelectionError" id="edit-product-image-error" class="text-danger small mt-1">{{ imageSelectionError }}</div>
+          <button type="button" class="btn btn-outline-secondary mt-2" style="min-height: 44px" *ngIf="anhMoi || imageSelectionError"
+            [disabled]="isSubmitting"
+            (click)="boAnhMoi(); editImageInput.value = ''">Giữ ảnh hiện tại</button>
+          <div id="edit-product-image-hint" class="form-text" *ngIf="!anhMoi">
             Không chọn ảnh mới thì hệ thống giữ ảnh hiện tại.
           </div>
-          <div class="text-success small mt-1" *ngIf="anhMoi">
+          <div id="edit-product-image-hint" class="text-success small mt-1" *ngIf="anhMoi">
             Đã chọn: {{ anhMoi.name }}
           </div>
         </div>
@@ -201,5 +211,5 @@
       Quay lại
     </button>
   </div>
-  <div class="alert alert-danger">{{ actionError || 'Không tải được chi tiết sản phẩm' }}</div>
+  <div class="alert alert-danger" role="alert">{{ actionError || 'Không tải được chi tiết sản phẩm' }}</div>
 </div>

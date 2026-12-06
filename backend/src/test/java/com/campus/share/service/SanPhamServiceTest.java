@@ -35,7 +35,7 @@ class SanPhamServiceTest {
         SanPhamRepository sanPhamRepository = mock(SanPhamRepository.class);
         GiaoDichRepository giaoDichRepository = mock(GiaoDichRepository.class);
         UserService userService = new UserService(mock(NguoiDungRepository.class));
-        CloudinaryService cloudinaryService = new CloudinaryService();
+        CloudinaryService cloudinaryService = new CloudinaryService(new ImageUploadValidator(), mock(CloudinaryUploadClient.class));
         GiaoDichService giaoDichService = new GiaoDichService(
                 giaoDichRepository,
                 sanPhamRepository,
@@ -70,7 +70,7 @@ class SanPhamServiceTest {
         NguoiDungRepository nguoiDungRepository = mock(NguoiDungRepository.class);
         UserService userService = new UserService(nguoiDungRepository);
         MockMultipartFile[] anhDaUpload = new MockMultipartFile[1];
-        CloudinaryService cloudinaryService = new CloudinaryService() {
+        CloudinaryService cloudinaryService = new CloudinaryService(new ImageUploadValidator(), mock(CloudinaryUploadClient.class)) {
             @Override
             public String uploadAnh(org.springframework.web.multipart.MultipartFile anh) {
                 anhDaUpload[0] = (MockMultipartFile) anh;

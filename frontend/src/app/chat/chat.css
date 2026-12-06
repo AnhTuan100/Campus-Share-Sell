@@ -13,7 +13,7 @@
   flex-direction: column;
   margin: 0 auto;
   max-width: 860px;
-  min-height: 72vh;
+  height: clamp(420px, 78dvh, 860px);
   overflow: hidden;
 }
 
@@ -21,6 +21,7 @@
   align-items: center;
   border-bottom: 1px solid #e5e7eb;
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
   padding: 18px 20px;
 }
@@ -38,6 +39,7 @@
 }
 
 .message-list {
+  min-height: 0;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -78,8 +80,16 @@
   color: #fff;
 }
 
-.message-row.mine .message-bubble a {
-  color: #fff;
+.message-bubble .location-link {
+  align-items: center;
+  background: #fff;
+  color: #0f172a;
+  display: inline-flex;
+  min-height: 44px;
+}
+
+.message-row.mine .location-link:focus-visible {
+  outline-color: #fff;
 }
 
 .chat-compose {
@@ -89,6 +99,14 @@
   gap: 10px;
   grid-template-columns: auto 1fr auto;
   padding: 14px;
+}
+
+.chat-input {
+  min-width: 0;
+}
+
+.chat-compose .btn {
+  min-height: 44px;
 }
 
 @media (max-width: 640px) {

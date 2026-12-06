@@ -1,8 +1,8 @@
-import { ChangeDetectorRef, Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { Observable } from 'rxjs';
-import { SanPham } from '../models/san-pham-model';
+import { Subscription } from 'rxjs';
+import { SanPhamListItem } from '../models/san-pham-model';
 import { AuthService } from '../services/auth-service';
 import { SanPhamService } from '../services/san-pham-service';
 
@@ -12,16 +12,23 @@ import { SanPhamService } from '../services/san-pham-service';
   templateUrl: './san-pham-list.html',
   styleUrl: './san-pham-list.css',
 })
-export class SanPhamList implements OnInit, OnChanges {
+export class SanPhamList implements OnInit, OnChanges, OnDestroy {
   @Input() reloadTrigger = 0;
   @Input() mode: 'all' | 'my-posts' = 'all';
 
-  danhSach: SanPham[] = [];
+  danhSach: SanPhamListItem[] = [];
+  readonly pageSize = 12;
+  page = 0;
+  totalItems = 0;
+  totalPages = 0;
   isLoading = false;
+  isDeleting = false;
   isSearched = false;
   actionMessage = '';
   actionError = '';
   private currentKeyword = '';
+  private loadSubscription?: Subscription;
+  private deleteSubscription?: Subscription;
 
   constructor(
     private spService: SanPhamService,
@@ -34,24 +41,43 @@ export class SanPhamList implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['reloadTrigger'] && !changes['reloadTrigger'].firstChange) {
+    if ((changes['reloadTrigger'] && !changes['reloadTrigger'].firstChange)
+      || (changes['mode'] && !changes['mode'].firstChange)) {
       this.loadSanPham();
     }
+  }
+
+  ngOnDestroy(): void {
+    this.loadSubscription?.unsubscribe();
+    this.deleteSubscription?.unsubscribe();
   }
 
   loadSanPham(): void {
     this.isSearched = false;
     this.currentKeyword = '';
-    this.loadFromRequest(this.getDefaultRequest());
+    this.loadPage(0);
   }
 
   searchSanPham(keyword: string): void {
     this.currentKeyword = keyword.trim();
-    this.isSearched = true;
-    this.loadFromRequest(this.spService.search(this.currentKeyword), true);
+    this.isSearched = this.currentKeyword.length > 0;
+    this.loadPage(0);
   }
 
-  canManagePost(sp: SanPham): boolean {
+  goToPage(page: number): void {
+    if (!Number.isInteger(page) || page < 0 || page >= this.totalPages || this.isLoading || this.isDeleting) {
+      return;
+    }
+    this.loadPage(page);
+  }
+
+  retryPage(): void {
+    if (!this.isLoading && !this.isDeleting) {
+      this.loadPage(this.page);
+    }
+  }
+
+  canManagePost(sp: SanPhamListItem): boolean {
     if (!this.authService.isLoggedIn()) {
       return false;
     }
@@ -62,7 +88,10 @@ export class SanPhamList implements OnInit, OnChanges {
     return userId !== null && sp.nguoiDung?.id === userId;
   }
 
-  xoaSanPham(sp: SanPham): void {
+  xoaSanPham(sp: SanPhamListItem): void {
+    if (this.isLoading || this.isDeleting) {
+      return;
+    }
     if (!this.canManagePost(sp)) {
       this.actionError = 'Bạn không có quyền xóa bài đăng này';
       return;
@@ -75,69 +104,54 @@ export class SanPhamList implements OnInit, OnChanges {
       }
     }
 
-    this.spService.delete(sp.id).subscribe({
+    this.isDeleting = true;
+    this.deleteSubscription = this.spService.delete(sp.id).subscribe({
       next: () => {
-        this.reloadCurrentList('Đã xóa bài đăng thành công');
+        this.isDeleting = false;
+        this.loadPage(this.page, 'Đã xóa bài đăng thành công');
       },
       error: (err) => {
+        this.isDeleting = false;
         this.actionError = err?.message ?? 'Xóa bài đăng thất bại';
+        this.cdr.detectChanges();
       },
     });
   }
 
-  private loadFromRequest(request: Observable<SanPham[]>, keepSearchState = false): void {
+  private loadPage(page: number, successMessage = ''): void {
+    this.loadSubscription?.unsubscribe();
+    const subscription = new Subscription();
+    this.loadSubscription = subscription;
     this.isLoading = true;
     this.actionMessage = '';
     this.actionError = '';
 
-    request.subscribe({
-      next: (danhSachSanPham) => {
-        this.danhSach = danhSachSanPham;
-        this.isLoading = false;
-        if (!keepSearchState) {
-          this.isSearched = false;
+    const request = this.mode === 'my-posts'
+      ? this.spService.getMyPostsPage(page, this.pageSize)
+      : this.spService.getPage(page, this.pageSize, this.currentKeyword);
+    subscription.add(request.subscribe({
+      next: (result) => {
+        if (result.items.length === 0 && page > 0 && result.totalPages <= page) {
+          this.loadPage(Math.max(0, result.totalPages - 1), successMessage);
+          return;
         }
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        this.actionError = err?.message ?? 'Không thể tải danh sách sản phẩm';
-        this.isLoading = false;
-        this.cdr.detectChanges();
-      },
-    });
-  }
-
-  private reloadCurrentList(successMessage: string): void {
-    this.isLoading = true;
-    this.actionError = '';
-    this.actionMessage = '';
-
-    this.getCurrentRequest().subscribe({
-      next: (danhSachSanPham) => {
-        this.danhSach = danhSachSanPham;
+        this.danhSach = result.items;
+        this.page = result.page;
+        this.totalItems = result.totalItems;
+        this.totalPages = result.totalPages;
         this.isLoading = false;
         this.actionMessage = successMessage;
         this.cdr.detectChanges();
       },
       error: (err) => {
+        this.actionError = err?.message ?? 'Không thể tải danh sách sản phẩm';
+        this.page = page;
+        this.danhSach = [];
+        this.totalItems = 0;
+        this.totalPages = 0;
         this.isLoading = false;
-        this.actionError = err?.message ?? 'Không thể tải lại danh sách sản phẩm';
         this.cdr.detectChanges();
       },
-    });
-  }
-
-  private getCurrentRequest(): Observable<SanPham[]> {
-    if (this.mode !== 'my-posts' && this.isSearched) {
-      return this.spService.search(this.currentKeyword);
-    }
-
-    return this.getDefaultRequest();
-  }
-
-  private getDefaultRequest(): Observable<SanPham[]> {
-    return this.mode === 'my-posts'
-      ? this.spService.getMyPosts()
-      : this.spService.getAllSanPham();
+    }));
   }
 }

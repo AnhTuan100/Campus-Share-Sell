@@ -3,14 +3,23 @@
     <header class="chat-header">
       <a routerLink="/" class="btn btn-outline-secondary rounded-pill px-3">Trang chủ</a>
       <div>
-        <h1>Chat với người bán</h1>
+        <h1>Trao đổi về sản phẩm</h1>
         <p>Phòng chat #{{ phongChatId }}</p>
       </div>
     </header>
 
-    <div *ngIf="errorMessage()" class="alert alert-danger">{{ errorMessage() }}</div>
+    <div role="alert" aria-atomic="true" class="alert alert-danger" [hidden]="!errorMessage()">{{ errorMessage() }}</div>
 
-    <section class="message-list" aria-label="Danh sách tin nhắn">
+    <div class="d-flex flex-wrap gap-2 px-3 py-2" aria-label="Điều hướng lịch sử chat">
+      <button type="button" class="btn btn-outline-secondary" style="min-height: 44px"
+        [disabled]="!hasOlder() || isLoadingOlder() || isLoading() || isSendingText() || isSendingLocation()"
+        (click)="taiTinCu()">{{ isLoadingOlder() ? 'Đang tải tin cũ...' : 'Xem tin cũ' }}</button>
+      <button type="button" class="btn btn-outline-primary" style="min-height: 44px"
+        [disabled]="isLoading() || isLoadingOlder() || isSendingText() || isSendingLocation()"
+        (click)="veTinMoiNhat()">Về tin mới nhất</button>
+    </div>
+    <p *ngIf="historyMode()" role="status" class="px-3 text-muted">Đang xem lịch sử. Về tin mới nhất để tiếp tục nhận và gửi tin nhắn.</p>
+    <section #messageList class="message-list" aria-label="Danh sách tin nhắn" [attr.aria-busy]="isLoading() || isLoadingOlder()">
       <div *ngIf="isLoading()" class="text-center text-muted py-4">
         Đang tải tin nhắn...
       </div>
@@ -20,8 +29,9 @@
       </div>
 
       <div
-        *ngFor="let tinNhan of danhSachTinNhan()"
+        *ngFor="let tinNhan of danhSachTinNhan(); trackBy: trackTinNhan"
         class="message-row"
+        [attr.data-message-id]="tinNhan.id"
         [class.mine]="laTinNhanCuaToi(tinNhan)"
       >
         <div class="message-bubble">
@@ -29,12 +39,12 @@
             <div class="fw-semibold mb-2">Tin nhắn vị trí</div>
             <a
               *ngIf="tinNhan.viDo !== null && tinNhan.viDo !== undefined && tinNhan.kinhDo !== null && tinNhan.kinhDo !== undefined"
-              class="btn btn-sm btn-light rounded-pill"
+              class="btn btn-sm btn-light rounded-pill location-link"
               [href]="googleMapsUrl(tinNhan)"
               target="_blank"
               rel="noopener noreferrer"
             >
-              Xem vị trí
+              Xem vị trí <span class="visually-hidden">(mở trong tab mới)</span>
             </a>
           </ng-container>
 
@@ -49,28 +59,37 @@
       <button
         type="button"
         class="btn btn-outline-primary rounded-pill"
-        [disabled]="isSendingLocation()"
+        [disabled]="isSendingLocation() || historyMode() || !ready()"
         (click)="guiViTri()"
       >
-        Gửi vị trí
+        {{ isSendingLocation() ? 'Đang gửi vị trí...' : 'Gửi vị trí' }}
       </button>
 
-      <input
-        type="text"
-        class="form-control"
-        placeholder="Nhập tin nhắn..."
-        [ngModel]="noiDungMoi()"
-        (ngModelChange)="noiDungMoi.set($event)"
-        (keyup.enter)="guiTinNhan()"
-      />
+      <div class="chat-input">
+        <label for="chat-message" class="form-label mb-1">Tin nhắn</label>
+        <input
+          id="chat-message"
+          type="text"
+          [disabled]="historyMode() || !ready()"
+          class="form-control"
+          placeholder="Nhập tin nhắn..."
+          [attr.maxlength]="maxMessageLength"
+          aria-describedby="chat-message-hint"
+          [attr.aria-invalid]="noiDungMoi().trim().length > maxMessageLength ? true : null"
+          [ngModel]="noiDungMoi()"
+          (ngModelChange)="noiDungMoi.set($event)"
+          (keyup.enter)="guiTinNhan()"
+        />
+        <small id="chat-message-hint" class="text-muted">Tối đa 5.000 ký tự.</small>
+      </div>
 
       <button
         type="button"
         class="btn btn-primary rounded-pill px-4"
-        [disabled]="isSendingText() || !noiDungMoi().trim()"
+        [disabled]="isSendingText() || historyMode() || !ready() || !noiDungMoi().trim() || noiDungMoi().trim().length > maxMessageLength"
         (click)="guiTinNhan()"
       >
-        Gửi
+        {{ isSendingText() ? 'Đang gửi...' : 'Gửi' }}
       </button>
     </footer>
   </div>

@@ -10,6 +10,7 @@ import { DanhMucService } from '../services/danh-muc-service';
 import { DanhMucSanPham } from '../models/san-pham-model';
 import { PhongChatService } from '../services/phong-chat-service';
 import { PhongChatNguoiMua } from '../models/chat-model';
+import { productImageSelectionError } from '../models/product-image-upload';
 
 @Component({
   selector: 'app-san-pham-detail',
@@ -37,6 +38,7 @@ export class SanPhamDetail implements OnInit, OnDestroy {
   danhSachPhongChatNguoiMua: PhongChatNguoiMua[] = [];
   danhMucId: number | null = null;
   anhMoi: File | null = null;
+  imageSelectionError = '';
 
   editPayload: SanPhamPayload = {
     tieuDe: '',
@@ -166,7 +168,7 @@ export class SanPhamDetail implements OnInit, OnDestroy {
       hinhAnh: this.sanPham.hinhAnh,
       danhMuc: this.sanPham.danhMuc,
     };
-    this.anhMoi = null;
+    this.boAnhMoi();
     this.isEditMode = true;
     this.dongBoTrangThaiTheoLoai();
     this.actionError = '';
@@ -175,19 +177,31 @@ export class SanPhamDetail implements OnInit, OnDestroy {
 
   huyChinhSua(): void {
     this.isEditMode = false;
-    this.anhMoi = null;
+    this.boAnhMoi();
     this.xoaQueryParamEdit();
   }
 
   chonAnhMoi(event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.anhMoi = input.files && input.files.length > 0 ? input.files[0] : null;
+    const file = input.files?.[0] ?? null;
+    this.imageSelectionError = productImageSelectionError(file);
+    this.actionError = this.imageSelectionError;
+    this.anhMoi = this.imageSelectionError ? null : file;
+    if (this.imageSelectionError) input.value = '';
+  }
+
+  boAnhMoi(): void {
+    this.anhMoi = null;
+    this.imageSelectionError = '';
+    this.actionError = '';
   }
 
   luuChinhSua(): void {
     if (!this.sanPham || !this.canManagePost() || this.isSubmitting) {
       return;
     }
+    const imageError = this.imageSelectionError || productImageSelectionError(this.anhMoi);
+    if (imageError) { this.actionError = imageError; return; }
 
     this.isSubmitting = true;
     this.actionError = '';
@@ -206,11 +220,13 @@ export class SanPhamDetail implements OnInit, OnDestroy {
         this.isSubmitting = false;
         this.anhMoi = null;
         this.actionMessage = 'Đã cập nhật bài đăng thành công';
+        this.cdr.markForCheck();
         this.xoaQueryParamEdit();
       },
       error: (err) => {
         this.isSubmitting = false;
         this.actionError = err?.message ?? 'Cập nhật bài đăng thất bại';
+        this.cdr.markForCheck();
       },
     });
   }

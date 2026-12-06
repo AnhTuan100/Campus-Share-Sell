@@ -7,7 +7,7 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "tin_nhan")
+@Table(name = "tin_nhan", indexes = @Index(name = "ix_tin_nhan_room_id", columnList = "phong_chat_id,id"))
 @Getter @Setter
 public class TinNhan {
 

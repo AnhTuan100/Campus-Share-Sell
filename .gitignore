@@ -17,17 +17,21 @@ frontend/dist/
 frontend/.angular/
 frontend/coverage/
 frontend/.vscode/
+__pycache__/
 
 # ========================
 # Environment / Secrets
 # ========================
 .env
 .env.*
-backend/.env
-frontend/.env
-frontend/.env.*
-backend/src/main/resources/application-local.properties
-backend/src/main/resources/application-secret.properties
+*.env
+*.env.*
+!.env.example
+!.env.*.example
+!*.env.example
+!*.env.*.example
+backend/src/main/resources/application-local*.properties
+backend/src/main/resources/application-secret*.properties
 # Never commit real credentials — use .example template only
 
 # ========================
@@ -41,6 +45,8 @@ backend/src/main/resources/application-secret.properties
 *.iws
 .classpath
 .project
+out/
+*.class
 
 # ========================
 # Logs
@@ -55,4 +61,12 @@ yarn-error.log*
 # ========================
 .DS_Store
 Thumbs.db
-.github/
+~$*.docx
+# Keep local IDE upgrade reports private; version CI workflows normally.
+.github/java-upgrade/
+.github/modernize/
+
+/.understand-anything/
+/.grapuco/
+/.run/
+/.archify/

@@ -55,7 +55,7 @@ class PhongChatServiceTest {
         TaoPhongChatRequest request = new TaoPhongChatRequest();
         request.setSanPhamId(10L);
 
-        when(sanPhamRepository.findById(10L)).thenReturn(Optional.of(sanPham));
+        when(sanPhamRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(sanPham));
         when(phongChatRepository.findBySanPhamIdAndNguoiMuaIdAndNguoiBanId(10L, 30L, 20L))
                 .thenReturn(Optional.empty());
         when(phongChatRepository.save(any(PhongChat.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -99,7 +99,7 @@ class PhongChatServiceTest {
 
         when(sanPhamRepository.findById(10L)).thenReturn(Optional.of(sanPham));
         when(phongChatRepository.findBySanPhamId(10L)).thenReturn(List.of(phongChat));
-        when(nguoiDungRepository.findById(30L)).thenReturn(Optional.of(nguoiMua));
+        when(nguoiDungRepository.findAllById(List.of(30L))).thenReturn(List.of(nguoiMua));
 
         PhongChatService service = new PhongChatService(
                 phongChatRepository,

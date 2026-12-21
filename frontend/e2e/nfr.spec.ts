@@ -94,9 +94,11 @@ test('unknown-account and wrong-password messages match', async ({ page }) => {
 });
 
 test('product paging, search and detail navigation use real API data', async ({ page }) => {
+  const started = Date.now();
   await page.goto('/');
   const cards = page.locator('app-san-pham-list .product-card');
   await expect(cards).toHaveCount(12);
+  console.log('Home navigation through 12 product cards (ms)', Date.now() - started);
   const firstTitle = await cards.first().locator('.card-title').textContent();
   await page.getByRole('button', { name: 'Trang sau', exact: true }).click();
   await expect(cards.first().locator('.card-title')).not.toHaveText(firstTitle ?? '');

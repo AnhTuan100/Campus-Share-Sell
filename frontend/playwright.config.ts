@@ -17,7 +17,7 @@ export default defineConfig({
   reporter: [['list'], ['json', { outputFile: '.angular/nfr-e2e-report.json' }]],
   use: {
     baseURL: 'http://127.0.0.1:14200',
-    channel: 'msedge',
+    channel: process.env['GITHUB_ACTIONS'] === 'true' ? 'chrome' : 'msedge',
     headless: true,
     trace: 'off',
     screenshot: 'only-on-failure',

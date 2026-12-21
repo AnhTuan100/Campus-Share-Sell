@@ -1,5 +1,6 @@
 package com.campus.share.entity;
 
+import com.fasterxml.jackson.annotation.JsonIncludeProperties;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -23,10 +24,12 @@ public class GiaoDich {
 
     @ManyToOne
     @JoinColumn(name = "san_pham_id", nullable = false)
+    @JsonIncludeProperties({"id", "tieuDe", "hinhAnh", "gia", "loai", "trangThai"})
     private SanPham sanPham;
 
     @ManyToOne
     @JoinColumn(name = "nguoi_mua_id", nullable = false)
+    @JsonIncludeProperties({"id", "tenNguoiDung"})
     private NguoiDung nguoiMua;
 
     @Column(name = "ngay_bat_dau")

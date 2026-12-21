@@ -168,10 +168,11 @@ public class SanPhamService {
         return sanPhamRepository.save(sanPhamCu);
     }
 
+    @Transactional
     public void xoaSanPham(Long id) {
         NguoiDung nguoiDungHienTai = userService.getAuthenticatedUser();
 
-        SanPham sanPham = sanPhamRepository.findById(id)
+        SanPham sanPham = sanPhamRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Không tìm thấy sản phẩm"
@@ -192,6 +193,10 @@ public class SanPhamService {
             );
         }
 
+        if (giaoDichRepository.existsBySanPham_Id(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Không thể xóa sản phẩm đã có lịch sử giao dịch");
+        }
         sanPhamRepository.delete(sanPham);
     }
 

@@ -1,3 +1,4 @@
+import { ProductImageDirective } from '../product-image.directive';
 import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -8,7 +9,7 @@ import { SanPhamService } from '../services/san-pham-service';
 
 @Component({
   selector: 'app-san-pham-list',
-  imports: [CommonModule, RouterModule],
+  imports: [ProductImageDirective, CommonModule, RouterModule],
   templateUrl: './san-pham-list.html',
   styleUrl: './san-pham-list.css',
 })

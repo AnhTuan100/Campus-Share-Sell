@@ -1,5 +1,7 @@
 # Chuẩn bị triển khai — phần 1: cấu hình
 
+Xem [quy trình staging, backup và rollback](STAGING.md) cho cấu hình Compose hiện tại. Các ghi chú bên dưới mô tả giai đoạn chuẩn bị trước đó.
+
 Giữ Angular SSR hiện tại. Chưa chọn hosting, tạo tài khoản, chạy migration hoặc deploy.
 
 ## Luồng API dự kiến

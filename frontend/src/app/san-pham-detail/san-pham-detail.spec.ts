@@ -103,6 +103,16 @@ describe('SanPhamDetail', () => {
     vi.useRealTimers();
   });
 
+  it('uses a local placeholder once when the image host fails', () => {
+    const image = fixture.nativeElement.querySelector('img') as HTMLImageElement;
+    image.src = 'https://example.invalid/missing.png';
+    image.dispatchEvent(new Event('error'));
+    expect(image.getAttribute('src')).toBe('/assets/images/default-product.svg');
+    const update = vi.spyOn(image, 'setAttribute');
+    image.dispatchEvent(new Event('error'));
+    expect(update).not.toHaveBeenCalledWith('src', '/assets/images/default-product.svg');
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });

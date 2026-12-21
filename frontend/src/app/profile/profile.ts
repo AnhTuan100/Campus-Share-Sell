@@ -1,3 +1,4 @@
+import { ProductImageDirective } from '../product-image.directive';
 import { ChangeDetectorRef, Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { CommonModule, Location, isPlatformBrowser } from '@angular/common';
 import { finalize, forkJoin, timeout } from 'rxjs';
@@ -13,7 +14,7 @@ import { GiaoDichService } from '../services/giao-dich-service';
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule, SanPhamList],
+  imports: [ProductImageDirective, CommonModule, FormsModule, SanPhamList],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
 })

@@ -1,5 +1,7 @@
 # Campus Share & Sell
 
+[Đánh giá phát hành](docs/production-readiness.md) · [Vận hành staging](deploy/STAGING.md)
+
 Campus Share & Sell là project web giúp sinh viên trong trường đăng bài thanh lý, bán hoặc cho thuê đồ dùng như giáo trình, đồ điện tử, máy ảnh, trang phục, lều trại và các vật dụng học tập/sinh hoạt khác.
 
 ## Công nghệ sử dụng
@@ -28,7 +30,7 @@ Campus Share & Sell là project web giúp sinh viên trong trường đăng bài
 | `TrangChu` | Hiển thị giới thiệu ngắn, form đăng bài khi đã đăng nhập, chọn 1 ảnh sản phẩm bằng `input type="file"`, nhúng danh sách sản phẩm | `GET /api/danh-muc`, `POST /api/san-pham` | 
 | `SanPhamList` | Hiển thị 12 sản phẩm/trang, tìm kiếm, chuyển trang, sửa/xóa theo quyền; tải lại khi lỗi và lùi trang sau khi xóa hết trang cuối | `GET /api/san-pham/page`, `GET /api/san-pham/my-posts/page`, `DELETE /api/san-pham/{id}` |
 | `SanPhamDetail` | Xem chi tiết kèm ảnh, sửa bài, chọn ảnh mới khi cập nhật, xóa bài, đặt mua/thuê, mở chat, xem người mua đang trao đổi nếu là chủ bài | `GET/PUT/DELETE /api/san-pham/{id}`, `POST /api/giao-dich/dat-hang/{id}`, `POST /api/phong-chat` | 
-| `Login` | Đăng nhập bằng cookie HttpOnly và khôi phục phiên từ PostgreSQL | `POST /api/auth/login` | 
+| `Login` | Đăng nhập bằng cookie HttpOnly và khôi phục phiên từ PostgreSQL | `POST /api/auth/login` |
 | `Register` | Đăng ký tài khoản sinh viên | `POST /api/auth/register` | 
 | `Profile` | Xem/sửa thông tin cá nhân, xem lịch sử mua/thuê, lịch sử bán/cho thuê, bài đăng của tôi | `GET/PUT /api/user/profile`, `GET /api/giao-dich/cua-toi`, `GET /api/giao-dich/ban-ra`, `POST /api/giao-dich/ket-thuc/{id}` | 
 | `Chat` | Gửi/nhận tin nhắn text, gửi vị trí, phân trang và nhận tin mới theo con trỏ | `GET /api/tin-nhan/phong-chat/{id}/page`, `POST /api/tin-nhan` |
@@ -224,7 +226,7 @@ Sau khi workflow đã được commit/push và chạy thành công, có thể ch
 
 Frontend giữ thông tin hiển thị trong bộ nhớ, khôi phục qua `GET /api/auth/session` khi tải lại trang, không lưu token trong localStorage. Backend kiểm tra cookie phiên và thời hạn từ PostgreSQL; chỉ lưu SHA-256 của secret ngẫu nhiên. Đăng xuất xóa phiên phía server, rồi mới dọn trạng thái trình duyệt; thất bại mạng được hiển thị. HTTP 401 cũ không xóa phiên vừa đăng nhập lại; 403 giữ phiên. Mọi POST/PUT/DELETE cần CSRF, kể cả đăng nhập/đăng ký/đăng xuất. Bearer JWT cũ không còn xác thực được; khi nâng cấp người dùng phải đăng nhập lại. Xem [hướng dẫn phiên](docs/superpowers/plans/2026-12-06-database-sessions.md).
 
-Tạo phòng chat dùng transaction READ_COMMITTED và khóa hàng sản phẩm trước khi kiểm tra phòng cũ hoặc lưu phòng mới. Các instance ứng dụng dùng cùng database và luồng này sẽ tuần tự hóa yêu cầu theo sản phẩm. Chưa kiểm thử cạnh tranh thực tế với PostgreSQL.
+Tạo phòng chat dùng transaction READ_COMMITTED và khóa hàng sản phẩm trước khi kiểm tra phòng cũ hoặc lưu phòng mới. Các instance ứng dụng dùng cùng database và luồng này sẽ tuần tự hóa yêu cầu theo sản phẩm. Kiểm thử tạo phòng đồng thời nằm trong `PostgresIntegrityIntegrationTest` trên PostgreSQL tạm.
 
 SQL chuẩn bị riêng, chưa thực thi:
 

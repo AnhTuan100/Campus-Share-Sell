@@ -110,6 +110,9 @@ test('product paging, search and detail navigation use real API data', async ({ 
   await expect(page.getByRole('status').filter({ hasText: 'Không tìm thấy sản phẩm phù hợp' })).toBeVisible();
   await page.goto('/san-pham/10000');
   await expect(page.getByRole('heading', { name: 'Synthetic product 10000', exact: true })).toBeVisible();
+  const photo = page.getByRole('img', { name: 'Synthetic product 10000', exact: true });
+  await expect(photo).toHaveAttribute('src', '/assets/images/default-product.svg');
+  await expect.poll(() => photo.evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
 });
 
 test('chat sending works and another buyer is denied access', async ({ page, browser }) => {

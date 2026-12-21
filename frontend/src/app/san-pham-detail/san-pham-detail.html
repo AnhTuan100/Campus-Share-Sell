@@ -53,8 +53,6 @@
             </div>
             <div>
               <p class="mb-0 fw-bold">{{ sanPham.nguoiDung?.tenNguoiDung || 'Người dùng' }}</p>
-              <p class="mb-0 text-muted small">Liên hệ: {{ sanPham.nguoiDung?.sdt || 'Chưa cập nhật' }}</p>
-              <p class="mb-0 text-muted small">Email: {{ sanPham.nguoiDung?.email || 'Chưa cập nhật' }}</p>
             </div>
           </div>
         </div>
@@ -112,8 +110,6 @@
               *ngFor="let phongChat of danhSachPhongChatNguoiMua">
               <div>
                 <div class="fw-semibold">{{ phongChat.tenNguoiMua || 'Người mua' }}</div>
-                <div class="text-muted small">SDT: {{ phongChat.sdtNguoiMua || 'Chưa cập nhật' }}</div>
-                <div class="text-muted small">Email: {{ phongChat.emailNguoiMua || 'Chưa cập nhật' }}</div>
               </div>
               <button type="button" class="btn btn-primary rounded-pill px-3" (click)="moPhongChat(phongChat.id)">
                 Trao đổi

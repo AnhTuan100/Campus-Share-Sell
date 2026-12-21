@@ -36,8 +36,6 @@ describe('SanPhamDetail', () => {
             nguoiMuaId: 44,
             nguoiBanId: 99,
             tenNguoiMua: 'Người mua',
-            emailNguoiMua: 'buyer@example.com',
-            sdtNguoiMua: '0900000000',
           },
         ])
       ),
@@ -135,7 +133,7 @@ describe('SanPhamDetail', () => {
       trangThai: 'AVAILABLE',
       hinhAnh: '',
       danhMuc: null,
-      nguoiDung: { id: 99, taiKhoan: 'seller', tenNguoiDung: 'Người bán', sdt: '', email: '', role: 'USER' },
+      nguoiDung: { id: 99, tenNguoiDung: 'Người bán' },
     };
 
     component.chatVoiNguoiBan();
@@ -156,7 +154,7 @@ describe('SanPhamDetail', () => {
       trangThai: 'AVAILABLE',
       hinhAnh: '',
       danhMuc: null,
-      nguoiDung: { id: 44, taiKhoan: 'seller', tenNguoiDung: 'Người bán', sdt: '', email: '', role: 'USER' },
+      nguoiDung: { id: 44, tenNguoiDung: 'Người bán' },
     };
 
     component.loadPhongChatNguoiMua(12);
@@ -175,7 +173,7 @@ describe('SanPhamDetail', () => {
       trangThai: 'AVAILABLE',
       hinhAnh: '',
       danhMuc: null,
-      nguoiDung: { id: 44, taiKhoan: 'seller', tenNguoiDung: 'Người bán', sdt: '', email: '', role: 'USER' },
+      nguoiDung: { id: 44, tenNguoiDung: 'Người bán' },
     };
     const detectChanges = vi.spyOn(component['cdr'], 'detectChanges');
 
@@ -225,7 +223,7 @@ describe('SanPhamDetail', () => {
       trangThai: 'AVAILABLE',
       hinhAnh: 'https://example.com/cu.jpg',
       danhMuc: { id: 1 },
-      nguoiDung: { id: 44, taiKhoan: 'seller', tenNguoiDung: 'Người bán', sdt: '', email: '', role: 'USER' },
+      nguoiDung: { id: 44, tenNguoiDung: 'Người bán' },
     };
     component.batDauChinhSua();
     const anhMoi = new File(['du-lieu-anh-moi'], 'anh-moi.jpg', { type: 'image/jpeg' });

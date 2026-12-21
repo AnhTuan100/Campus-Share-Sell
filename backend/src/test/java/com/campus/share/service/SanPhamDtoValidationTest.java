@@ -46,11 +46,11 @@ class SanPhamDtoValidationTest {
     }
 
     @Test
-    void legacyResponseKeepsItsJsonShapeWithoutSerializingEntities() {
+    void publicDetailKeepsProductFieldsAndOnlyShowsSellerIdAndDisplayName() {
         var product = product();
         JsonNode response = mapper.valueToTree(SanPhamResponse.from(product));
-        JsonNode legacy = mapper.valueToTree(product);
-        assertThat(response).isEqualTo(legacy);
+        JsonNode summary = mapper.valueToTree(SanPhamSummaryResponse.from(product));
+        assertThat(response).isEqualTo(summary);
         assertThat(mapper.valueToTree(SanPhamResponse.from(product)).path("nguoiDung").has("matKhau"))
                 .isFalse();
     }

@@ -10,8 +10,6 @@ export interface PhongChat {
 
 export interface PhongChatNguoiMua extends PhongChat {
   tenNguoiMua: string;
-  emailNguoiMua: string;
-  sdtNguoiMua: string;
 }
 
 export interface TaoPhongChatRequest {

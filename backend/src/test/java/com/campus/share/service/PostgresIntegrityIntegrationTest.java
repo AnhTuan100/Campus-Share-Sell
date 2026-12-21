@@ -315,6 +315,26 @@ class PostgresIntegrityIntegrationTest {
                 .method(method, HttpRequest.BodyPublishers.ofByteArray(body.toByteArray())).build(), HttpResponse.BodyHandlers.ofString());
     }
 
+    @Test void participantsExchangeLocationWithoutExposingBuyerContacts() throws Exception {
+        String buyer = login(firstBuyer), owner = login(seller);
+        var room = request("POST", "/api/phong-chat", "{\"sanPhamId\":" + product.getId() + "}", buyer);
+        assertThat(room.statusCode()).isEqualTo(200);
+        long id = json.readTree(room.body()).get("id").asLong();
+        var roomsResponse = request("GET", "/api/phong-chat/san-pham/" + product.getId(), null, owner);
+        assertThat(roomsResponse.statusCode()).isEqualTo(200);
+        assertThat(roomsResponse.body()).contains(firstBuyer.getTenNguoiDung())
+                .doesNotContain("emailNguoiMua", "sdtNguoiMua", firstBuyer.getEmail(), firstBuyer.getSdt());
+        String location = """
+                {"phongChatId":%d,"loaiTinNhan":"LOCATION","noiDung":"Synthetic","viDo":1.25,"kinhDo":2.5}
+                """.formatted(id);
+        assertThat(request("POST", "/api/tin-nhan", location, buyer).statusCode()).isEqualTo(200);
+        var read = request("GET", "/api/tin-nhan/phong-chat/" + id + "/page", null, owner);
+        var item = json.readTree(read.body()).get("items").get(0);
+        assertThat(item.get("loaiTinNhan").asText()).isEqualTo("LOCATION");
+        assertThat(item.get("viDo").asDouble()).isEqualTo(1.25);
+        assertThat(item.get("kinhDo").asDouble()).isEqualTo(2.5);
+    }
+
     @Test void actualHttpChatPagesAreBoundedExclusiveAndPermissionChecked() throws Exception {
         var request = new TaoPhongChatRequest(); request.setSanPhamId(product.getId());
         long room = authenticated(firstBuyer, () -> roomService.taoHoacLayPhongChat(request).getId());

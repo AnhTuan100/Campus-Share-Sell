@@ -14,7 +14,7 @@ export interface SanPhamTrongGiaoDich {
 export interface GiaoDich {
   id: number;
   sanPham: SanPhamTrongGiaoDich;
-  nguoiMua?: NguoiDungSanPham;
+  nguoiMua?: Pick<NguoiDungSanPham, 'id' | 'tenNguoiDung'>;
   ngayBatDau?: string;
   ngayKetThuc?: string;
   tongTien: number;

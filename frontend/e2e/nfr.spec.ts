@@ -94,6 +94,9 @@ test('unknown-account and wrong-password messages match', async ({ page }) => {
 });
 
 test('product paging, search and detail navigation use real API data', async ({ page }) => {
+  const html = await page.request.get('/');
+  expect(html.status()).toBe(200);
+  expect(await html.text()).toMatch(/<h1[^>]*>Hệ Thống Chia Sẻ/);
   const started = Date.now();
   await page.goto('/');
   const cards = page.locator('app-san-pham-list .product-card');

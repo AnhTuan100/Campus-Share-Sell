@@ -41,6 +41,22 @@ class AuthServiceTest {
         return user;
     }
 
+    @Test void invalidRegistrationDoesNotReachPersistence() throws Exception {
+        String valid = """
+                {"taiKhoan":"student","matKhau":"sample-password","tenNguoiDung":"Student",
+                 "sdt":"0900000000","email":"student@example.org"}
+                """;
+        for (String candidate : java.util.List.of(
+                valid.replace("student@example.org", "a".repeat(25) + "@example.org"),
+                valid.replace("0900000000", "+++++++++"),
+                valid.replace("Student", "x".repeat(256)),
+                valid.replace("sample-password", "ế".repeat(25)))) {
+            mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content(candidate))
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(users);
+    }
+
     @Test void absentAndIncorrectAccountsHaveTheSameHttpResponse() throws Exception {
         when(users.findByTaiKhoan("absent")).thenReturn(Optional.empty());
         when(users.findByTaiKhoan("known")).thenReturn(Optional.of(account()));

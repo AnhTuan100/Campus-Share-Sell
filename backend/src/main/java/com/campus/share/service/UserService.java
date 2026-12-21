@@ -17,7 +17,7 @@ public class UserService {
     private final NguoiDungRepository nguoiDungRepository;
 
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
-    private static final Pattern PHONE_PATTERN = Pattern.compile("^[0-9+]{9,15}$");
+    private static final Pattern PHONE_PATTERN = Pattern.compile("^[+]?[0-9]{9,15}$");
 
     public NguoiDung getAuthenticatedUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -46,6 +46,9 @@ public class UserService {
         String email = request.getEmail() != null ? request.getEmail().trim() : "";
         String sdt = request.getSdt() != null ? request.getSdt().trim() : "";
 
+        if (tenNguoiDung.length() > 255 || email.length() > 30) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Họ tên tối đa 255 ký tự và email tối đa 30 ký tự");
+        }
         if (tenNguoiDung.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tên người dùng không được để trống");
         }

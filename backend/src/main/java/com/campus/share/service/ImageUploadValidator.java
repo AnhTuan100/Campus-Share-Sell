@@ -6,9 +6,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
+import javax.imageio.IIOImage;
 import javax.imageio.stream.MemoryCacheImageInputStream;
+import javax.imageio.stream.MemoryCacheImageOutputStream;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -52,7 +55,7 @@ public class ImageUploadValidator {
                 }
                 decoded = reader.read(0);
                 if (decoded == null || warned.get()) throw invalid(HttpStatus.BAD_REQUEST, "Ảnh bị lỗi hoặc không đầy đủ");
-                return new ValidatedImage(bytes, format, width, height);
+                return new ValidatedImage(stripMetadata(decoded, format), format, width, height);
             } finally {
                 if (decoded != null) decoded.flush();
                 reader.dispose();
@@ -61,6 +64,19 @@ public class ImageUploadValidator {
         catch (IOException | RuntimeException exception) {
             throw invalid(HttpStatus.BAD_REQUEST, "Ảnh bị lỗi hoặc không đầy đủ");
         }
+    }
+    private static byte[] stripMetadata(BufferedImage decoded, String format) throws IOException {
+        var writers = ImageIO.getImageWritersByFormatName(format);
+        if (!writers.hasNext()) throw invalid(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Không thể xử lý định dạng ảnh");
+        var writer = writers.next();
+        try (var output = new ByteArrayOutputStream(); var imageOutput = new MemoryCacheImageOutputStream(output)) {
+            writer.setOutput(imageOutput);
+            writer.write(null, new IIOImage(decoded, null, null), writer.getDefaultWriteParam());
+            imageOutput.flush();
+            byte[] cleaned = output.toByteArray();
+            if (cleaned.length > MAX_BYTES) throw invalid(HttpStatus.PAYLOAD_TOO_LARGE, "Ảnh sau xử lý vượt quá 5 MB");
+            return cleaned;
+        } finally { writer.dispose(); }
     }
     private static void validatePngContainer(byte[] bytes) {
         int offset = 8; // Signature was recognized by the ImageIO reader.

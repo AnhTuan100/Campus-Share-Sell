@@ -37,7 +37,8 @@ class ImageUploadValidatorTest {
         for (String format : Arrays.asList("png", "jpg")) {
             byte[] bytes = image(format, 3, 2);
             var valid = validator.validate(new MockMultipartFile("anh", "../../unsafe.svg", "text/html", bytes));
-            assertThat(valid.format()).isEqualTo(format); assertThat(valid.bytes()).containsExactly(bytes);
+            assertThat(valid.format()).isEqualTo(format);
+            assertThat(ImageIO.read(new java.io.ByteArrayInputStream(valid.bytes()))).isNotNull();
             assertThat(valid.width()).isEqualTo(3); assertThat(valid.height()).isEqualTo(2);
         }
     }
@@ -65,11 +66,32 @@ class ImageUploadValidatorTest {
     @Test void rejectsAnimationControlChunksEvenWithValidCrc() throws Exception {
         rejected(pngWithChunk("acTL", new byte[]{0, 0, 0, 1, 0, 0, 0, 0}), HttpStatus.UNSUPPORTED_MEDIA_TYPE);
     }
+    @Test void removesClientSuppliedPngMetadataBeforeUpload() throws Exception {
+        byte[] marker = "Comment\0private-location-123".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+        byte[] input = pngWithChunk("tEXt", marker);
+        var valid = validator.validate(new MockMultipartFile("anh", "photo.png", "image/png", input));
+        assertThat(new String(valid.bytes(), java.nio.charset.StandardCharsets.ISO_8859_1))
+                .doesNotContain("private-location-123");
+        assertThat(ImageIO.read(new java.io.ByteArrayInputStream(valid.bytes()))).isNotNull();
+    }
+    @Test void removesClientSuppliedJpegCommentBeforeUpload() throws Exception {
+        byte[] jpeg = image("jpg", 2, 2);
+        byte[] marker = "private-location-123".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+        var output = new ByteArrayOutputStream();
+        output.write(jpeg, 0, 2);
+        output.write(0xff); output.write(0xfe);
+        output.write((marker.length + 2) >>> 8); output.write((marker.length + 2) & 0xff);
+        output.write(marker); output.write(jpeg, 2, jpeg.length - 2);
+        var valid = validator.validate(new MockMultipartFile("anh", "photo.jpg", "image/jpeg", output.toByteArray()));
+        assertThat(new String(valid.bytes(), java.nio.charset.StandardCharsets.ISO_8859_1))
+                .doesNotContain("private-location-123");
+        assertThat(ImageIO.read(new java.io.ByteArrayInputStream(valid.bytes()))).isNotNull();
+    }
     @Test void acceptsAnExactlyFiveMiBValidImage() throws Exception {
         int originalLength = image("png", 2, 2).length;
         byte[] bytes = pngWithChunk("npAD", new byte[5 * 1024 * 1024 - originalLength - 12]);
         assertThat(bytes.length).isEqualTo(5 * 1024 * 1024);
-        assertThat(validator.validate(new MockMultipartFile("anh", bytes)).bytes()).hasSize(bytes.length);
+        assertThat(validator.validate(new MockMultipartFile("anh", bytes)).bytes().length).isLessThanOrEqualTo(bytes.length);
     }
     @Test void rejectsJpegWhoseEndMarkerWasRemoved() throws Exception {
         byte[] jpeg = image("jpg", 5, 5);

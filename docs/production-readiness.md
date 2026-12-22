@@ -8,6 +8,7 @@
 - [8e2e022](https://github.com/AnhTuan100/Campus-Share-Sell/commit/8e2e022) kiểm tra giới hạn cột tên/email, định dạng điện thoại và 72 byte UTF-8 cho mật khẩu đăng ký. MockMvc trước sửa trả 200 cho email quá dài. CI khởi động profile production trên Java 21 với role giới hạn và chứng chỉ TLS tạm.
 - [d14a5b8](https://github.com/AnhTuan100/Campus-Share-Sell/commit/d14a5b8) bỏ email, số điện thoại, tài khoản và role khỏi thông tin người bán công khai. Danh sách phòng không còn trả liên hệ người hỏi mua. Chọn chat làm kênh liên hệ vì chưa có cơ chế đồng ý công bố thông tin. Client ngoài Angular cần cập nhật. Bổ sung xác minh HTML SSR và trao đổi vị trí giữa hai bên.
 - [1970636](https://github.com/AnhTuan100/Campus-Share-Sell/commit/1970636) hiển thị ảnh dự phòng cục bộ khi nguồn lỗi, kể cả lỗi trước hydration, và giới hạn referrer. Bổ sung [runbook staging và rollback](../deploy/STAGING.md).
+- Ảnh JPEG/PNG được giải mã và mã hóa lại trước khi gửi Cloudinary để loại metadata do client cung cấp. Kiểm thử hồi quy dùng PNG `tEXt` và JPEG comment; chưa xác minh CDN thật hoặc vòng đời xóa ảnh.
 
 ## Ma trận chức năng
 
@@ -21,7 +22,7 @@ Mỗi dòng chỉ đánh giá phạm vi nêu trong cột bằng chứng. HTTP d�
 | Trang quản trị và sửa hồ sơ trên thiết bị thật | Chưa kiểm chứng | Mới có API, test thành phần và routing |
 | Đăng, sửa, xóa bài bằng JSON | Hoạt động có bằng chứng | Chủ sở hữu tạo, sửa, đọc lại, xóa 204. Người khác bị chặn. Bài có giao dịch đã hoàn thành trả 409 |
 | Danh sách, tìm kiếm, phân trang, chi tiết | Hoạt động có bằng chứng | E2E đổi trang, kết quả rỗng, tiêu đề chi tiết, kiểm tra HTML ban đầu |
-| Ảnh giả, lỗi nhà cung cấp | Hoạt động có bằng chứng | HTTP 415/503, không thay bản ghi, phục hồi form. Unit test kiểm tra định dạng, giới hạn byte và pixel |
+| Ảnh giả, lỗi nhà cung cấp | Hoạt động có bằng chứng | HTTP 415/503, không thay bản ghi, phục hồi form. Unit test kiểm tra định dạng, giới hạn byte/pixel và loại metadata PNG/JPEG trước upload |
 | Hiển thị ảnh khi nguồn bị lỗi | Hoạt động có bằng chứng | Chrome xác minh src chuyển sang SVG cục bộ và naturalWidth lớn hơn 0 trên cả hai viewport |
 | Upload thành công, thay và xóa ảnh trên Cloudinary | Chưa kiểm chứng | Chưa dùng tài khoản staging hoặc mạng CDN thật |
 | Vòng đời ảnh cũ và ảnh mồ côi | Lỗi/thiếu | Chưa có tác vụ đối soát và xóa theo thời hạn |
@@ -75,7 +76,7 @@ Chạy `python scripts/nfr/local_acceptance.py --duration 900 --acknowledge-disp
 | Chặn | Supabase từng báo thiếu auth_session, backend không khởi động | Kiểm tra bản sao, preflight, schema, quyền và RLS/Data API theo runbook. Xác nhận giới hạn quyền đọc trực tiếp. Chưa chạy SQL thật |
 | Chặn | Chưa có môi trường nghiệm thu tương đương | Cấp host riêng và DNS thử, kiểm tra TLS, proxy, SSR, origin, restart, timeout, tải 100 người trong 900 giây trên đúng artifact, p95 ≤ 2 giây và lỗi < 1% |
 | Chặn | Chưa chứng minh RPO ≤ 24 giờ, RTO ≤ 4 giờ và uptime ≥ 99,5%/tháng | Lên lịch backup mã hóa ngoài máy, kiểm tra tuổi, phục hồi DB và ảnh, duyệt rollback, diễn tập và thu số liệu monitor theo tháng |
-| Cao | Ảnh, tọa độ và dữ liệu liên hệ có thể lưu quá lâu | Thử Cloudinary staging, duyệt chính sách lưu/xóa và thông báo chia sẻ, xử lý EXIF và tài sản mồ côi trước dùng dữ liệu thật |
+| Cao | Ảnh, tọa độ và dữ liệu liên hệ có thể lưu quá lâu | Thử Cloudinary staging, duyệt chính sách lưu/xóa và thông báo chia sẻ, xác minh metadata ảnh sau upload thực tế và xử lý tài sản mồ côi trước dùng dữ liệu thật |
 | Cao | Proxy có thể gom người dùng vào cùng hạn mức IP, nhiều replica có hạn mức riêng | Kiểm tra giới hạn tại ingress, tin cậy đúng proxy và chặn đường vào trực tiếp. Mặc định 30 login, 5 đăng ký mỗi 60 giây. Fixture nâng riêng lên 1.000 nên không đo năng lực đăng nhập |
 | Vừa | Có thể bỏ qua CI, dependency moderate và truy vấn danh sách cũ chưa giới hạn | Bắt buộc checks, phân loại advisory, chuyển client cũ sang pagination, kiểm thử lịch sử giao dịch lớn |
 

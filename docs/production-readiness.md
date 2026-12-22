@@ -2,7 +2,7 @@
 
 **NOT READY** cho production công khai có dữ liệu thật. [Draft PR #26](https://github.com/AnhTuan100/Campus-Share-Sell/pull/26) chỉ thay đổi nhánh codex/production-readiness. Chưa có xác nhận sửa schema Supabase, staging qua proxy thật, chuỗi backup vận hành hoặc uptime theo tháng. Không chạy migration thật, không cấp hạ tầng, không merge.
 
-CI sau commit `f118382` phát hiện advisory critical `GHSA-hjgg-fgrg-v37h` ở Tomcat 11.0.27. Đã nâng Tomcat lên 11.0.29; Maven verify cục bộ đạt và OSV kiểm tra 82/82 thư viện runtime, không trả advisory. Chờ CI của commit mới xác nhận trên Linux. Lỗi HTTP 429 của lần CI trước được xử lý bằng retry có giới hạn; HTTP 429 kéo dài vẫn làm audit thất bại.
+CI sau commit `f118382` phát hiện advisory critical `GHSA-hjgg-fgrg-v37h` ở Tomcat 11.0.27. Đã nâng Tomcat lên 11.0.29; Maven verify cục bộ đạt và OSV kiểm tra 82/82 thư viện runtime, không trả advisory. [CI trên commit 5691e7f](https://github.com/AnhTuan100/Campus-Share-Sell/actions/runs/50956393072) đạt cả frontend và backend, gồm TLS, audit và E2E Chrome. Lỗi HTTP 429 của lần CI trước được xử lý bằng retry có giới hạn; HTTP 429 kéo dài vẫn làm audit thất bại.
 
 ## Thay đổi cần review
 
@@ -76,7 +76,6 @@ Chạy `python scripts/nfr/local_acceptance.py --duration 900 --acknowledge-disp
 | Mức | Tác động | Điều kiện xử lý |
 |---|---|---|
 | Chặn | Supabase từng báo thiếu auth_session, backend không khởi động | Kiểm tra bản sao, preflight, schema, quyền và RLS/Data API theo runbook. Xác nhận giới hạn quyền đọc trực tiếp. Chưa chạy SQL thật |
-| Chặn đến khi CI đạt | Tomcat 11.0.27 trong artifact cũ có advisory critical GHSA-hjgg-fgrg-v37h | Bản mới đóng gói 11.0.29, audit cục bộ không còn advisory; cần CI xác nhận artifact Linux trước khi phát hành |
 | Chặn | Chưa có môi trường nghiệm thu tương đương | Cấp host riêng và DNS thử, kiểm tra TLS, proxy, SSR, origin, restart, timeout, tải 100 người trong 900 giây trên đúng artifact, p95 ≤ 2 giây và lỗi < 1% |
 | Chặn | Chưa chứng minh RPO ≤ 24 giờ, RTO ≤ 4 giờ và uptime ≥ 99,5%/tháng | Lên lịch backup mã hóa ngoài máy, kiểm tra tuổi, phục hồi DB và ảnh, duyệt rollback, diễn tập và thu số liệu monitor theo tháng |
 | Cao | Ảnh, tọa độ và dữ liệu liên hệ có thể lưu quá lâu | Thử Cloudinary staging, duyệt chính sách lưu/xóa và thông báo chia sẻ, xác minh metadata ảnh sau upload thực tế và xử lý tài sản mồ côi trước dùng dữ liệu thật |

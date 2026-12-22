@@ -3,14 +3,24 @@ import argparse
 import concurrent.futures
 import hashlib
 import json
+import time
 from pathlib import Path
+import urllib.error
 import urllib.request
 import zipfile
 
 
 def download(url):
-    with urllib.request.urlopen(url, timeout=45) as response:
-        return response.read()
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(url, timeout=45) as response:
+                return response.read()
+        except urllib.error.HTTPError as error:
+            if error.code not in (429, 502, 503, 504) or attempt == 3:
+                raise
+            retry_after = error.headers.get("Retry-After") if error.headers else None
+            delay = min(15, int(retry_after)) if retry_after and retry_after.isdecimal() else 2 ** attempt
+            time.sleep(delay)
 
 
 def audit(jar_path, repository):

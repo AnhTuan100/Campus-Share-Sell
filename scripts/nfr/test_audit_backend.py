@@ -2,13 +2,30 @@ import io
 import json
 from pathlib import Path
 import tempfile
+import urllib.error
 import unittest
 from unittest.mock import patch
 import zipfile
-from audit_backend import audit
+from audit_backend import audit, download
 
 
 class RuntimeAuditTest(unittest.TestCase):
+    def test_transient_repository_rate_limit_is_retried(self):
+        limited = urllib.error.HTTPError("https://repo.maven.apache.org/test", 429, "Too Many Requests", {}, None)
+        with patch("audit_backend.urllib.request.urlopen", side_effect=[limited, io.BytesIO(b"jar")]) as request, \
+                patch("audit_backend.time.sleep") as sleep:
+            self.assertEqual(download("https://repo.maven.apache.org/test"), b"jar")
+        self.assertEqual(request.call_count, 2)
+        sleep.assert_called_once()
+
+    def test_persistent_rate_limit_does_not_pass_audit(self):
+        limited = urllib.error.HTTPError("https://repo.maven.apache.org/test", 429, "Too Many Requests", {}, None)
+        with patch("audit_backend.urllib.request.urlopen", side_effect=limited) as request, \
+                patch("audit_backend.time.sleep"):
+            with self.assertRaises(urllib.error.HTTPError):
+                download("https://repo.maven.apache.org/test")
+        self.assertEqual(request.call_count, 4)
+
     def run_fixture(self, severity=None, matched=True):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

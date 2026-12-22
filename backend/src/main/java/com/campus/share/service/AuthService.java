@@ -55,6 +55,9 @@ public class AuthService {
     }
 
     public void register(RegisterRequest request) {
+        if (request.getMatKhau().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mật khẩu vượt quá 72 byte UTF-8");
+        }
         if (nguoiDungRepository.existsByTaiKhoan(request.getTaiKhoan())) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,

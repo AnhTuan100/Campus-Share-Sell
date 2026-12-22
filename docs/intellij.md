@@ -2,7 +2,7 @@
 
 ## Thiết lập lần đầu
 
-1. Mở thư mục gốc **Cong-Nghe-Web**. Cấu hình chia sẻ nằm trong `.run/`, không chứa secret.
+1. Mở thư mục gốc **Cong-Nghe-Web**. Thư mục `.run/` chỉ có trên máy đã cấu hình và bị Git bỏ qua. Với clone mới, tạo Maven Run Configuration trong `backend` với `spring-boot:run -Dspring-boot.run.profiles=default -Dspring-boot.run.arguments=--spring.jpa.hibernate.ddl-auto=validate`. Tạo npm Run Configuration cho script `start` trong `frontend` và nhóm cả hai bằng Compound.
 2. Trong Maven tool window, chọn **Reload All Maven Projects**. Nếu chưa thấy backend, dùng **Add Maven Project** và chọn `backend/pom.xml`.
 3. Chọn **JDK 21** tại **File → Project Structure → Project SDK** và kiểm tra JRE của **Settings → Build Tools → Maven → Runner**, cùng SDK của Maven Importer. Project nhắm Java 21; cấu hình IDE hiện tại chọn JDK 25. Các thư mục JDK đã kiểm tra có 25/17/11, chưa thấy 21. Lượt này không cài JDK hoặc đổi SDK hiện có. JDK 25 đã build local được nhưng có vấn đề tương thích một số mock test; 21 vẫn là runtime mục tiêu.
 4. Chọn Node.js project interpreter (Node 24) trong Settings. Cấu hình npm cần tính năng Node.js/JavaScript của bản IntelliJ đang dùng. Nếu không có, chạy `npm run start` trong Terminal với working directory là `frontend`. Không tự cài plugin hoặc dependency.
@@ -26,7 +26,7 @@ Backend dùng cấu hình Maven để không phụ thuộc loại run configurat
 
 ## Database và cấu hình local
 
-Profile mặc định đọc `backend/src/main/resources/application-local.properties` khi working directory là `backend`. File local đã tồn tại trên máy lúc kiểm tra; giá trị trong file chưa được đọc hoặc xác minh. Mẫu các key ở `backend/src/main/resources/application-local.properties.example`: datasource PostgreSQL, JWT secret và Cloudinary nếu dùng upload ảnh.
+Profile mặc định đọc `backend/src/main/resources/application-local.properties` khi working directory là `backend`. File local đã tồn tại trên máy lúc kiểm tra; giá trị trong file chưa được đọc hoặc xác minh. Mẫu các key ở `backend/src/main/resources/application-local.properties.example`: datasource PostgreSQL và Cloudinary nếu dùng upload ảnh.
 
 Không đưa giá trị secret vào `.run/*.xml` hoặc commit Git. Các cấu hình không tạo database, cài dependency hoặc thay credential.
 
@@ -37,8 +37,8 @@ Không đưa giá trị secret vào `.run/*.xml` hoặc commit Git. Các cấu h
 - Không thấy cấu hình: mở đúng root, đồng bộ file và kiểm tra Maven/Node.js support.
 - Maven thiếu dependency: tải dependency trong một bước được cho phép; không thêm tự động cài dependency vào Before launch.
 - Không tìm thấy main class: reload Maven, kiểm tra SDK/module. Cấu hình cũ có thể cần chọn lại module backend.
-- Thiếu datasource/JWT: kiểm tra working directory và file local hoặc biến môi trường, không gửi secret lên chat.
-- Schema-validation failed: đối chiếu schema/migration trên database tạm.
+- Thiếu datasource: kiểm tra working directory và file local hoặc biến môi trường, không gửi secret lên chat.
+- Nếu thiếu `auth_session`, kiểm tra đúng database/schema. Đối chiếu `backend/db/2026-12-06-auth-session.sql` và hướng dẫn migration trong [runbook](../deploy/STAGING.md) trước khi áp dụng. Giữ `validate`.
 - Cổng 8080/4200 đã dùng: dừng phiên cũ; đổi port phải cập nhật API/CORS tương ứng.
 - Frontend lỗi API: đợi backend sẵn sàng. Development dùng localhost:8080 và CORS mặc định localhost:4200; kiểm tra biến `CORS_ALLOWED_ORIGINS` nếu máy đang giữ cấu hình production.
 

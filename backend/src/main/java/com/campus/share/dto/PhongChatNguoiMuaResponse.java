@@ -15,7 +15,5 @@ public class PhongChatNguoiMuaResponse {
     private Long nguoiMuaId;
     private Long nguoiBanId;
     private String tenNguoiMua;
-    private String emailNguoiMua;
-    private String sdtNguoiMua;
     private LocalDateTime thoiGianTao;
 }

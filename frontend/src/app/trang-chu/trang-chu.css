@@ -1,0 +1,17 @@
+.campus-home { padding-top: clamp(1.5rem, 4vw, 3.5rem); }
+.campus-hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(220px, .65fr); gap: 2rem; align-items: stretch; padding: clamp(2rem, 5vw, 5rem); margin-bottom: 2.5rem; background: #123b36; color: #fffdf6; border-radius: 1.75rem; overflow: hidden; }
+.campus-eyebrow { font-size: .75rem; font-weight: 800; letter-spacing: .14em; color: #b0562c; }
+.campus-hero .campus-eyebrow { color: #f5bf88; }
+.campus-hero h1 { color: #fffdf6; font-size: clamp(2.4rem, 5.5vw, 5.25rem); line-height: 1.08; letter-spacing: -.045em; font-weight: 750; max-width: 12ch; }
+.campus-hero h1 em { color: #f5bf88; font-style: normal; }
+.campus-hero-description { max-width: 34rem; font-size: clamp(1rem, 1.6vw, 1.2rem); color: #e0eae2; line-height: 1.65; }
+.campus-hero-link { display: inline-flex; align-items: center; gap: .8rem; min-height: 48px; margin-top: .5rem; padding: .7rem 1.15rem; border-radius: 999px; background: #f5bf88; color: #173b35; font-weight: 750; text-decoration: none; }
+.campus-hero-link:hover { background: #ffe0b8; color: #173b35; }
+.campus-hero-note { display: flex; flex-direction: column; justify-content: space-between; min-height: 15rem; padding: 1.5rem; border: 1px solid #ffffff55; border-radius: 1.2rem; transform: rotate(3deg); background: #f5bf88; color: #173b35; box-shadow: -14px 14px 0 #ffffff18; }
+.campus-hero-note span { font-size: .75rem; font-weight: 800; letter-spacing: .16em; }
+.campus-hero-note strong { font-size: clamp(1.7rem, 3vw, 3rem); line-height: 1; letter-spacing: -.04em; }
+.campus-section-heading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; padding: 1.5rem 0 .75rem; border-top: 1px solid #cbd7d0; }
+.campus-section-heading h2 { margin: 0; color: #173b35; font-size: clamp(1.8rem, 3vw, 2.7rem); letter-spacing: -.035em; }
+.campus-section-heading > p { color: #576b61; margin-bottom: .25rem; }
+@media (max-width: 767px) { .campus-hero { grid-template-columns: 1fr; } .campus-hero-note { display: none; } .campus-section-heading { display: block; } }
+@media (prefers-reduced-motion: reduce) { .campus-hero-note { transform: none; } }

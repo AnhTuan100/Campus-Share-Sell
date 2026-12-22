@@ -126,6 +126,65 @@ class PostgresIntegrityIntegrationTest {
         assertThat(rooms.findBySanPhamId(product.getId())).hasSize(1);
     }
 
+    @Test void profileCannotGrantAdminAndDashboardChecksStoredRole() throws Exception {
+        String buyer = login(firstBuyer);
+        String update = """
+                {"tenNguoiDung":"Updated","email":"changed@example.invalid","sdt":"0900000001","role":"ADMIN"}
+                """;
+        assertThat(request("PUT", "/api/user/profile", update, buyer).statusCode()).isEqualTo(200);
+        var profile = request("GET", "/api/user/profile", null, buyer);
+        assertThat(profile.body()).contains("Updated", "USER").doesNotContain("matKhau");
+        assertThat(request("GET", "/api/admin/dashboard", null, buyer).statusCode()).isEqualTo(403);
+        seller.setRole(NguoiDung.ROLE_ADMIN);
+        users.saveAndFlush(seller);
+        assertThat(request("GET", "/api/admin/dashboard", null, login(seller)).statusCode()).isEqualTo(200);
+    }
+
+    @Test void ownerCanPublishEditAndDeleteWhileAnotherBuyerCannotDelete() throws Exception {
+        var category = new com.campus.share.entity.DanhMuc();
+        category.setTenDanhMuc("Synthetic category");
+        uploadCategoryId = categories.saveAndFlush(category).getId();
+        String owner = login(seller);
+        String body = """
+                {"tieuDe":"Sample","gia":123,"loai":"SALE","trangThai":"AVAILABLE",
+                "hinhAnh":"https://example.invalid/a.jpg","danhMuc":{"id":%d}}
+                """.formatted(uploadCategoryId);
+        var created = request("POST", "/api/san-pham", body, owner);
+        assertThat(created.statusCode()).isEqualTo(200);
+        long id = json.readTree(created.body()).get("id").asLong();
+        String path = "/api/san-pham/" + id;
+        try {
+            assertThat(request("PUT", path, body.replace("Sample", "Edited"), owner).statusCode()).isEqualTo(200);
+            assertThat(request("GET", path, null, null).body()).contains("Edited");
+            assertThat(request("DELETE", path, null, login(firstBuyer)).statusCode()).isEqualTo(403);
+            assertThat(request("DELETE", path, null, owner).statusCode()).isEqualTo(204);
+            assertThat(products.existsById(id)).isFalse();
+        } finally {
+            if (products.existsById(id)) products.deleteById(id);
+        }
+    }
+
+    @Test void rentalHistoryHidesContactDetailsAndOnlyOwnerCanFinish() throws Exception {
+        product.setLoai("RENT");
+        product = products.saveAndFlush(product);
+        String buyer = login(firstBuyer), owner = login(seller);
+        var order = request("POST", "/api/giao-dich/dat-hang/" + product.getId(), null, buyer);
+        assertThat(order.statusCode()).isEqualTo(200);
+        String end = "/api/giao-dich/ket-thuc/" + json.readTree(order.body()).get("id").asLong();
+        assertThat(request("POST", end, null, buyer).statusCode()).isEqualTo(403);
+        assertThat(request("POST", end, null, owner).statusCode()).isEqualTo(200);
+        assertThat(request("POST", end, null, owner).statusCode()).isEqualTo(400);
+        assertThat(request("DELETE", "/api/san-pham/" + product.getId(), null, owner).statusCode()).isEqualTo(409);
+        assertThat(products.findById(product.getId()).orElseThrow().getTrangThai())
+                .isEqualTo(SanPhamService.TRANG_THAI_AVAILABLE);
+        for (var response : List.of(order, request("GET", "/api/giao-dich/cua-toi", null, buyer),
+                request("GET", "/api/giao-dich/ban-ra", null, owner))) {
+            assertThat(response.statusCode()).isEqualTo(200);
+            assertThat(response.body()).contains(firstBuyer.getTenNguoiDung())
+                    .doesNotContain("email", "sdt", "taiKhoan", "matKhau");
+        }
+    }
+
     @Test void simultaneousPurchasesCreateOnlyOneTransaction() throws Exception {
         var outcomes = concurrent(() -> purchase(firstBuyer), () -> purchase(secondBuyer));
         assertThat(outcomes).containsExactlyInAnyOrder("CREATED", "UNAVAILABLE");
@@ -254,6 +313,26 @@ class PostgresIntegrityIntegrationTest {
                 .timeout(Duration.ofSeconds(10)).header("Content-Type", "multipart/form-data; boundary=" + boundary)
                 .header("Cookie", cookies + "; XSRF-TOKEN=" + csrf).header("X-XSRF-TOKEN", csrf)
                 .method(method, HttpRequest.BodyPublishers.ofByteArray(body.toByteArray())).build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    @Test void participantsExchangeLocationWithoutExposingBuyerContacts() throws Exception {
+        String buyer = login(firstBuyer), owner = login(seller);
+        var room = request("POST", "/api/phong-chat", "{\"sanPhamId\":" + product.getId() + "}", buyer);
+        assertThat(room.statusCode()).isEqualTo(200);
+        long id = json.readTree(room.body()).get("id").asLong();
+        var roomsResponse = request("GET", "/api/phong-chat/san-pham/" + product.getId(), null, owner);
+        assertThat(roomsResponse.statusCode()).isEqualTo(200);
+        assertThat(roomsResponse.body()).contains(firstBuyer.getTenNguoiDung())
+                .doesNotContain("emailNguoiMua", "sdtNguoiMua", firstBuyer.getEmail(), firstBuyer.getSdt());
+        String location = """
+                {"phongChatId":%d,"loaiTinNhan":"LOCATION","noiDung":"Synthetic","viDo":1.25,"kinhDo":2.5}
+                """.formatted(id);
+        assertThat(request("POST", "/api/tin-nhan", location, buyer).statusCode()).isEqualTo(200);
+        var read = request("GET", "/api/tin-nhan/phong-chat/" + id + "/page", null, owner);
+        var item = json.readTree(read.body()).get("items").get(0);
+        assertThat(item.get("loaiTinNhan").asText()).isEqualTo("LOCATION");
+        assertThat(item.get("viDo").asDouble()).isEqualTo(1.25);
+        assertThat(item.get("kinhDo").asDouble()).isEqualTo(2.5);
     }
 
     @Test void actualHttpChatPagesAreBoundedExclusiveAndPermissionChecked() throws Exception {

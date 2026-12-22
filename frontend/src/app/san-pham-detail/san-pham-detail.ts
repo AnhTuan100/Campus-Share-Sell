@@ -1,3 +1,4 @@
+import { ProductImageDirective } from '../product-image.directive';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -14,7 +15,7 @@ import { productImageSelectionError } from '../models/product-image-upload';
 
 @Component({
   selector: 'app-san-pham-detail',
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [ProductImageDirective, CommonModule, FormsModule, RouterLink],
   templateUrl: './san-pham-detail.html',
   styleUrl: './san-pham-detail.css',
 })

@@ -1,16 +1,13 @@
-<div class="container mt-5">
-  <h1 class="text-center mb-4 text-primary fw-bold">Hệ Thống Chia Sẻ & Mua Bán Đồ Sinh Viên</h1>
-
-  <div class="card border-0 shadow-sm mb-5 bg-light" *ngIf="isBrowser && !isLoggedIn()">
-    <div class="card-body p-5 text-center rounded">
-      <h4 class="mb-3 text-secondary">Chào mừng bạn đến với Campus Share & Sell</h4>
-      <p class="text-muted mb-4">Nền tảng kết nối sinh viên thuê đồ dùng học tập, dã ngoại và thanh lý giáo trình, đồ điện tử cũ.</p>
-      <div class="d-flex justify-content-center gap-3">
-        <a routerLink="/login" class="btn btn-primary px-4 shadow-sm">Đăng nhập</a>
-        <a routerLink="/register" class="btn btn-outline-success px-4 shadow-sm">Đăng ký</a>
-      </div>
+<div class="container campus-home">
+  <section class="campus-hero" aria-labelledby="campus-hero-title">
+    <div class="campus-hero-copy">
+      <p class="campus-eyebrow">CAMPUS SHARE & SELL · GÓC TRAO ĐỔI SINH VIÊN</p>
+      <h1 id="campus-hero-title">Đồ bạn không dùng nữa,<br><em>ai đó đang cần.</em></h1>
+      <p class="campus-hero-description">Tìm giáo trình, đồ dùng và những món đồ còn tốt. Mua, thuê hoặc đăng bài để chúng tiếp tục hữu ích.</p>
+      <a class="campus-hero-link" href="#danh-sach-san-pham">Khám phá tin đăng <span aria-hidden="true">↗</span></a>
     </div>
-  </div>
+    <div class="campus-hero-note" aria-hidden="true"><span>TRAO ĐỔI</span><strong>Gần nhau hơn.</strong><span>01 / CAMPUS</span></div>
+  </section>
 
   <div *ngIf="isBrowser && isLoggedIn()" class="card border-0 shadow-sm mb-5">
     <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
@@ -142,6 +139,9 @@
     </div>
   </div>
 
-  <h4 class="mb-3 border-bottom pb-2">Danh Sách Các Bài Đăng</h4>
+  <div class="campus-section-heading" id="danh-sach-san-pham">
+    <div><p class="campus-eyebrow">TÌM MÓN ĐỒ PHÙ HỢP</p><h2>Tin đăng mới nhất</h2></div>
+    <p>Mỗi món đồ có thêm một hành trình.</p>
+  </div>
   <app-san-pham-list [reloadTrigger]="reloadListKey"></app-san-pham-list>
 </div>

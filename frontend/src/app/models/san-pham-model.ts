@@ -19,7 +19,7 @@ export interface SanPham {
     gia: number;
     loai: string;
     trangThai: string;
-    nguoiDung: NguoiDungSanPham | null;
+    nguoiDung: Pick<NguoiDungSanPham, 'id' | 'tenNguoiDung'> | null;
     danhMuc: DanhMucSanPham | null;
     hinhAnh: string;
 }

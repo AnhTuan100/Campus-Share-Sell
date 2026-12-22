@@ -1,5 +1,7 @@
 # Campus Share & Sell
 
+[Đánh giá phát hành](docs/production-readiness.md) · [Vận hành staging](deploy/STAGING.md)
+
 Campus Share & Sell là project web giúp sinh viên trong trường đăng bài thanh lý, bán hoặc cho thuê đồ dùng như giáo trình, đồ điện tử, máy ảnh, trang phục, lều trại và các vật dụng học tập/sinh hoạt khác.
 
 ## Công nghệ sử dụng
@@ -7,7 +9,7 @@ Campus Share & Sell là project web giúp sinh viên trong trường đăng bài
 | Phần | Công nghệ |
 | --- | --- |
 | Frontend | Angular 21, TypeScript, Bootstrap 5, Bootstrap Icons |
-| Backend | Java 21, Spring Boot 3.4.1, Spring Web, Spring Data JPA, Spring Security, Cloudinary Java SDK (`cloudinary-http5`) |
+| Backend | Java 21, Spring Boot 4.0.10, Spring Web, Spring Data JPA, Spring Security, Cloudinary Java SDK (`cloudinary-http5`) |
 | Database | PostgreSQL, dùng Supabase làm database cloud |
 | Xác thực | Cookie HttpOnly, phiên PostgreSQL, CSRF, BCrypt |
 | Bên thứ ba | Supabase PostgreSQL, Cloudinary, OpenStreetMap Nominatim, Google Maps link |
@@ -28,10 +30,10 @@ Campus Share & Sell là project web giúp sinh viên trong trường đăng bài
 | `TrangChu` | Hiển thị giới thiệu ngắn, form đăng bài khi đã đăng nhập, chọn 1 ảnh sản phẩm bằng `input type="file"`, nhúng danh sách sản phẩm | `GET /api/danh-muc`, `POST /api/san-pham` | 
 | `SanPhamList` | Hiển thị 12 sản phẩm/trang, tìm kiếm, chuyển trang, sửa/xóa theo quyền; tải lại khi lỗi và lùi trang sau khi xóa hết trang cuối | `GET /api/san-pham/page`, `GET /api/san-pham/my-posts/page`, `DELETE /api/san-pham/{id}` |
 | `SanPhamDetail` | Xem chi tiết kèm ảnh, sửa bài, chọn ảnh mới khi cập nhật, xóa bài, đặt mua/thuê, mở chat, xem người mua đang trao đổi nếu là chủ bài | `GET/PUT/DELETE /api/san-pham/{id}`, `POST /api/giao-dich/dat-hang/{id}`, `POST /api/phong-chat` | 
-| `Login` | Đăng nhập, lưu token và thông tin user vào `localStorage` | `POST /api/auth/login` | 
+| `Login` | Đăng nhập bằng cookie HttpOnly và khôi phục phiên từ PostgreSQL | `POST /api/auth/login` |
 | `Register` | Đăng ký tài khoản sinh viên | `POST /api/auth/register` | 
 | `Profile` | Xem/sửa thông tin cá nhân, xem lịch sử mua/thuê, lịch sử bán/cho thuê, bài đăng của tôi | `GET/PUT /api/user/profile`, `GET /api/giao-dich/cua-toi`, `GET /api/giao-dich/ban-ra`, `POST /api/giao-dich/ket-thuc/{id}` | 
-| `Chat` | Gửi/nhận tin nhắn text, gửi vị trí, tự tải lại tin nhắn theo chu kỳ | `GET /api/tin-nhan/phong-chat/{id}`, `POST /api/tin-nhan` |
+| `Chat` | Gửi/nhận tin nhắn text, gửi vị trí, phân trang và nhận tin mới theo con trỏ | `GET /api/tin-nhan/phong-chat/{id}/page`, `POST /api/tin-nhan` |
 | `AdminDashboard` | Xem thống kê tổng người dùng, sản phẩm, danh mục, giao dịch | `GET /api/admin/dashboard` | 
 
 ## Chức năng Backend
@@ -172,12 +174,12 @@ Response rỗng mẫu:
 { "items": [], "page": 0, "size": 12, "totalItems": 0, "totalPages": 0 }
 ```
 
-`items` dùng DTO tóm tắt: thông tin người đăng chỉ gồm `id` và `tenNguoiDung`. Endpoint cá nhân lấy tài khoản từ phiên cookie đã xác thực, không nhận ID người dùng từ client. Các endpoint cũ vẫn trả cấu trúc JSON như trước qua DTO riêng. Controller không nhận/trả trực tiếp entity sản phẩm; trường `id`, `nguoiDung` và tên danh mục do client chèn vào đầu vào bị bỏ qua.
+`items` dùng DTO tóm tắt: thông tin người đăng chỉ gồm `id` và `tenNguoiDung`. Endpoint cá nhân lấy tài khoản từ phiên cookie đã xác thực, không nhận ID người dùng từ client. Chi tiết và danh sách cũ cũng chỉ trả ID và tên hiển thị của người đăng. Controller không nhận/trả trực tiếp entity sản phẩm; trường `id`, `nguoiDung` và tên danh mục do client chèn vào đầu vào bị bỏ qua.
 
 Tìm kiếm mới hoặc tải lại sau khi đăng bài quay về trang đầu. Xóa hết trang cuối sẽ lùi về trang hợp lệ; danh sách rỗng trở về trang 0. Khi lỗi có nút tải lại giữ nguyên truy vấn. Yêu cầu đọc cũ được hủy khi tìm kiếm/đổi chế độ, và nút xóa bị khóa trong lúc một yêu cầu xóa đang chờ.
 
 - Lỗi JSON sai cú pháp/kiểu dữ liệu, path parameter sai kiểu, thiếu query parameter hoặc thiếu multipart part trả HTTP 400 với body `{ "message": "Dữ liệu yêu cầu không hợp lệ" }`.
-- API danh sách phòng chat giữ nguyên response và kiểm tra quyền, nhưng lấy thông tin người mua theo một batch thay vì gọi repository cho từng phòng. Phòng thiếu người mua vẫn trả 404.
+- API danh sách phòng chat kiểm tra quyền và lấy tên người mua theo batch. Email và điện thoại được loại khỏi kết quả. Phòng thiếu người mua vẫn trả 404.
 - Chat chỉ giữ một yêu cầu polling đang chờ; refresh thủ công hoặc refresh sau khi gửi tin nhắn có thể thay yêu cầu cũ. Yêu cầu lỗi nhường chỗ cho lần polling tiếp theo.
 - Polling tự động tạm dừng khi tab bị ẩn, tiếp tục theo chu kỳ 5 giây khi tab hiện lại. Khi đổi phòng hoặc rời màn hình, các yêu cầu đọc cũ được hủy để không ghi đè cuộc trò chuyện hiện tại.
 - Dòng tin nhắn được giữ theo ID khi nhận lại lịch sử. API lịch sử vẫn trả đầy đủ dữ liệu như trước; chưa chuyển sang cursor hoặc phân trang.
@@ -200,7 +202,7 @@ Workflow `.github/workflows/ci.yml` chạy khi push, mở/cập nhật pull requ
 | Job | Các bước kiểm tra |
 | --- | --- |
 | Frontend checks | Node 24, npm 11.9.0, cài đúng lockfile với lifecycle scripts bị tắt, định dạng cấu hình CI, typecheck app/test, unit test, build production và `npm audit --audit-level=high` |
-| Backend checks | Java 21, PostgreSQL 16 tạm, toàn bộ test (gồm `contextLoads`), đóng gói JAR bằng Maven `verify`, dọn database sau khi chạy |
+| Backend checks | Java 21, PostgreSQL 16 tạm, toàn bộ test (gồm `contextLoads`), Maven verify, schema staging, HTTPS/CSRF, OSV và E2E Chrome với dữ liệu giả |
 
 Backend CI tự sinh và che mật khẩu database trong log; chỉ mở database trên loopback của runner. Workflow không cần thông tin Supabase hoặc Cloudinary thật và không deploy ứng dụng. Chỉ cấp quyền đọc repository cho token của workflow.
 
@@ -224,7 +226,7 @@ Sau khi workflow đã được commit/push và chạy thành công, có thể ch
 
 Frontend giữ thông tin hiển thị trong bộ nhớ, khôi phục qua `GET /api/auth/session` khi tải lại trang, không lưu token trong localStorage. Backend kiểm tra cookie phiên và thời hạn từ PostgreSQL; chỉ lưu SHA-256 của secret ngẫu nhiên. Đăng xuất xóa phiên phía server, rồi mới dọn trạng thái trình duyệt; thất bại mạng được hiển thị. HTTP 401 cũ không xóa phiên vừa đăng nhập lại; 403 giữ phiên. Mọi POST/PUT/DELETE cần CSRF, kể cả đăng nhập/đăng ký/đăng xuất. Bearer JWT cũ không còn xác thực được; khi nâng cấp người dùng phải đăng nhập lại. Xem [hướng dẫn phiên](docs/superpowers/plans/2026-12-06-database-sessions.md).
 
-Tạo phòng chat dùng transaction READ_COMMITTED và khóa hàng sản phẩm trước khi kiểm tra phòng cũ hoặc lưu phòng mới. Các instance ứng dụng dùng cùng database và luồng này sẽ tuần tự hóa yêu cầu theo sản phẩm. Chưa kiểm thử cạnh tranh thực tế với PostgreSQL.
+Tạo phòng chat dùng transaction READ_COMMITTED và khóa hàng sản phẩm trước khi kiểm tra phòng cũ hoặc lưu phòng mới. Các instance ứng dụng dùng cùng database và luồng này sẽ tuần tự hóa yêu cầu theo sản phẩm. Kiểm thử tạo phòng đồng thời nằm trong `PostgresIntegrityIntegrationTest` trên PostgreSQL tạm.
 
 SQL chuẩn bị riêng, chưa thực thi:
 

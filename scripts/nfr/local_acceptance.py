@@ -190,11 +190,24 @@ def main():
         restored = fingerprints(RESTORE)
         if restored != source:
             raise RuntimeError("Restored row counts/checksums differ")
+        sql("DELETE FROM auth_session;", RESTORE)
         start_application(18081, RESTORE, "validate")
-        if api(18081, "/api/san-pham/my-posts/page?page=0&size=12", token=contexts[0]["token"]).get("page") != 0:
+        private_path = "/api/san-pham/my-posts/page?page=0&size=12"
+        try:
+            api(18081, private_path, token=contexts[0]["token"])
+        except urllib.error.HTTPError as error:
+            if error.code != 401:
+                raise
+        else:
+            raise RuntimeError("A restored session was accepted")
+        client = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect(),
+                                             urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        api(18081, "/api/auth/login", {"taiKhoan": "nfr_user_1",
+            "matKhau": "Synthetic-local-only-password-789"}, client=client)
+        if api(18081, private_path, client=client).get("page") != 0:
             raise RuntimeError("Restored application authorization/API check failed")
         recovery = {"restore_and_api_check_seconds": time.monotonic() - restore_started,
-                    "fingerprints_match": True, "tables": list(TABLES),
+                    "fingerprints_match": True, "restored_sessions_revoked": True, "tables": list(TABLES),
                     "scope": "Synthetic local data only; scheduled backups, cloud failover and production RPO/RTO remain unverified"}
         (OUT / "restore-report.json").write_text(json.dumps(recovery, indent=2) + "\n", encoding="utf-8")
         print("Local restore/API drill seconds:", round(recovery["restore_and_api_check_seconds"], 2), flush=True)

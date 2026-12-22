@@ -183,7 +183,7 @@
           <div class="col" *ngFor="let gd of giaoDichMua">
             <div class="transaction-card h-100 rounded-4 border-0 shadow-sm overflow-hidden p-3 d-flex gap-3 bg-white">
               <div class="product-thumb-container rounded-3 overflow-hidden flex-shrink-0">
-                <img [src]="gd.sanPham.hinhAnh || 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?q=80&w=300&auto=format&fit=crop'" alt="{{ gd.sanPham.tieuDe }}" class="product-thumb object-fit-cover w-100 h-100" />
+                <img productImage [src]="gd.sanPham.hinhAnh || '/assets/images/default-product.svg'" alt="{{ gd.sanPham.tieuDe }}" class="product-thumb object-fit-cover w-100 h-100" />
               </div>
               <div class="card-details d-flex flex-column justify-content-between flex-grow-1">
                 <div>
@@ -247,7 +247,7 @@
           <div class="col" *ngFor="let gd of giaoDichBan">
             <div class="transaction-card h-100 rounded-4 border-0 shadow-sm overflow-hidden p-3 d-flex gap-3 bg-white">
               <div class="product-thumb-container rounded-3 overflow-hidden flex-shrink-0">
-                <img [src]="gd.sanPham.hinhAnh || 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?q=80&w=300&auto=format&fit=crop'" alt="{{ gd.sanPham.tieuDe }}" class="product-thumb object-fit-cover w-100 h-100" />
+                <img productImage [src]="gd.sanPham.hinhAnh || '/assets/images/default-product.svg'" alt="{{ gd.sanPham.tieuDe }}" class="product-thumb object-fit-cover w-100 h-100" />
               </div>
               <div class="card-details d-flex flex-column justify-content-between flex-grow-1">
                 <div>

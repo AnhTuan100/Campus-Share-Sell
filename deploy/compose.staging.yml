@@ -1,0 +1,65 @@
+name: campus-staging
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: campus
+      POSTGRES_USER: campus
+      POSTGRES_PASSWORD: ${STAGE_OWNER_PASSWORD:?required}
+      STAGE_DB_PASSWORD: ${STAGE_DB_PASSWORD:?required}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./baseline.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./staging-role.sql:/docker-entrypoint-initdb.d/02-role.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "campus", "-d", "campus"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    image: eclipse-temurin:21-jre
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ../backend/target/backend-0.0.1-SNAPSHOT.jar:/app.jar:ro
+    command: ["java", "-Duser.timezone=Asia/Ho_Chi_Minh", "-jar", "/app.jar"]
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      CORS_ALLOWED_ORIGINS: https://${STAGE_HOST:?required}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/campus
+      SPRING_DATASOURCE_USERNAME: campus_app
+      SPRING_DATASOURCE_PASSWORD: ${STAGE_DB_PASSWORD:?required}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+  web:
+    image: node:24-bookworm-slim
+    user: node
+    restart: unless-stopped
+    volumes:
+      - ../frontend/dist/frontend:/app:ro
+    command: ["node", "/app/server/server.mjs"]
+    environment:
+      API_INTERNAL_URL: http://api:8080/api
+      NG_ALLOWED_HOSTS: ${STAGE_HOST:?required}
+      PORT: "4000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://api:8080/api/health/ready').then(r=>{if(!r.ok)process.exit(1)}).then(()=>require('net').connect(4000,'127.0.0.1').on('connect',()=>process.exit(0)))"]
+      interval: 15s
+      timeout: 6s
+      retries: 4
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      STAGE_HOST: ${STAGE_HOST:?required}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+volumes:
+  pgdata:
+  certificates:

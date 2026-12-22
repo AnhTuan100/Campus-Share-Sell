@@ -85,6 +85,14 @@ jobs:
           done
           printf '%s\n' 'Test database did not become ready' >&2
           exit 1
+      - name: Check clean staging schema
+        run: |
+          docker exec campus-share-ci-db createdb -U campus_share_ci baseline_check
+          docker exec -i campus-share-ci-db psql -X -v ON_ERROR_STOP=1 -U campus_share_ci -d baseline_check < ../deploy/baseline.sql
+          export STAGE_DB_PASSWORD="$(openssl rand -hex 24)"
+          printf '::add-mask::%s\n' "$STAGE_DB_PASSWORD"
+          printf 'STAGE_DB_PASSWORD=%s\n' "$STAGE_DB_PASSWORD" >> "$GITHUB_ENV"
+          docker exec -i -e STAGE_DB_PASSWORD campus-share-ci-db psql -X -v ON_ERROR_STOP=1 -U campus_share_ci -d baseline_check < ../deploy/staging-role.sql
       - name: Run all tests and package the application
         env:
           RUN_EPHEMERAL_DB_TESTS: "true"
@@ -96,6 +104,8 @@ jobs:
           CLOUDINARY_API_KEY: ""
           CLOUDINARY_API_SECRET: ""
         run: bash ./mvnw --batch-mode --no-transfer-progress verify
+      - name: Verify production profile over loopback TLS with restricted DB role
+        run: python3 ../scripts/nfr/https_smoke.py
       - name: Check staging load and dependency audit tools
         run: python3 -m unittest discover -s ../scripts/nfr -p 'test_*.py' -v
       - name: Audit packaged runtime dependencies
@@ -110,3 +120,13 @@ jobs:
           if docker container inspect campus-share-ci-db >/dev/null 2>&1; then
             docker rm --force campus-share-ci-db
           fi
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Build browser fixture and run isolated desktop and mobile journeys
+        working-directory: frontend
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build:ci
+          python3 ../scripts/nfr/local_acceptance.py --browser-only --acknowledge-disposable-local

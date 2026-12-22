@@ -105,8 +105,6 @@ public class PhongChatService {
                 phongChat.getNguoiMuaId(),
                 phongChat.getNguoiBanId(),
                 nguoiMua.getTenNguoiDung(),
-                nguoiMua.getEmail(),
-                nguoiMua.getSdt(),
                 phongChat.getThoiGianTao()
         );
     }

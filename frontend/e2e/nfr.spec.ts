@@ -93,10 +93,10 @@ test('unknown-account and wrong-password messages match', async ({ page }) => {
   await expect(page.getByRole('alert')).toHaveText('Thông tin đăng nhập không chính xác');
 });
 
-test('product paging, search and detail navigation use real API data', async ({ page }) => {
+test('product paging, search and detail navigation use real API data', async ({ page }, testInfo) => {
   const html = await page.request.get('/');
   expect(html.status()).toBe(200);
-  expect(await html.text()).toMatch(/<h1[^>]*>Hệ Thống Chia Sẻ/);
+  expect(await html.text()).toMatch(/<h1[^>]*id="campus-hero-title"[^>]*>Đồ bạn không dùng nữa,/);
   const started = Date.now();
   await page.goto('/');
   const cards = page.locator('app-san-pham-list .product-card');
@@ -113,6 +113,7 @@ test('product paging, search and detail navigation use real API data', async ({ 
   const photo = page.getByRole('img', { name: 'Synthetic product 10000', exact: true });
   await expect(photo).toHaveAttribute('src', '/assets/images/default-product.svg');
   await expect.poll(() => photo.evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await page.screenshot({ path: `.angular/nfr-detail-${testInfo.project.name}.png`, fullPage: true });
 });
 
 test('chat sending works and another buyer is denied access', async ({ page, browser }) => {

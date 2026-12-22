@@ -1,4 +1,4 @@
-<div class="container py-5" *ngIf="sanPham">
+<div class="container py-5 product-detail" *ngIf="sanPham">
   <div class="mb-4">
     <button (click)="goBack()" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm">
       Quay lại
@@ -8,9 +8,9 @@
   <div *ngIf="actionMessage" class="alert alert-success" role="status">{{ actionMessage }}</div>
   <div *ngIf="actionError" class="alert alert-danger" role="alert">{{ actionError }}</div>
 
-  <div class="row g-5">
+  <div class="row g-5 product-detail-layout">
     <div class="col-md-6">
-      <div class="sticky-top" style="top: 20px;">
+      <div class="sticky-top product-detail-media" style="top: 20px;">
         <img productImage [src]="sanPham.hinhAnh || '/assets/images/default-product.svg'" class="img-fluid rounded-4 shadow-sm w-100"
           style="max-height: 500px; object-fit: contain; background: #fff;" alt="{{ sanPham.tieuDe }}" />
       </div>
@@ -24,7 +24,7 @@
         </ol>
       </nav>
 
-      <div *ngIf="!isEditMode">
+      <div *ngIf="!isEditMode" class="product-detail-content">
         <h1 class="display-5 fw-bold mb-3">{{ sanPham.tieuDe }}</h1>
 
         <div class="d-flex align-items-center gap-3 mb-4">
@@ -41,7 +41,7 @@
           </span>
         </div>
 
-        <h2 class="text-danger fw-bold mb-4">{{ sanPham.gia | number }} VND</h2>
+        <div class="product-detail-price mb-4"><span>GIÁ NIÊM YẾT</span><h2>{{ sanPham.gia | number }} <small>VND</small></h2></div>
 
         <div class="p-4 bg-light rounded-4 mb-4 border border-white shadow-sm">
           <h5 class="fw-bold mb-3">Thông tin người đăng</h5>
@@ -62,7 +62,7 @@
           <p class="text-secondary lh-lg">{{ sanPham.moTa }}</p>
         </div>
 
-        <div class="d-grid gap-2" *ngIf="!canManagePost()">
+        <div class="d-grid gap-2 product-detail-actions" *ngIf="!canManagePost()">
           <button class="btn btn-primary btn-lg rounded-pill shadow" *ngIf="sanPham.trangThai === 'AVAILABLE'"
             [disabled]="isOrdering" (click)="datHang()">
             <span *ngIf="isOrdering" class="spinner-border spinner-border-sm me-2"></span>
